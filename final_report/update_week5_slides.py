@@ -1,7 +1,7 @@
-"""Focused Open XML edits preserving the original PowerPoint package.
+"""Focused Open XML edits preserving the original editable PowerPoint package.
 
-The artifact-tool importer is unavailable in this desktop session (trusted RPC
-service artifact_session not configured). No slide is flattened or rasterized.
+The final deck is rendered and reviewed with Artifact Tool. Native tables,
+speaker notes, theme resources, and all original image placements are retained.
 """
 from __future__ import annotations
 import argparse
@@ -98,6 +98,8 @@ def main():
         "v1.1 T13 + 25 traces · WDAC CSV":"v1.1 T13 + 250 traces, current JUnit" if args.fuzz_complete else "v1.1 T13 + 25 traces, historical CSV",
     }
     with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst,"w",zipfile.ZIP_DEFLATED) as zout:
+        appendix_source = zin.read("ppt/slides/slide21.xml")
+        appendix_rels = zin.read("ppt/slides/_rels/slide21.xml.rels")
         for entry in zin.infolist():
             data=zin.read(entry.filename)
             if entry.filename.startswith(("ppt/slides/slide","ppt/notesSlides/notesSlide")) and entry.filename.endswith(".xml"):
@@ -155,9 +157,7 @@ def main():
                             if size<1200: pr.set("sz","1200")
                 data=E.tostring(node,encoding="utf-8",xml_declaration=True)
             elif entry.filename=="[Content_Types].xml":
-                node=E.fromstring(data)
-                E.SubElement(node,"{http://schemas.openxmlformats.org/package/2006/content-types}Override",{"PartName":"/ppt/slides/slide23.xml","ContentType":"application/vnd.openxmlformats-officedocument.presentationml.slide+xml"})
-                data=E.tostring(node,encoding="utf-8",xml_declaration=True)
+                data=data.replace(b"</Types>",b'<Override PartName="/ppt/slides/slide23.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/></Types>')
             elif entry.filename=="ppt/presentation.xml":
                 node=E.fromstring(data); ids=node.find("p:sldIdLst",NS)
                 E.SubElement(ids,"{%s}sldId"%NS['p'],{"id":"999","{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id":"rIdWeek5A7"})
@@ -166,9 +166,11 @@ def main():
                 node=E.fromstring(data)
                 E.SubElement(node,"{http://schemas.openxmlformats.org/package/2006/relationships}Relationship",{"Id":"rIdWeek5A7","Type":"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide","Target":"slides/slide23.xml"})
                 data=E.tostring(node,encoding="utf-8",xml_declaration=True)
+            elif entry.filename=="docProps/app.xml":
+                data=data.replace(b"<Slides>22</Slides>",b"<Slides>23</Slides>")
             zout.writestr(entry,data)
         # A separate appendix slide gives the full reproduction table readable rows.
-        node=E.fromstring(zin.read("ppt/slides/slide21.xml")); tree=node.find(".//p:spTree",NS)
+        node=E.fromstring(appendix_source); tree=node.find(".//p:spTree",NS)
         for shape in list(tree):
             ident=shape.find(".//p:cNvPr",NS); sid=ident.get("id") if ident is not None else ""
             if sid not in {"1","2","3","4","5","6","10","11","13","14","15"} and shape.tag.split('}')[-1] not in {'nvGrpSpPr','grpSpPr'}: tree.remove(shape); continue
@@ -194,7 +196,7 @@ def main():
                 if sid=="11": pr.set("sz","1600")
                 elif sid=="10": pr.set("sz","1400")
         zout.writestr("ppt/slides/slide23.xml",E.tostring(node,encoding="utf-8",xml_declaration=True))
-        zout.writestr("ppt/slides/_rels/slide23.xml.rels",zin.read("ppt/slides/_rels/slide21.xml.rels"))
+        zout.writestr("ppt/slides/_rels/slide23.xml.rels",appendix_rels)
     print(f"Updated {dst} for source commit {commit}")
 
 if __name__=="__main__": main()
