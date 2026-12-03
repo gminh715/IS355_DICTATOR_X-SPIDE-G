@@ -31,7 +31,9 @@ def package(commit: str) -> Path:
     if slide_pdf.exists(): members.append(slide_pdf)
     archive = FINAL / f"{STEM}.zip"
     receipt = {
-        "source_commit": commit, "release_tag": "v1.0-report", "report_page_limit": 15,
+        "source_commit": commit,
+        "release_tag": re.search(r"\\newcommand\{\\repotag\}\{([^}]+)\}", (PAPER / "main.tex").read_text(encoding="utf-8")).group(1),
+        "report_page_limit": 15,
         "repository": "https://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G",
         "compilation": "local pdfLaTeX (Overleaf waived by the user)",
         "evidence_boundaries": "See report Discussion and results/DEVIATIONS.md: manual UI 1/5; S3 not run; local timing diagnostics separate from live latency.",

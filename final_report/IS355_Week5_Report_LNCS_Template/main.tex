@@ -30,7 +30,7 @@
 
 % Repository information: used in the abstract footnote and in Sect. 4.4
 \newcommand{\repourl}{https://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G}
-\newcommand{\repotag}{v1.0-report}
+\newcommand{\repotag}{v1.0.1-report}
 \InputIfFileExists{release-info.tex}{}{\newcommand{\repocommit}{see release tag}}
 
 \lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,frame=single,breaklines=true}
@@ -51,7 +51,7 @@ Vietnam National University Ho Chi Minh City, Vietnam\\
 \maketitle
 
 \begin{abstract}
-Smart contract Ponzi schemes exploit Ethereum Virtual Machine (EVM) immutability, while existing machine learning (ML) detectors suffer inflated metrics under random splits and record predictions in mutable off-chain databases. We present X-SPIDE-G, integrating near-clone-isolated bytecode classification (Improvement I1) with multi-auditor $k$-of-$n$ Vyper attestation registries (Improvement I2). Auditing 7,446 Ethereum contracts (880 Ponzi, 11.82\% positive rate), we strip compiler metadata trailers, cluster near-clones via MinHash Locality-Sensitive Hashing (Jaccard $\ge 0.90$), and evaluate opcode bigrams (\texttt{F-\allowbreak BIGRAM}), transition-graph statistics (\texttt{F-\allowbreak GSTAT}), and 15 control-flow loop semantics (\texttt{F-\allowbreak GSEM}) across $5\times 5$ clone-grouped nested cross-validation ($n=25$ folds) and four model families. Under identical nested tuning, pure clone leakage inflates Precision--Recall Area Under the Curve (PR-AUC) by $+0.0484$ ($0.9251 \pm 0.0110 \to 0.8767 \pm 0.0254$; $+0.0201$ exact, $+0.0283$ near-clone). Under strict near-clone isolation, \texttt{F-\allowbreak BIGRAM} lifts PR-AUC by $+0.0227$ to $0.8995 \pm 0.0212$ (95\% Nadeau--Bengio CI $[+0.0096,\allowbreak +0.0358]$, $p_{\text{Holm,NB}} = 0.0093$, 25/25 folds won), whereas \texttt{F-\allowbreak GSEM} yields a non-significant $+0.0075$ (95\% CI $[-0.0029,\allowbreak +0.0179]$). On-chain, Merkle attestation (\texttt{D3}, $N=100$) cuts finalization gas by 99.14\% to $4{,}148.10$ gas/case (vs.\ $484{,}818$ for full-storage \texttt{D1} under Cancun; $15{,}474.70$ under Sepolia EIP-8037), confirms in $10.56\text{ s}$ median (p95 $11.70\text{ s}$, 1.00 block, $n=30$) on Sepolia and $1.21\text{ s}$ on Arbitrum Sepolia, and achieves 100\% assert-branch coverage across invariants \texttt{T1}--\texttt{T13}. Pairing near-clone quarantine with batched Vyper provenance enables reproducible, low-cost smart contract risk auditing. Code and data are available on GitHub.\footnote{\url{\repourl} (release \texttt{\repotag}, commit \texttt{\repocommit}).}
+Smart contract Ponzi schemes exploit Ethereum Virtual Machine (EVM) immutability, while existing machine learning (ML) detectors suffer inflated metrics under random splits and record predictions in mutable off-chain databases. We present X-SPIDE-G, integrating near-clone-isolated bytecode classification (Improvement I1) with multi-auditor $k$-of-$n$ Vyper attestation registries (Improvement I2). Auditing 7,446 Ethereum contracts (880 Ponzi, 11.82\% positive rate), we strip compiler metadata trailers, cluster near-clones via MinHash Locality-Sensitive Hashing (Jaccard $\ge 0.90$), and evaluate opcode bigrams (\texttt{F-\allowbreak BIGRAM}), transition-graph statistics (\texttt{F-\allowbreak GSTAT}), and 15 control-flow loop semantics (\texttt{F-\allowbreak GSEM}) across $5\times 5$ clone-grouped nested cross-validation ($n=25$ folds) and four model families. Under identical nested tuning, pure clone leakage inflates Precision--Recall Area Under the Curve (PR-AUC) by $+0.0484$ ($0.9251 \pm 0.0110 \to 0.8767 \pm 0.0254$; $+0.0201$ exact, $+0.0283$ near-clone). Under strict near-clone isolation, \texttt{F-\allowbreak BIGRAM} lifts PR-AUC by $+0.0227$ to $0.8995 \pm 0.0212$ (95\% Nadeau--Bengio CI $[+0.0096,\allowbreak +0.0358]$, $p_{\text{Holm,NB}} = 0.0093$, 25/25 folds won), whereas \texttt{F-\allowbreak GSEM} yields a non-significant $+0.0075$ (95\% CI $[-0.0029,\allowbreak +0.0179]$). On-chain, Merkle attestation (\texttt{D3}, $N=100$) cuts finalization gas by 99.14\% to $4{,}148.10$ gas/case (vs.\ $484{,}818$ for full-storage \texttt{D1} under Cancun; $15{,}474.70$ under Sepolia), confirms in $10.56\text{ s}$ median (p95 $11.70\text{ s}$, 1.00 block, $n=30$) on Sepolia and $1.21\text{ s}$ on Arbitrum Sepolia, and achieves 100\% assert-branch coverage across invariants \texttt{T1}--\texttt{T13}. Pairing near-clone quarantine with batched Vyper provenance enables reproducible, low-cost smart contract risk auditing. Code and data are available on GitHub.\footnote{\url{\repourl} (release \texttt{\repotag}, commit \texttt{\repocommit}).}
 
 \keywords{Blockchain \and Smart contracts \and Ponzi scheme detection \and Clone leakage \and On-chain provenance}
 \end{abstract}
@@ -68,32 +68,32 @@ Two structural gaps undermine such pipelines. First (\emph{clone leakage and uni
   \item[RQ3] Can $k$-of-$n$ Vyper quorum registries enforce tamper-evident invariants while amortizing attestation gas below $10{,}000$ gas per contract?
 \end{description}
 
-Our contributions are: (1) \emph{Corpus Audit \& Clone Isolation:} across 7,446 verified contracts, we quantify drop bias on 516 excluded records, strip metadata trailers, cluster near-clones via MinHash LSH (Jaccard $\ge 0.90$, uniting 59.09\% of Ponzi contracts), and isolate $+0.0484$ PR-AUC of pure clone leakage ($n=25$ folds); (2) \emph{Controlled Structural Ablation:} under $5\times 5$ grouped nested CV and four model families, opcode bigrams (\texttt{F-BIGRAM}) raise PR-AUC by $+0.0227$ ($p_{\text{Holm,NB}} = 0.0093$, 25/25 wins), whereas 15 scalar CFG semantics (\texttt{F-GSEM}) add $+0.0075$ (n.s.); (3) \emph{Multi-Auditor Vyper Governance:} across Cancun EVM, Sepolia (EIP-8037), and Arbitrum Sepolia, our Vyper 0.4.3 registries (\texttt{D1}--\texttt{D3}) hit 100\% assert coverage (\texttt{T1}--\texttt{T13}) and cut \texttt{D3} gas by 99.14\% to $4{,}148.10$ gas/case at $N=100$; and (4) \emph{Open Artifacts:} frozen splits, raw CSV/JSON outputs, contracts, and scripts are released on GitHub~\cite{repo}. \Cref{sec:related,sec:method,sec:setup,sec:results,sec:discussion,sec:threats,sec:conclusion} present related work, method, setup, results, discussion, validity threats, and conclusion.
+Our contributions are: (1) \emph{Corpus Audit \& Clone Isolation:} across 7,446 verified contracts, we quantify drop bias on 516 excluded records, strip metadata trailers, cluster near-clones via MinHash LSH (Jaccard $\ge 0.90$, uniting 59.09\% of Ponzi contracts), and isolate $+0.0484$ PR-AUC of pure clone leakage ($n=25$ folds); (2) \emph{Controlled Structural Ablation:} under $5\times 5$ grouped nested CV and four model families, opcode bigrams (\texttt{F-BIGRAM}) raise PR-AUC by $+0.0227$ ($p_{\text{Holm,NB}} = 0.0093$, 25/25 wins), whereas 15 scalar CFG semantics (\texttt{F-GSEM}) add $+0.0075$ (n.s.); (3) \emph{Multi-Auditor Vyper Governance:} across Cancun EVM, Sepolia, and Arbitrum Sepolia, our Vyper 0.4.3 registries (\texttt{D1}--\texttt{D3}) hit 100\% assert coverage (\texttt{T1}--\texttt{T13}) and cut \texttt{D3} gas by 99.14\% to $4{,}148.10$ gas/case at $N=100$; and (4) \emph{Open Artifacts:} frozen splits, raw CSV/JSON outputs, contracts, and scripts are released on GitHub. \Cref{sec:related,sec:method,sec:setup,sec:results,sec:discussion,sec:threats,sec:conclusion} present related work, method, setup, results, discussion, validity threats, and conclusion.
 
 % =====================================================================
 \section{Related Work}\label{sec:related}
 
 Prior research spans ML Ponzi screening, bytecode CFG recovery, and contract cloning with on-chain audit logging (\Cref{tab:related}). Early detectors combined account heuristics with raw opcode unigrams~\cite{chen2018ponzi,bartoletti2020dissecting}. Later work added SHAP explanations over 76 opcode and 23 account features in X-SPIDE~\cite{pennella2025xspide}, yet X-SPIDE's public split~\cite{pennella2025repo} leaves clones ungrouped and logs outputs off-chain.
 
-General EVM analyzers such as Gigahorse~\cite{grech2019gigahorse} and EtherSolve~\cite{contro2021ethersolve} recover symbolic jumps or declarative IRs. For Ponzi detection, SADPonzi~\cite{chen2021sadponzi} uses symbolic path semantics and PonziGuard~\cite{liang2024ponziguard} builds Contract Runtime Behavior Graphs (CRBGs). Heavy symbolic lifting raises latency, motivating our comparison of lightweight static CFGs (\texttt{F-GSEM}) against $O(L)$ bigrams (\texttt{F-BIGRAM}).
+General EVM analyzers such as Gigahorse~\cite{grech2019gigahorse} and EtherSolve~\cite{contro2021ethersolve} recover symbolic jumps or declarative IRs. For Ponzi detection, SADPonzi~\cite{chen2021sadponzi} uses symbolic path semantics and PonziGuard~\cite{liang2024ponziguard} builds Contract Runtime Behavior Graphs (CRBGs). These different representations motivate our comparison of static CFGs (\texttt{F-GSEM}) against $O(L)$ bigrams (\texttt{F-BIGRAM}).
 
-Empirical audits show 60--80\% of Ethereum deployments share exact or parameterized clones~\cite{he2020clones,kondo2020cloning}, inflating random evaluations. On-chain, EIP-712~\cite{eip712} prevents cross-domain replay, while ProvAuditChain~\cite{akor2025provauditchain} anchors single-logger AI audit hashes on Arbitrum Sepolia ($\approx 173\text{k}$ gas/cycle) without quorum separation. Unlike prior work, X-SPIDE-G enforces MinHash near-clone quarantine ($J \ge 0.90$), benchmarks structural representations under variance-corrected nested CV, and binds canonical TreeSHAP bundles into $k$-of-$n$ Vyper registries with Merkle batching and Sybil isolation.
+Empirical studies find extensive cloning in sampled bytecode and source corpora~\cite{he2020clones,kondo2020cloning}. This motivates our direct measurement of clone leakage in Ponzi evaluation. EIP-712~\cite{eip712} standardizes domain-separated typed-data signing; applications must supply replay protection. ProvAuditChain~\cite{akor2025provauditchain} anchors signed AI audit hashes on Arbitrum Sepolia ($\approx 173\text{k}$ gas/cycle). X-SPIDE-G combines MinHash near-clone quarantine ($J \ge 0.90$), variance-corrected nested CV, and canonical TreeSHAP bundles with $k$-of-$n$ Vyper registries, Merkle batching, and Sybil isolation.
 
 \begin{table}[t]
-\caption{Comparison of X-SPIDE-G against representative Ponzi detectors and audit loggers.}\label{tab:related}
+\caption{Comparison with representative detectors and loggers. Not assessed denotes a comparison field not verified here; gas scopes differ.}\label{tab:related}
 \centering\scriptsize
 \setlength{\tabcolsep}{1.8pt}
-\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{1.32cm}>{\raggedright\arraybackslash}p{1.52cm}>{\raggedright\arraybackslash}p{2.58cm}>{\raggedright\arraybackslash}p{1.80cm}l@{}}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{1.32cm}>{\raggedright\arraybackslash}p{1.52cm}>{\raggedright\arraybackslash}p{2.58cm}>{\raggedright\arraybackslash}p{1.80cm}@{}}
 \toprule
-Work & Scope & Leakage Guard & Code Repr. & On-chain Prov. & Code\\
+Work & Scope & Clone Guard & Code Repr. & On-chain Prov.\\
 \midrule
-Chen et al.~\cite{chen2018ponzi} & Ponzi ML & Random / time & Opcodes + acct. & No & Yes\\
-EtherSolve/Giga.~\cite{contro2021ethersolve,grech2019gigahorse} & EVM CFG & N/A & Symb.\ CFG / IR & No & Yes\\
-SADPonzi~\cite{chen2021sadponzi} & Sem.\ rules & Exact dedup. & Symbolic paths & No & Yes\\
-PonziGuard~\cite{liang2024ponziguard} & Behav.\ ML & Verified sub. & Runtime CRBG & No & Yes\\
-X-SPIDE~\cite{pennella2025xspide} & Expl.\ ML & Strat.\ 85/15 & 76 opc.\ + 23 tx & No (mutable) & Yes~\cite{pennella2025repo}\\
-ProvAuditChain~\cite{akor2025provauditchain} & Audit log & N/A & Payload hash & 1-key ($\approx$173k) & No\\
-\textbf{This work} & \textbf{ML+$k$/$n$} & \textbf{MinHash ($J{\ge}.9$)} & \textbf{Base+2g+CFG} & \textbf{Merkle (4.15k)} & \textbf{Yes~\cite{repo}}\\
+Chen et al.~\cite{chen2018ponzi} & Ponzi ML & Not assessed & Opcodes + acct. & Outside scope\\
+EtherSolve/Giga.~\cite{contro2021ethersolve,grech2019gigahorse} & EVM CFG & N/A & Symb.\ CFG / IR & Outside scope\\
+SADPonzi~\cite{chen2021sadponzi} & Sem.\ rules & Not assessed & Symbolic paths & Outside scope\\
+PonziGuard~\cite{liang2024ponziguard} & Behav.\ ML & Not assessed & Runtime CRBG & Outside scope\\
+X-SPIDE~\cite{pennella2025xspide} & Expl.\ ML & No grouping & 76 opc.\ + 23 tx & Off-chain\\
+ProvAuditChain~\cite{akor2025provauditchain} & Audit log & N/A & Payload hash & Signed log ($\approx$173k)\\
+\textbf{This work} & \textbf{ML+$k$/$n$} & \textbf{MinHash ($J{\ge}.9$)} & \textbf{Base+2g+CFG} & \textbf{Merkle (4.15k)}\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -124,7 +124,7 @@ ProvAuditChain~\cite{akor2025provauditchain} & Audit log & N/A & Payload hash & 
 \node[box, below=5.2mm of s1, text width=22mm, fill=orange!6, draw=orange!60!black] (sign) {\textbf{Signer [I2]}\\MetaMask + \texttt{ethers}\\Zero server keys};
 \node[store, right=5.5mm of sign] (d12) {\textbf{6a. \texttt{D1}/\texttt{D2} Registry}\\$k$-of-$n$ quorum\\Threshold/nonce};
 \node[store, right=5.5mm of d12, text width=25.5mm] (d3) {\textbf{6b. \texttt{D3} Merkle [I2]}\\$N$ leaves $\to$ root $R$\\Sorted \texttt{keccak256}};
-\node[box, right=5.5mm of d3, text width=23mm, fill=green!5, draw=green!50!black] (chains) {\textbf{Public Verifier}\\Sepolia (EIP-8037)\\\& Arb.\ Sepolia};
+\node[box, right=5.5mm of d3, text width=23mm, fill=green!5, draw=green!50!black] (chains) {\textbf{Public Verifier}\\Sepolia\\\& Arb.\ Sepolia};
 
 \begin{scope}[on background layer]
 \node[draw=black!45, dashed, rounded corners=4pt, fill=gray!5, fit=(s1)(s2)(s3)(s4)(s5), inner sep=3.5pt, label={[font=\scriptsize\bfseries, anchor=south west]north west:{Off-Chain Analysis Domain (Steps 1--5; Untrusted Decision Support)}}] (bg_off) {};
@@ -144,7 +144,7 @@ ProvAuditChain~\cite{akor2025provauditchain} & Audit log & N/A & Payload hash & 
 \caption{End-to-end X-SPIDE-G workflow (Steps 1--6): clone-isolated detection (I1) and client-signed $k$-of-$n$ Vyper attestation across the trust boundary (I2).}\label{fig:workflow}
 \end{figure}
 
-X-SPIDE-G separates probabilistic off-chain scoring from deterministic on-chain governance (\Cref{fig:workflow}). ML scores and SHAP values serve strictly as auditable decision support rather than autonomous rulings; full specs reside in~\cite{repo}.
+X-SPIDE-G separates probabilistic off-chain scoring from deterministic on-chain governance (\Cref{fig:workflow}). ML scores and SHAP values serve strictly as auditable decision support rather than autonomous rulings; full specifications accompany the released code.
 
 \subsection{Improvement I1: Clone-Isolated Corpus and Bytecode Features}
 
@@ -160,7 +160,7 @@ where $P \ge 1$ counts weakly connected CFG components ($M_C \ge 1$: min 1, medi
 
 \subsection{Improvement I2: Smart Contract Design and Evidence Binding}
 
-Score $p$, threshold $\tau^*$, and top-$K$ TreeSHAP~\cite{lundberg2017shap} drivers serialize into Canonical JSON v1.0 $\mathcal{J}$ (15 sorted keys, lowercase addresses, 6-decimal strings) hashed via $h_{\text{ev}} = \operatorname{keccak256}(\mathcal{J})$ alongside $h_{\text{model}}$. Cross-chain IDs block replay (\Cref{eq:caseid}):
+Score $p$, threshold $\tau^*$, and top-$K$ TreeSHAP~\cite{lundberg2020tree} drivers serialize into Canonical JSON v1.0 $\mathcal{J}$ (15 sorted keys, lowercase addresses, 6-decimal strings) hashed via $h_{\text{ev}} = \operatorname{keccak256}(\mathcal{J})$ alongside $h_{\text{model}}$. Cross-chain IDs block replay (\Cref{eq:caseid}):
 \begin{equation}\label{eq:caseid}
 \text{case\_id} = \operatorname{keccak256}\bigl(\operatorname{abi\_encode}(\text{chain\_id},\, \text{subject},\, h_{\text{model}},\, \text{run\_id})\bigr),
 \end{equation}
@@ -189,10 +189,10 @@ t_{\text{NB}} = \frac{\bar{d}}{\sqrt{\left(\frac{1}{25} + \frac{0.25}{1}\right)s
 with Holm--Bonferroni correction~\cite{holm1979simple} over eight pre-registered tests ($p_{\text{Holm,NB}}$) alongside Wilcoxon adjustments ($p_{\text{Holm,W}}$). Confirmation requires $\Delta\text{PR-AUC} \ge 0.0200$ (MDE), $95\%$ NB CI $> 0$, and $p_{\text{Holm,NB}} < 0.05$.
 
 \subsection{Blockchain Environment, Hypotheses, and Reproducibility}\label{sec:repro}
-Vyper \texttt{0.4.3} contracts are tested locally on \texttt{web3.py 8.0.0} + \texttt{eth-tester 0.14.0b1} / \texttt{py-evm 0.12.1b1} (Cancun rules; Windows App Control blocks native \texttt{anvil.exe}) and live on Ethereum Sepolia (\texttt{11155111}, EIP-8037 active since 6 October 2026) and Arbitrum Sepolia (\texttt{421614}) at 1-block confirmation. Mainnet USD costs anchor to 100 blocks (\texttt{26463858..26463957}, 21 November 2026: median $0.971057\text{ gwei}$, Ether $=\$1{,}704.05$) plus a $20\text{ gwei}$ reference bound. Our registered Week~4 hypotheses are assessed in \Cref{tab:verdict}. All artifacts reside on GitHub~\cite{repo}, release \texttt{\repotag} (commit \texttt{\repocommit}), regenerated from \texttt{results/raw/} via \texttt{make results} (and \texttt{make verify}) on an Intel Core i5-12450H (12 threads, 15.63 GB RAM, Windows 11, Python 3.12.13, LightGBM 4.7.0, scikit-learn 1.9.1, Optuna 5.0.0, SHAP 0.54.1, Vyper 0.4.3, pytest 9.2.0).
+Vyper \texttt{0.4.3} contracts are tested locally on \texttt{web3.py 8.0.0} + \texttt{eth-tester 0.14.0b1} / \texttt{py-evm 0.12.1b1} (Cancun rules; Windows App Control blocks native \texttt{anvil.exe}) and live on Ethereum Sepolia (\texttt{11155111}) and Arbitrum Sepolia (\texttt{421614}) at 1-block confirmation. Mainnet USD costs anchor to 100 blocks (\texttt{26463858..26463957}, 21 November 2026: median $0.971057\text{ gwei}$, Ether $=\$1{,}704.05$) plus a $20\text{ gwei}$ reference bound. Our registered Week~4 hypotheses are assessed in \Cref{tab:verdict}. All artifacts reside on GitHub, release \texttt{\repotag} (commit \texttt{\repocommit}), regenerated from \texttt{results/raw/} via \texttt{make results} (and \texttt{make verify}) on an Intel Core i5-12450H (12 threads, 15.63 GB RAM, Windows 11, Python 3.12.13, LightGBM 4.7.0, scikit-learn 1.9.1, Optuna 5.0.0, SHAP 0.54.1, Vyper 0.4.3, pytest 9.2.0).
 
 \label{tab:hyp}
-The five registered hypotheses retain their Week~4 IDs (\texttt{RQ1}, \texttt{RQ2a}, \texttt{RQ2b}, \texttt{RQ3a}, \texttt{RQ3b}); \Cref{tab:verdict} states the original criteria and verdicts. Component-specific bigram/CFG outcomes are analyses of \texttt{RQ2a}, rather than additional pre-registered hypotheses. Full scenario counts, deviations, and follow-up dates accompany the repository.
+The five registered hypotheses retain their Week~4 IDs (\texttt{RQ1}, \texttt{RQ2a}, \texttt{RQ2b}, \texttt{RQ3a}, \texttt{RQ3b}); \Cref{tab:verdict} states the original criteria and verdicts. Component-specific bigram/CFG outcomes are analyses of \texttt{RQ2a}, rather than additional registered hypotheses. Full scenario counts, deviations, and follow-up dates accompany the repository.
 
 
 % =====================================================================
@@ -200,12 +200,12 @@ The five registered hypotheses retain their Week~4 IDs (\texttt{RQ1}, \texttt{RQ
 
 \subsection{Main Comparison and Clone Leakage (T1-01, T1-02)}\label{sec:res-main}
 
-\Cref{tab:rq1} and \Cref{fig:leakage} detail reproduction and clone leakage. The 47-feature \texttt{E0} reproduces ROC-AUC from~\cite{pennella2025xspide} within $+0.0002$ ROC-AUC ($0.9772$ vs.\ $0.9770$; F1 $0.8340$ vs.\ $0.8670$ due to library/threshold differences~\cite{pennella2025repo}, while 5-fold \texttt{E0} reaches $0.8589 \pm 0.0113$). Under identical $5\times 5$ nested Optuna + $\tau^*$ tuning, exact deduplication (\texttt{E1-S0} $0.9251 \to$ \texttt{E1-Exact} $0.9051$) removes $-0.0201$ PR-AUC, and MinHash quarantine (\texttt{E1-Exact} $\to$ \texttt{E1} $0.8767$) removes $-0.0283$, totaling $-0.0484$ pure clone leakage ($-0.0561$ F1; $-0.1252$ \texttt{R@P0.9}). Temporal splitting (\texttt{S3}) could not run because creation block numbers are absent.
+\Cref{tab:rq1} and \Cref{fig:leakage} detail reproduction and clone leakage. The 47-feature \texttt{E0} reproduces ROC-AUC from~\cite{pennella2025xspide} within $+0.0002$ ROC-AUC ($0.9772$ vs.\ $0.9770$; F1 $0.8340$ vs.\ $0.8670$, with the cause of this discrepancy not isolated, while 5-fold \texttt{E0} reaches $0.8589 \pm 0.0113$). Under identical $5\times 5$ nested Optuna + $\tau^*$ tuning, exact deduplication (\texttt{E1-S0} $0.9251 \to$ \texttt{E1-Exact} $0.9051$) removes $-0.0201$ PR-AUC, and MinHash quarantine (\texttt{E1-Exact} $\to$ \texttt{E1} $0.8767$) removes $-0.0283$, totaling $-0.0484$ pure clone leakage ($-0.0561$ F1; $-0.1252$ \texttt{R@P0.9}). Temporal splitting (\texttt{S3}) could not run because creation block numbers are absent.
 
 \begin{table}[t]
 \caption{Baseline reproduction (\texttt{E0}) and split-granularity leakage ($n=25$ folds for $5\times 5$, mean $\pm$ SD, 95\% $t$-CI). Random-classifier PR-AUC $= 0.1182$.}\label{tab:rq1}
 \centering\scriptsize
-\setlength{\tabcolsep}{2.4pt}
+\setlength{\tabcolsep}{0.6pt}
 \begin{tabular}{@{}lllrrrr@{}}
 \toprule
 Run & Split Protocol & Feats & PR-AUC [95\% CI] & F1 & ROC & R@P.9\\
@@ -313,10 +313,10 @@ Tabular MLP & 0.883$\pm$.013 & 0.839$\pm$.032 & $-$.044 & \textbf{0.872$\pm$.028
 
 \subsection{On-Chain Gas Scaling and Live Testnet Latency (T5-01, T5-02)}\label{sec:res-chain}
 
-\Cref{tab:gas} and \Cref{fig:gas} quantify gas across slot states and networks. Under Cancun rules, \texttt{D1} finalized cases ($k=2$) consume $484{,}818$ gas ($+13.5\%$ above Week~4's $427\text{k}$ due to $+57{,}357$ gas for \texttt{T13} snapshotting), exceeding $250{,}000$ gas. \texttt{D2} saves $27.38\%$ ($352{,}063$, $+19.3\%$ vs.\ $295\text{k}$). \texttt{D3} holds batch finalization flat near $414{,}810$ gas ($+16.2\%$ vs.\ Week~4 $357\text{k}$), cutting per-case cost by $99.14\%$ to $4{,}148.10$ gas at $N=100$ ($\$0.0069$ at $0.9711\text{ gwei}$; $\$0.141$ at $20\text{ gwei}$) and $414.82$ at $N=1000$ ($-99.91\%$). Off-chain \texttt{verify\_inclusion} uses $36{,}993$--$42{,}110$ view gas ($0$ fee). Sepolia EIP-8037 raises cold writes $\approx 3.47\times$--$3.88\times$ (\texttt{D1} $1{,}881{,}226$; \texttt{D3} $15{,}474.70$/case at $N=100$, requiring $N \ge 155$ for $\le 10\text{k}$), while Arbitrum Sepolia matches Cancun ($484{,}830$ \texttt{D1}; $4{,}148.10$/case \texttt{D3}).
+\Cref{tab:gas} and \Cref{fig:gas} quantify gas across slot states and networks. Under Cancun rules, \texttt{D1} finalized cases ($k=2$) consume $484{,}818$ gas ($+13.5\%$ above Week~4's $427\text{k}$ due to $+57{,}357$ gas for \texttt{T13} snapshotting), exceeding $250{,}000$ gas. \texttt{D2} saves $27.38\%$ ($352{,}063$, $+19.3\%$ vs.\ $295\text{k}$). \texttt{D3} holds batch finalization flat near $414{,}810$ gas ($+16.2\%$ vs.\ Week~4 $357\text{k}$), cutting per-case cost by $99.14\%$ to $4{,}148.10$ gas at $N=100$ ($\$0.0069$ at $0.9711\text{ gwei}$; $\$0.141$ at $20\text{ gwei}$) and $414.82$ at $N=1000$ ($-99.91\%$). Off-chain \texttt{verify\_inclusion} uses $36{,}993$--$42{,}110$ view gas ($0$ fee). Measured Sepolia finalizations cost $\approx 3.47\times$--$3.88\times$ the Cancun gas (\texttt{D1} $1{,}881{,}226$; \texttt{D3} $15{,}474.70$/case at $N=100$, requiring $N \ge 155$ for $\le 10\text{k}$), while Arbitrum Sepolia matches Cancun ($484{,}830$ \texttt{D1}; $4{,}148.10$/case \texttt{D3}).
 
 \begin{table}[t]
-\caption{Gas per operation, slot state, Week~4 estimate comparison (\texttt{Tab\_\allowbreak T5-01\_\allowbreak gas.csv}), Sepolia EIP-8037, and Mainnet cost ($0.9711\text{ gwei}$; $20\text{ gwei}$ ref.; ETH $=\$1{,}704.05$).}\label{tab:gas}
+\caption{Gas per operation, slot state, Week~4 estimate comparison (\texttt{Tab\_\allowbreak T5-01\_\allowbreak gas.csv}), Sepolia, and Mainnet cost ($0.9711\text{ gwei}$; $20\text{ gwei}$ ref.; ETH $=\$1{,}704.05$).}\label{tab:gas}
 \centering\scriptsize
 \setlength{\tabcolsep}{1.6pt}
 \begin{tabular}{@{}llrrrrrr@{}}
@@ -339,7 +339,7 @@ Var. & Operation (State, $N$) & Est. & Cancun & $\Delta\%$ & Sepolia & $10^{-4}$
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/Fig_T5-01_gas_per_record.pdf}
-\caption{Amortized finalization gas per contract (\texttt{T5-01}, log--log scale) across $N \in \{1, 10, 100, 1000\}$ on PyEVM Cancun, Arbitrum Sepolia, and Sepolia EIP-8037 relative to the $10{,}000$ gas/case target and $21{,}000$ base transaction floor.}\label{fig:gas}
+\caption{Amortized finalization gas per contract (\texttt{T5-01}, log--log scale) across $N \in \{1, 10, 100, 1000\}$ on PyEVM Cancun, Arbitrum Sepolia, and Sepolia relative to the $10{,}000$ gas/case target and $21{,}000$ base transaction floor.}\label{fig:gas}
 \end{figure}
 
 \Cref{tab:latency} reports 1-block receipt inclusion latency across $n=30$ sequential \texttt{D1.attest} transactions per network (15 cold + 15 warm, 21 November 2026; p95 indicative at $n<100$). Sepolia confirms in $10.560\text{ s}$ median ($1.00$ block), clearing $\le 2$ blocks; Arbitrum Sepolia confirms in $1.212\text{ s}$ median ($4.0$ L2 blocks, \texttt{gasUsedForL1 = 0x0}, making testnet USD fees reference-only).
@@ -408,7 +408,7 @@ ID & Registered criterion & Observed result & Verdict\\
 
 Across the six benchmarks: (1) \emph{Baseline:} \texttt{E4b} beats \texttt{E1} by $+0.0227 > 0.020$ MDE ($25/25$ wins), and \texttt{D3} ($N=100$) cuts \texttt{D1} gas by $99.14\% > 30\%$. (2) \emph{Published:} \texttt{E0} differs from~\cite{pennella2025xspide} by $+0.0002$ ROC-AUC but $-0.033$ F1; ProvAuditChain~\cite{akor2025provauditchain} is \emph{not directly comparable} due to differing quorum and fee scope. (3) \emph{Week 4 plan:} two supported, one rejected, two inconclusive (\Cref{tab:verdict}); incomplete runs remain preliminary. (4) \emph{Bounds:} \texttt{E4b} ($0.8995$) far exceeds random PR-AUC ($0.1182$); \texttt{D3} ($4{,}148.10$ gas/case) sits below the $21{,}000$ tx floor; Sepolia latency ($10.56\text{ s}$) meets the $\approx 12\text{ s}$ 1-block bound. (5) \emph{Stability:} \texttt{E4b} wins across all four families and shows small observed changes under \texttt{S2}/\texttt{S4}. (6) \emph{Trade-offs:} \texttt{D3} trades direct contract queries and batching lag for $116.9\times$ gas savings; \texttt{E4b} raises training time from $167.6\text{ s}$ to $856.5\text{ s}$ at $13.89\text{ ms}$ extraction latency.
 
-\emph{Self-Rating and Sanity Checks.} RQ1 clone leakage, RQ2 \texttt{F-BIGRAM} uplift, and RQ3 \texttt{T13} invariants are \emph{Strong}; \texttt{D3} under EIP-8037 ($N\ge 155$) and \texttt{E6} ($n_{\text{pos}}=10$) are \emph{Conditional}; \texttt{F-GSEM} incremental PR-AUC and \texttt{D1} cost are \emph{Negative}. Sanity checks confirm in-fold fitting, no significant CBOR/opcode-normalization effect in these sensitivity tests (\texttt{S2}/\texttt{S4}), equal 30-trial budgets, deterministic table/figure regeneration, and separated cold/warm gas.
+\emph{Self-Rating and Sanity Checks.} RQ1 clone leakage, RQ2 \texttt{F-BIGRAM} uplift, and RQ3 \texttt{T13} invariants are \emph{Strong}; \texttt{D3} on measured Sepolia ($N\ge 155$) and \texttt{E6} ($n_{\text{pos}}=10$) are \emph{Conditional}; \texttt{F-GSEM} incremental PR-AUC and \texttt{D1} cost are \emph{Negative}. Sanity checks confirm in-fold fitting, no significant CBOR/opcode-normalization effect in these sensitivity tests (\texttt{S2}/\texttt{S4}), equal 30-trial budgets, deterministic table/figure regeneration, and separated cold/warm gas.
 
 \paragraph{Execution boundary and follow-up.}
 \texttt{T6-01} has one of five registered interactive MetaMask flows; five heterogeneous smoke/lifecycle records are not five UI repetitions. \texttt{T6-02} spans three $N=100$ environments plus one local $N=1000$ batch, rather than three independent Sepolia batches. Additional five-case local diagnostics record six stage times per case (\texttt{R31}); historical live per-stage times were not recorded. Planned follow-up is 4 December 2026 before 18:00 ICT for the four remaining UI flows and independent batches; timestamp acquisition and \texttt{S3} remain conditional on archival access. These planned measurements are excluded from the current results.
@@ -420,7 +420,7 @@ Across the six benchmarks: (1) \emph{Baseline:} \texttt{E4b} beats \texttt{E1} b
 % =====================================================================
 \section{Threats to Validity}\label{sec:threats}
 
-\textbf{Internal:} Linear-sweep disassembly resolves immediate \texttt{PUSH} jumps ($7.06\%$ exceed $r_{\text{unres}}=0.50$); $M_C = |E_C|-|V_C|+2P \ge 1$ prevents negative cyclomatic counts, \texttt{E4d} pairs CFGs with bigrams, and frozen \texttt{group\_near} splits with in-fold tuning block leakage. \textbf{External:} Missing block numbers blocked \texttt{S3}, and PonziGuard overlap left 10 unseen Ponzis (\texttt{E6} sanity screen); mainnet USD costs anchor to 100 L1 blocks rather than subsidized L2 testnet fees or Sepolia alone. \textbf{Construct:} \texttt{D3} requires verdict-homogeneous batches, testnet latency measures 1-block inclusion rather than L1 finality, and prototype governance uses one EOA (\texttt{eoa\_demo\_limit}). \textbf{Conclusion:} Nadeau--Bengio ($\rho=0.25$) with Holm--Bonferroni ($m=8$) avoids naive Wilcoxon false positives (\texttt{E4c vs E1}: $p_{\text{Holm,W}} = 0.0025$ vs.\ $p_{\text{Holm,NB}} = 0.6036$).
+\textbf{Internal:} Linear-sweep disassembly resolves immediate \texttt{PUSH} jumps ($7.06\%$ exceed $r_{\text{unres}}=0.50$); $M_C = |E_C|-|V_C|+2P \ge 1$ prevents negative cyclomatic counts, \texttt{E4d} pairs CFGs with bigrams, and frozen \texttt{group\_near} splits with in-fold tuning block leakage. \textbf{External:} Missing block numbers blocked \texttt{S3}, and PonziGuard overlap left 10 unseen Ponzis (\texttt{E6} sanity screen); mainnet USD costs anchor to 100 L1 blocks rather than subsidized L2 testnet fees or Sepolia alone. \textbf{Construct:} Raw logs and the gas figure label Sepolia as EIP-8037, but the cited proposal~\cite{eip8037} does not establish a testnet activation date; fork attribution is unverified. \texttt{D3} requires verdict-homogeneous batches, testnet latency measures 1-block inclusion rather than L1 finality, and prototype governance uses one EOA (\texttt{eoa\_demo\_limit}). \textbf{Conclusion:} Nadeau--Bengio ($\rho=0.25$) with Holm--Bonferroni ($m=8$) avoids naive Wilcoxon false positives (\texttt{E4c vs E1}: $p_{\text{Holm,W}} = 0.0025$ vs.\ $p_{\text{Holm,NB}} = 0.6036$).
 
 % =====================================================================
 \section{Conclusion and Future Work}\label{sec:conclusion}
@@ -429,7 +429,7 @@ Across 7,446 Ethereum contracts and live testnets, X-SPIDE-G answers all three R
 
 % =====================================================================
 \begin{credits}
-\subsubsection{Code and Data Availability.} Code, contracts, splits, and raw CSVs reside on GitHub~\cite{repo} (\texttt{\repotag}, commit \texttt{\repocommit}); datasets follow X-SPIDE~\cite{pennella2025repo} (\texttt{dcf6027}, MIT, 13 Nov 2026), PonziGuard~\cite{liang2024repo}, and Unica~\cite{unica2021ponzi}.
+\subsubsection{Code and Data Availability.} Code, contracts, splits, and raw CSVs reside on GitHub (\texttt{\repotag}, commit \texttt{\repocommit}); datasets follow X-SPIDE~\cite{pennella2025repo} (\texttt{dcf6027}, MIT, 13 Nov 2026), PonziGuard~\cite{liang2024repo}, and Unica~\cite{unica2021ponzi}.
 
 \subsubsection{Author Contributions.} Pham Vu Gia Minh: lead, ML, nested CV, stats, writing. Vu The Vinh: corpus audit, CBOR trim, MinHash, \texttt{F-GSTAT}/\texttt{F-GSEM}. Hoang Phan Anh Son: Vyper \texttt{D1}--\texttt{D3}, \texttt{T1}--\texttt{T13}, \texttt{E5} gas/latency. Nguyen Thien Nhan: Canonical JSON, TreeSHAP, \texttt{E0}, manifest. Vo Minh Quan: MetaMask signer, UI, \texttt{T6} E2E, threats.
 

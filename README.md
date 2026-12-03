@@ -12,7 +12,7 @@
 ![Networks](https://img.shields.io/badge/testnets-Sepolia%20%7C%20Arbitrum%20Sepolia-orange)
 ![Release](https://img.shields.io/badge/release-v1.0--report-success)
 
-[📄 Week 5 LNCS Report (PDF)](https://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G/releases/download/v1.0-report/4_DICTATOR_IS355_Week5_Report.pdf) · [📊 Week 5 Slides (PPTX)](https://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G/releases/download/v1.0-report/4_DICTATOR_IS355_Week5_Slides.pptx) · [📋 Results Manifest](results/RESULTS_MANIFEST.csv) · [📄 IEEE Paper (PDF)](paper/main.pdf) · [📘 Final Report](reports/final_report.md) · [🎬 Demo Video](demo/X-SPIDE-G_demo.mp4)
+[📄 Week 5 LNCS Report (PDF)](https://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G/releases/download/v1.0.1-report/4_DICTATOR_IS355_Week5_Report.pdf) · [📊 Week 5 Slides (PPTX)](https://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G/releases/download/v1.0.1-report/4_DICTATOR_IS355_Week5_Slides.pptx) · [📋 Results Manifest](results/RESULTS_MANIFEST.csv) · [📄 IEEE Paper (PDF)](paper/main.pdf) · [📘 Final Report](reports/final_report.md) · [🎬 Demo Video](demo/X-SPIDE-G_demo.mp4)
 
 </div>
 
@@ -625,8 +625,10 @@ Key references (full list in [reports/final_report.md](reports/final_report.md) 
 
 ## Week 5 submission and evidence boundaries
 
-Release `v1.0-report` contains `4_DICTATOR_IS355_Week5.zip` (15-page LNCS PDF, LaTeX source ZIP, slides, and the Week 4 report). The editable paper source is under `final_report/IS355_Week5_Report_LNCS_Template/`. Build the PDF with `python scripts/build_week5_submission.py` after installing pdfLaTeX/BibTeX. The generated `release-info.tex` pins the source commit. PDF/PPTX release assets are generated from the tagged source, so the source commit does not self-reference its own hash.
+The citation-corrected release `v1.0.1-report` contains `4_DICTATOR_IS355_Week5.zip` (15-page LNCS PDF, LaTeX source ZIP, slides, and the Week 4 report). The editable paper source is under `final_report/IS355_Week5_Report_LNCS_Template/`. Build the PDF with `python scripts/build_week5_submission.py` after installing pdfLaTeX/BibTeX. The generated `release-info.tex` pins the source commit. PDF/PPTX release assets are generated from the tagged source, so the source commit does not self-reference its own hash.
 
 Use `python scripts/reproduce_all.py` (or `make results`) to regenerate the 17 tables and 8 figures. `python scripts/prepare_week5_release.py` mirrors canonical results into the portable kit and the paper. `python final_report/update_week5_slides.py --commit <source-hash> --fuzz-complete` updates the preserved editable source deck. The prebuilt slides PDF is distributed with the release.
 
 Read `results/DEVIATIONS.md` for the five original Week 4 hypotheses, incomplete manual E2E counts and follow-up schedule. Five local timing diagnostics (`R31`) are separate from registered manual Sepolia flows; local client elapsed time is never labelled blockchain latency. The full contract/evidence test re-run is preserved in `results/raw/T3_T4_tests.xml`. No additional live wallet signatures are claimed.
+
+Citation checks and corrections: [Week 5 citation audit](reports/week5_citation_audit.md). The original `v1.0-report` tag remains unchanged.
