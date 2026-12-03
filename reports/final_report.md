@@ -14,7 +14,7 @@
 | 4 | Nguyễn Thiện Nhân | 23521084 | Member (`23521084@gm.uit.edu.vn`) | Phase 4 25-fold ablations, Nadeau–Bengio & Holm stats, S1–S4 sensitivity, OOF SHAP & error audit |
 | 5 | Võ Minh Quân | 23521274 | Member (`23521274@gm.uit.edu.vn`) | Phase 6 canonical JSON, IPFS CIDv1 + Git mirror, 4-page Streamlit DApp, `ethers.js v6` signer, demo |
 
-> **Academic Integrity & Pre-Registration Disclosure:** All hypotheses, Minimum Detectable Effect thresholds ($\Delta\text{PR-AUC} \ge 0.02$), Holm–Bonferroni families, and on-chain gas/latency pass criteria were frozen in [docs/preregistration.md](../docs/preregistration.md) prior to Phase 4 and Phase 7 execution. Negative or constrained results—specifically `F-GSEM` failing MDE/significance (`E4c`, `E4d`), `S3` temporal holdout infeasibility due to missing `block_number`, Risk `R6` downgrade of PonziGuard `E6` to sanity check, and `D1` exceeding the 250,000-gas single-case ceiling—alongside testnet boundaries (`owner_type='eoa_demo_limit'`, `gasUsedForL1=0x0`, and Sepolia EIP-8037 state-creation repricing) are reported verbatim without post-hoc threshold modifications.
+> **Academic Integrity & Pre-Registration Disclosure:** All hypotheses, Minimum Detectable Effect thresholds ($\Delta\text{PR-AUC} \ge 0.02$), Holm–Bonferroni families, and on-chain gas/latency pass criteria were frozen in [docs/preregistration.md](../docs/preregistration.md) prior to Phase 4 and Phase 7 execution. Negative or constrained results—specifically `F-GSEM` failing MDE/significance (`E4c`, `E4d`), `S3` temporal holdout infeasibility due to missing `block_number`, Risk `R6` downgrade of PonziGuard `E6` to sanity check, and `D1` exceeding the 250,000-gas single-case ceiling—alongside testnet boundaries (`owner_type='eoa_demo_limit'`, `gasUsedForL1=0x0`, and measured Sepolia gas differences (fork attribution unverified)) are reported verbatim without post-hoc threshold modifications.
 
 ---
 
@@ -177,7 +177,7 @@ Running the identical 25 frozen splits and 30-trial Optuna TPE budget across `XG
 
 ### 6.3 RQ3: Gas, Mainnet USD Estimates, Latency, Security Proofs & Live DApp (`E5`, `v1.1`)
 
-| Variant & Operation | Cancun PyEVM Gas | Sepolia Live (EIP-8037) | Mainnet Ref (`@ 0.9711 gwei`) | Stress (`@ 30 gwei`) | Verdict |
+| Variant & Operation | Cancun PyEVM Gas | Measured Sepolia Live | Mainnet Ref (`@ 0.9711 gwei`) | Stress (`@ 30 gwei`) | Verdict |
 |---|---|---|---|---|---|
 | `D1` deploy (constructor) | `1,400,866` | `9,751,010` | `$2.318054` | `$71.61` | Deployment |
 | `D1` finalized case (`k=2`) | `484,818` | `1,881,226` | `$0.802242` | `$24.78` | **FAIL** (`> 250k`, `+93.93%`) |
@@ -190,7 +190,7 @@ Running the identical 25 frozen splits and 30-trial Optuna TPE budget across `XG
 - **Receipt Inclusion Latency (`RQ3-04`, $n=30$ sequential `D1.attest` transactions):** Sepolia confirms in median `10.560 s` (`p95 = 11.699 s`, **`1.00 block`**, **PASS** `<= 2` blocks); Arbitrum Sepolia confirms in median **`1.212 s`** (`p95 = 1.756 s`, `4.0 L2 blocks`, `$0.016593` `D1` / `$0.000142/case` `D3` testnet reference only since `gasUsedForL1 = 0x0`).
 - **Live Security Proofs & E2E DApp (`RQ3-05`):** All `5/5` Sepolia `T1`/`T6` exploit attempts reverted (`status=0`, e.g., owner attempting `attest` tx `0x686750805433...`), `T8` `verify_evidence` passes exact canonical JSON (`True`) and rejects 1-byte mutation (`False`), and live Sepolia `T13` confirmed post-creation Sybil rejection (`"Auditor added after case creation"`, tx `0x56d73080cfed...`) plus permissionless `revoke_removed_auditor_vote` (`63,402` gas, tx `0xcdf735c325aa...`). Live 4-page DApp screenshots captured the complete workflow for `xspide_00439` ([demo/screenshots/](../demo/screenshots)).
 
-![Gas Scaling: Cancun PyEVM v1.1 and Sepolia EIP-8037](../figures/gas_vs_batch.png)
+![Gas Scaling: Cancun PyEVM v1.1 and measured Sepolia](../figures/gas_vs_batch.png)
 
 ---
 
@@ -204,7 +204,7 @@ Running the identical 25 frozen splits and 30-trial Optuna TPE budget across `XG
 ### 7.2 Threats to Validity
 
 - **Mixed-Label Clone Clusters:** `10` exact-clone and `24` near-clone groups contain both Ponzi and non-Ponzi labels (`13` FPs and `38` FNs in seed-42 `E4c`), reflecting either up to 10% opcode variation within $J \ge 0.90$ near-clone families or post-deployment behavioral differences (e.g., dormant vs. active instances of a template).
-- **Construct & Governance Limits:** Linear-sweep static disassembly lacks symbolic path resolution (`7.06%` high unresolved-jump rate, even though `v1.1` eliminates negative cyclomatic artifacts via $M_C = |E_C|-|V_C|+2P \ge 1$). On-chain, `v1.1` (`T13`) eliminates mid-case threshold drops, post-creation Sybil injection, tie precedence bias, and stale open-case votes in bytecode; the remaining governance boundary is testnet EOA ownership (`owner_type='eoa_demo_limit'`) for *future* cases, which production deployments must replace with a Safe multisig + timelock. Testnet accounting also differs from mainnet via Sepolia EIP-8037 state-creation repricing and zero testnet L1 fee calldata (`Arbitrum Sepolia`).
+- **Construct & Governance Limits:** Linear-sweep static disassembly lacks symbolic path resolution (`7.06%` high unresolved-jump rate, even though `v1.1` eliminates negative cyclomatic artifacts via $M_C = |E_C|-|V_C|+2P \ge 1$). On-chain, `v1.1` (`T13`) eliminates mid-case threshold drops, post-creation Sybil injection, tie precedence bias, and stale open-case votes in bytecode; the remaining governance boundary is testnet EOA ownership (`owner_type='eoa_demo_limit'`) for *future* cases, which production deployments must replace with a Safe multisig + timelock. Testnet accounting also differs from mainnet via measured Sepolia gas differences (fork attribution unverified) and zero testnet L1 fee calldata (`Arbitrum Sepolia`).
 - **Temporal & External Scope:** Missing `block_number` prevents `S3` temporal testing against modern proxy/upgradeable Ponzi designs, `bytecode_opcode_8k.csv` filtering causes `Risk R2` shift, and `E6` contains only `10` independent Ponzis (`Risk R6`).
 
 ---

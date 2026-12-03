@@ -12,7 +12,7 @@ help:
 	@echo "X-SPIDE-G Reproducibility Targets:"
 	@echo "  make install           Install pinned dependencies from requirements.txt"
 	@echo "  make results           Regenerate all Week 5 paper/slide tables & figures from results/raw/"
-	@echo "  make validate-results  Validate all 30 RESULTS_MANIFEST.csv entries"
+	@echo "  make validate-results  Validate all 31 RESULTS_MANIFEST.csv entries"
 	@echo "  make verify            Non-destructive verification of data, E1, contracts, E5 gas & traceability"
 	@echo "  make clean-clone-e1    Bootstrap raw data (if absent), rebuild Phase 1, verify E1 + contract tests"
 	@echo "  make test              Run full pytest suite"

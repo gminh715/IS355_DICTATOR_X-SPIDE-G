@@ -249,7 +249,7 @@ def fig_gas(_a: argparse.Namespace) -> None:
     series = [
         ("anvil_pyevm", "D3", "Cancun D3 Merkle", COLORS[2], MARKERS[2], LINES[0]),
         ("arbitrum-sepolia", "D3", "Arb. Sepolia D3", COLORS[5], MARKERS[3], LINES[1]),
-        ("sepolia", "D3", "Sepolia D3 (EIP-8037)", COLORS[1], MARKERS[1], LINES[2]),
+        ("sepolia", "D3", "Measured Sepolia D3", COLORS[1], MARKERS[1], LINES[2]),
         ("anvil_pyevm", "D2", "Cancun D2 (N=1)", COLORS[3], MARKERS[4], "none"),
         ("anvil_pyevm", "D1", "Cancun D1 (N=1)", COLORS[0], MARKERS[0], "none"),
         ("sepolia", "D1", "Sepolia D1 (N=1)", COLORS[4], MARKERS[5], "none"),

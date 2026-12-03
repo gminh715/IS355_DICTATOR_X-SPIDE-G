@@ -238,7 +238,7 @@ def cmd_t1_repro(_a: argparse.Namespace) -> None:
     e0 = runs[runs["method"].str.startswith("E0_")]
     pub_rows = [
         {
-            "run_or_paper": "Published X-SPIDE [1]",
+            "run_or_paper": "Published X-SPIDE (Pennella et al., 2025)",
             "split": "random_85_15 (paper)",
             "n_runs": 1,
             "n_features": 47,
@@ -278,7 +278,7 @@ def cmd_t1_repro(_a: argparse.Namespace) -> None:
     write(
         pd.DataFrame(pub_rows),
         "Tab_T1-01_published_vs_reproduced",
-        "T1-01: Published X-SPIDE [1] vs E0 reproductions on S_full (n=7,446, positive rate 0.1182; tolerance +/-0.02).",
+        "T1-01: Published X-SPIDE (Pennella et al., 2025) vs E0 reproductions on S_full (n=7,446, positive rate 0.1182; tolerance +/-0.02).",
     )
 
     # 2) Clone leakage across 4 model families (unpaired 5x5 S_code_random vs S_code_group_near)
@@ -761,7 +761,7 @@ def cmd_claim_evidence(_a: argparse.Namespace) -> None:
             "claim": "Adding in-fold top-200 opcode bigrams (E4b) yields a statistically significant +0.0227 PR-AUC gain over clone-controlled X-SPIDE (p_Holm=0.0093), consistently confirmed across XGB (+0.0237), RF (+0.0261), and MLP (+0.0331).",
             "evidence_result_ids": "R3, R4, R5, R6, R15, R18, R19, R26, R27",
             "strength": "Strong (E4b); Negative for E4c MDE",
-            "missing_for_reviewers": "15-d CFG F-GSEM alone (E4c: +0.0075 PR-AUC, p_Holm=0.6036) does not clear the +0.020 MDE; external PonziGuard E6 has only 10 unique Ponzi contracts (Risk R6).",
+            "missing_for_reviewers": "Adding 15-d CFG F-GSEM (E4c: +0.0075 PR-AUC, p_Holm=0.6036) does not clear the +0.020 MDE; external PonziGuard E6 has only 10 unique Ponzi contracts (Risk R6).",
         },
         {
             "claim_id": "C3",
@@ -772,7 +772,7 @@ def cmd_claim_evidence(_a: argparse.Namespace) -> None:
         },
         {
             "claim_id": "C4",
-            "claim": "Vyper 0.4.3 k-of-n quorum contracts (D1/D2/D3) enforce role isolation, per-case threshold snapshots, Sybil roster isolation, tie safety, and 1-byte tamper rejection with 55/55 tests and 58/58 revert branches.",
+            "claim": "Vyper 0.4.3 k-of-n quorum contracts (D1/D2/D3) enforce role isolation, per-case threshold snapshots, Sybil roster isolation, tie safety, and 1-byte tamper rejection: 55 contract/evidence tests plus 6 deliverable checks pass (61 total), with 58/58 revert branches and the 3 December 250-trace confirmation.",
             "evidence_result_ids": "R10, R11",
             "strength": "Strong",
             "missing_for_reviewers": "Testnet owner uses an EOA under demo limits rather than a Safe multisig + timelock; current JUnit confirms 61 tests with 250 fuzz traces.",
@@ -781,8 +781,8 @@ def cmd_claim_evidence(_a: argparse.Namespace) -> None:
             "claim_id": "C5",
             "claim": "Merkle batching (D3, N=100) cuts finalized gas by 99.1% vs D1 on Cancun/Arbitrum Sepolia (4,148.1 vs 484,818 gas/case), while D1.attest confirms in 10.56 s median (1 block) on Sepolia and 1.21 s on Arbitrum Sepolia.",
             "evidence_result_ids": "R12, R13, R14, R22, R23, R29, R30",
-            "strength": "Conditional (Sepolia EIP-8037 & manual UI count)",
-            "missing_for_reviewers": "Sepolia EIP-8037 state gas multiplier pushes D3 N=100 to 15,474.7 gas/case on L1 testnet (>10k target), and latency n=30 (<100) makes p95 indicative; T6 manual MetaMask flow verified on 1 interactive UI case + live RPC proofs.",
+            "strength": "Conditional (measured Sepolia gas & manual UI count)",
+            "missing_for_reviewers": "Measured Sepolia D3 N=100 costs 15,474.7 gas/case (>10k target); fork attribution is unverified. Latency n=30 (<100) makes p95 indicative; T6 manual MetaMask flow verified on 1 interactive UI case + live RPC proofs.",
         },
     ]
     write(

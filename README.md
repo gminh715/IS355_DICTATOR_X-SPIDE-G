@@ -12,7 +12,7 @@
 ![Networks](https://img.shields.io/badge/testnets-Sepolia%20%7C%20Arbitrum%20Sepolia-orange)
 ![Release](https://img.shields.io/badge/release-v1.0--report-success)
 
-[📄 Week 5 LNCS Report (PDF)](https://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G/releases/download/v1.0.2-report/4_DICTATOR_IS355_Week5_Report.pdf) · [📊 Week 5 Slides (PPTX)](https://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G/releases/download/v1.0.2-report/4_DICTATOR_IS355_Week5_Slides.pptx) · [📋 Results Manifest](results/RESULTS_MANIFEST.csv) · [📄 IEEE Paper (PDF)](paper/main.pdf) · [📘 Final Report](reports/final_report.md) · [🎬 Demo Video](demo/X-SPIDE-G_demo.mp4)
+[📄 Week 5 LNCS Report (PDF)](https://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G/releases/download/v1.0.3-report/4_DICTATOR_IS355_Week5_Report.pdf) · [📊 Week 5 Slides (PPTX)](https://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G/releases/download/v1.0.3-report/4_DICTATOR_IS355_Week5_Slides.pptx) · [📋 Results Manifest](results/RESULTS_MANIFEST.csv) · [📄 IEEE Paper (PDF)](paper/main.pdf) · [📘 Final Report](reports/final_report.md) · [🎬 Demo Video](demo/X-SPIDE-G_demo.mp4)
 
 </div>
 
@@ -70,7 +70,7 @@ Smart Ponzi schemes disguise investor-funded redistribution loops as staking, yi
 |---|---|---|
 | **RQ1** – Clone leakage | **59.09 %** of Ponzi contracts (`520/880`) have near-duplicate bytecode. Under identical `5 × 5` nested Optuna + $\tau^*$ tuning (`E1_S0_random_5x5 → E1`), pure clone leakage is **−0.0484** PR-AUC (**−0.0201** exact + **−0.0283** near-clone), while net `E0 → E1` is −0.0382. | `E1_S0 → E1`: PR-AUC `0.9251 → 0.8767` (**−0.0484**), F1 `0.8679 → 0.8118` (**−0.0561**) · `E0 → E1`: `0.9149 → 0.8767` (**−0.0382**) |
 | **RQ2** – Structural features | Explicit in-fold top-200 **opcode bigrams** give a *Confirmed Improvement*. Lightweight static **CFG semantics** (`F-GSEM`, with exact multi-component $M_C = |E_C|-|V_C|+2P$) do **not** reach the pre-registered MDE. | `E4b vs E1`: **+0.0227** PR-AUC, 95 % NB CI `[+0.0096, +0.0358]`, `p_Holm,NB = 9.27e-3` (`p_Holm,W = 4.77e-7`) · `E4c vs E1`: `+0.0075`, CI `[−0.0029, +0.0179]` (n.s.) |
-| **RQ3** – On-chain registry (`v1.1`) | Hardened with on-chain `T13` quorum isolation. Full-storage `D1` **fails** the 250k-gas/case ceiling. Merkle-batch `D3` **passes** by a wide margin. Receipt inclusion latency target met on Sepolia (`D1.attest`); ~1.2 s on Arbitrum Sepolia. | `D1` `484,818` gas (FAIL) · `D2` `352,063` (−27.38 %) · `D3` `4,148.10`/case @ N=100, `414.82` @ N=1000 (PASS ≤ 10,000) |
+| **RQ3** – On-chain registry (`v1.1`) | Hardened with on-chain `T13` quorum isolation. Full-storage `D1` **fails** the 250k-gas/case ceiling. Merkle-batch `D3` passes on Cancun/L2; measured Sepolia at N=100 fails the registered gas bound. Receipt inclusion latency target met on Sepolia (`D1.attest`); ~1.2 s on Arbitrum Sepolia. | `D1` `484,818` gas (FAIL) · `D2` `352,063` (−27.38 %) · `D3` `4,148.10`/case @ N=100, `414.82` @ N=1000 (PASS ≤ 10,000) |
 
 Additional facts: median end-to-end feature extraction `13.88 ms/contract` (0 errors on 7,446); `100 %` revert-branch coverage on all three `v1.1` contracts (`D1` 20/20, `D2` 20/20, `D3` 18/18, `T1`–`T13`); verified deployments on two public testnets; 1-byte evidence tamper and post-creation Sybil votes are rejected on-chain.
 
@@ -192,7 +192,7 @@ Implemented in `src/features/` on CBOR-stripped bytecode via a linear-sweep EVM 
 
 | Run | Split | Feats | PR-AUC | ROC-AUC | F1 |
 |---|---|---:|---:|---:|---:|
-| Published X-SPIDE [1] | paper 85/15 random | 47 | — | 0.9770 | 0.8670 |
+| Published X-SPIDE (Pennella et al., 2025) | paper 85/15 random | 47 | — | 0.9770 | 0.8670 |
 | `E0` | random 5-fold (`S_full`, fixed `0.5`) | 99 | 0.9149 | 0.9768 | 0.8589 |
 | `E1_S0_random_5x5` (`v1.1` control) | random 5×5 (`S_code_random`, Nested Optuna + τ*) | 99 | 0.9251 ± 0.0110 | 0.9785 | 0.8679 ± 0.0149 |
 | `E1_S1_group_exact` | `group_exact` 5×5 (`S_code`, Nested Optuna + τ*) | 99 | 0.9051 ± 0.0197 | 0.9730 | 0.8379 ± 0.0243 |
@@ -264,7 +264,7 @@ To verify cross-family invariance while keeping the pre-registered LightGBM outp
 
 Deterministic gas is measured on a Cancun-rules `PyEVMBackend` (native `anvil.exe` is blocked by Windows Application Control on the dev machine); live spot-checks run on Sepolia and Arbitrum Sepolia. USD reference: `0.971057 gwei` median Ethereum mainnet gas price (blocks `26463858..26463957`) × `ETH = $1,704.05` (fixed anchor `2026-11-21`).
 
-| Variant / operation | Cancun PyEVM gas | Sepolia live (EIP-8037) | Mainnet ref. | Pre-registered target | Verdict |
+| Variant / operation | Cancun PyEVM gas | Measured Sepolia live | Mainnet ref. | Pre-registered target | Verdict |
 |---|---:|---:|---:|---|---|
 | `D1` deploy | 1,400,866 | 9,751,010 | \$2.318 | — | — |
 | `D1` finalized case (`register` + 2×`attest`) | **484,818** | 1,881,226 | \$0.8022 | ≤ 250,000 | **FAIL** (+93.93 %) |
@@ -276,7 +276,7 @@ Deterministic gas is measured on a Cancun-rules `PyEVMBackend` (native `anvil.ex
 
 - **Latency** (30 sequential `attest` txs per network): Sepolia median **`10.560 s` / 1.00 block** (p95 `11.699 s`) → **PASS** (≤ 2 blocks). Arbitrum Sepolia median **`1.212 s`** (p95 `1.756 s`).
 - **Security proofs:** `T1`/`T6`/`T8`/`T13` exploit attempts revert (owner cannot `attest`, non-auditor cannot register, post-creation Sybil auditor reverts `"Auditor added after case creation"`) and tamper + permissionless open-case vote revocation checks pass on live Sepolia, without mutating the main `D1` instance.
-- **Caveats:** Sepolia (post-Glamsterdam/EIP-8037) repricing makes state creation ~3.47×–6.97× costlier than Cancun, so `D3` at `N = 100` is `15,474.70` gas/case there and passes only for `N ≥ 155`. Arbitrum Sepolia reports `gasUsedForL1 = 0x0`, so its USD figures are testnet references only.
+- **Caveats:** Measured Sepolia gas differs from Cancun (about 3.47×–3.88× for finalizations; fork attribution is unverified), and `D3` at `N = 100` is `15,474.70` gas/case there and passes only for `N ≥ 155`. Arbitrum Sepolia reports `gasUsedForL1 = 0x0`, so its USD figures are testnet references only.
 - **Related work comparison** with ProvAuditChain [4] is qualitative (not head-to-head).
 
 <p align="center"><img src="figures/gas_vs_batch.png" width="70%" alt="Gas vs batch size"/></p>
@@ -423,7 +423,7 @@ Source of truth: [`deployments.json`](deployments.json). Each deployment has `3`
 │   ├── tables/                     # 16 paper-ready tables (.csv + LaTeX booktabs .tex)
 │   ├── figures/                    # 8 paper-ready figures (vector .pdf + 300 dpi .png, Fig_<ScenarioID>_*)
 │   ├── logs/                       # Environment metadata, dataset SHA-256 checksums, coverage & sanitized tx receipts
-│   ├── RESULTS_MANIFEST.csv        # R1..R30 traceability index (ID -> file -> raw source -> command -> commit -> slide/paper)
+│   ├── RESULTS_MANIFEST.csv        # R1..R31 traceability index (ID -> file -> raw source -> command -> commit -> slide/paper)
 │   ├── DEVIATIONS.md               # Milestone status (M1–M4) & 10 logged deviations from Week 4 plan
 │   ├── CLAIM_EVIDENCE.md           # Part 4g Claim–Evidence matrix (C1–C5)
 │   └── E0..E6, baselines/          # Primary fold-level and multi-family outputs
@@ -458,7 +458,7 @@ bash reproduce.sh
 .\.venv\Scripts\python.exe scripts\reproduce_all.py
 ```
 
-This single command regenerates all **16 CSV + LaTeX (`booktabs`) tables** in `results/tables/`, all **8 vector PDF + 300-dpi PNG figures** in `results/figures/`, and validates every `R1`–`R30` entry in [`results/RESULTS_MANIFEST.csv`](results/RESULTS_MANIFEST.csv).
+This single command regenerates all **17 CSV + LaTeX (`booktabs`) tables** in `results/tables/`, all **8 vector PDF + 300-dpi PNG figures** in `results/figures/`, and validates every `R1`–`R31` entry in [`results/RESULTS_MANIFEST.csv`](results/RESULTS_MANIFEST.csv).
 
 ```powershell
 # 1. Create environment and install pinned dependencies
@@ -548,7 +548,7 @@ Coverage of the suite by area: data & clone splits (leak-free invariant), disass
 All of the following are reported *without* post-hoc changes to pre-registered thresholds:
 
 1. **`F-GSEM` failed the MDE** (`E4c` +0.0075, `E4d vs E4b` +0.0017) despite plausible SHAP attributions and the `v1.1` multi-component McCabe fix ($M_C = |E_C|-|V_C|+2P$); static CFG recovery is limited by indirect jumps.
-2. **`D1` fails the 250k-gas ceiling** (`484,818` in `v1.1`); `D2` also fails (`352,063`). Only `D3` batching meets the budget (`4,148.10` gas/case at `N = 100`). On Sepolia with EIP-8037 repricing, `D3` needs `N ≥ 155`.
+2. **`D1` fails the 250k-gas ceiling** (`484,818` in `v1.1`); `D2` also fails (`352,063`). Only `D3` batching meets the budget (`4,148.10` gas/case at `N = 100`). Under the measured Sepolia gas costs, `D3` needs `N ≥ 155`.
 3. **`S3` temporal holdout infeasible** (`block_number` missing, no BigQuery access).
 4. **`E6` downgraded to a sanity check** (Risk R6; only 10 non-overlapping Ponzi contracts, wide CI).
 5. **Label & clone noise:** 10 exact-clone and 24 near-clone groups contain conflicting labels, directly causing FP/FN.
@@ -625,7 +625,7 @@ Key references (full list in [reports/final_report.md](reports/final_report.md) 
 
 ## Week 5 submission and evidence boundaries
 
-The presentation-cleaned release `v1.0.2-report` contains `4_DICTATOR_IS355_Week5.zip` (15-page LNCS PDF, LaTeX source ZIP, slides, and the Week 4 report). The editable paper source is under `final_report/IS355_Week5_Report_LNCS_Template/`. Build the PDF with `python scripts/build_week5_submission.py` after installing pdfLaTeX/BibTeX. The generated `release-info.tex` pins the source commit. PDF/PPTX release assets are generated from the tagged source, so the source commit does not self-reference its own hash.
+The consistency-corrected release `v1.0.3-report` contains `4_DICTATOR_IS355_Week5.zip` (15-page LNCS PDF, LaTeX source ZIP, slides, and the Week 4 report). The editable paper source is under `final_report/IS355_Week5_Report_LNCS_Template/`. Build the PDF with `python scripts/build_week5_submission.py` after installing pdfLaTeX/BibTeX. The generated `release-info.tex` pins the source commit. PDF/PPTX release assets are generated from the tagged source, so the source commit does not self-reference its own hash.
 
 Use `python scripts/reproduce_all.py` (or `make results`) to regenerate the 17 tables and 8 figures. `python scripts/prepare_week5_release.py` mirrors canonical results into the portable kit and the paper. `python final_report/update_week5_slides.py --commit <source-hash> --fuzz-complete` updates the preserved editable source deck. The prebuilt slides PDF is distributed with the release.
 
@@ -634,3 +634,5 @@ Read `results/DEVIATIONS.md` for the five original Week 4 hypotheses, incomplete
 Citation checks and corrections: [Week 5 citation audit](reports/week5_citation_audit.md). The original `v1.0-report` tag remains unchanged.
 
 Presentation cleanup: visible commit hashes and internal file locators were removed from the LNCS paper and slides at the group's request. Detailed provenance remains in the repository and submission manifest.
+
+Consistency verification: `python scripts/verify_week5_consistency.py` checks the report/deck labels, raw repetition counts, figure sources, manifest references and submission hashes.

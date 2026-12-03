@@ -15,7 +15,7 @@ is355-week5-results/
 │   ├── tables/                  17 paper-ready tables (.csv + LaTeX booktabs .tex)
 │   ├── figures/                 8 paper-ready figures (vector .pdf + 300 dpi .png)
 │   ├── logs/                    Environment metadata, dataset SHA-256 checksums, contract coverage & sanitized tx receipts
-│   ├── RESULTS_MANIFEST.csv     R1..R30 traceability index (ID -> file -> raw source -> command -> commit -> slide)
+│   ├── RESULTS_MANIFEST.csv     R1..R31 traceability index (ID -> file -> raw source -> command -> commit -> slide)
 │   ├── DEVIATIONS.md            10 documented deviations from Week 4 plan + M1–M4 milestone status
 │   └── CLAIM_EVIDENCE.md        Part 4g Claim–Evidence matrix (C1–C5)
 ├── scripts/
@@ -71,6 +71,6 @@ Large source CSVs/archives stay outside this results package (`data/raw/` in the
 ## 5. Result Inventory & GitHub Tagging
 
 See `results/RESULTS_MANIFEST.csv` for all **31 Result IDs (`R1`–`R31`)** spanning 17 tables, 8 figures, and 6 headline numbers.
-Before final Week 5 submission on GitHub (`https://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G`), commit the results package cleanly and create the immutable tag `v1.0-report`.
+The original `v1.0-report` tag is preserved. The consistency-corrected submission is released as `v1.0.3-report`; its manifest records the exact source commit.
 
 Current 3 December validation supersedes the historical WDAC note above: 61 tests pass with 250 fuzz traces; JUnit and repetition metadata are included. Manual UI remains 1/5, and local five-case stage timings are separate diagnostics (R31).

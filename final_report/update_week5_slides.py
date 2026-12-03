@@ -12,6 +12,7 @@ import zipfile
 from pathlib import Path
 import xml.etree.ElementTree as E
 from clean_week5_annotations import clean_display_annotations
+from sync_week5_content import synchronize_content
 
 ROOT = Path(__file__).resolve().parents[1]
 NS = {"a":"http://schemas.openxmlformats.org/drawingml/2006/main", "p":"http://schemas.openxmlformats.org/presentationml/2006/main"}
@@ -157,6 +158,7 @@ def main():
                             size=int(pr.get("sz","1200"))
                             if size<1200: pr.set("sz","1200")
                 clean_display_annotations(node, entry.filename)
+                synchronize_content(node, entry.filename)
                 data=E.tostring(node,encoding="utf-8",xml_declaration=True)
             elif entry.filename=="[Content_Types].xml":
                 data=data.replace(b"</Types>",b'<Override PartName="/ppt/slides/slide23.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/></Types>')
@@ -170,6 +172,11 @@ def main():
                 data=E.tostring(node,encoding="utf-8",xml_declaration=True)
             elif entry.filename=="docProps/app.xml":
                 data=data.replace(b"<Slides>22</Slides>",b"<Slides>23</Slides>")
+            # Figures come from the canonical result package, including label fixes.
+            figure_names = ["Fig_T1-01_clone_leakage_by_family", "Fig_T1-02_pr_auc_by_method", "Fig_T2-01_ablation_delta", "Fig_T2-02_shap_top10_gsem", "Fig_T5-01_gas_per_record", "Fig_T5-02_latency_ecdf", "Fig_T7-01_extraction_runtime", "Fig_T1-02_multi_baseline_delta"]
+            for index, figure in enumerate(figure_names, 1):
+                if entry.filename == f"ppt/media/image{index}.png":
+                    data = (ROOT / "results/figures" / f"{figure}.png").read_bytes()
             zout.writestr(entry,data)
         # A separate appendix slide gives the full reproduction table readable rows.
         node=E.fromstring(appendix_source); tree=node.find(".//p:spTree",NS)
@@ -198,6 +205,7 @@ def main():
                 if sid=="11": pr.set("sz","1600")
                 elif sid=="10": pr.set("sz","1400")
         clean_display_annotations(node, "ppt/slides/slide23.xml")
+        synchronize_content(node, "ppt/slides/slide23.xml")
         zout.writestr("ppt/slides/slide23.xml",E.tostring(node,encoding="utf-8",xml_declaration=True))
         zout.writestr("ppt/slides/_rels/slide23.xml.rels",appendix_rels)
     print(f"Updated {dst} for source commit {commit}")
