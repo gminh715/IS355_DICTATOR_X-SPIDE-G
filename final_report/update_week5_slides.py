@@ -11,6 +11,7 @@ import subprocess
 import zipfile
 from pathlib import Path
 import xml.etree.ElementTree as E
+from clean_week5_annotations import clean_display_annotations
 
 ROOT = Path(__file__).resolve().parents[1]
 NS = {"a":"http://schemas.openxmlformats.org/drawingml/2006/main", "p":"http://schemas.openxmlformats.org/presentationml/2006/main"}
@@ -155,6 +156,7 @@ def main():
                         for pr in shape.findall(".//a:rPr",NS):
                             size=int(pr.get("sz","1200"))
                             if size<1200: pr.set("sz","1200")
+                clean_display_annotations(node, entry.filename)
                 data=E.tostring(node,encoding="utf-8",xml_declaration=True)
             elif entry.filename=="[Content_Types].xml":
                 data=data.replace(b"</Types>",b'<Override PartName="/ppt/slides/slide23.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/></Types>')
@@ -195,6 +197,7 @@ def main():
             for pr in shape.findall(".//a:rPr",NS):
                 if sid=="11": pr.set("sz","1600")
                 elif sid=="10": pr.set("sz","1400")
+        clean_display_annotations(node, "ppt/slides/slide23.xml")
         zout.writestr("ppt/slides/slide23.xml",E.tostring(node,encoding="utf-8",xml_declaration=True))
         zout.writestr("ppt/slides/_rels/slide23.xml.rels",appendix_rels)
     print(f"Updated {dst} for source commit {commit}")

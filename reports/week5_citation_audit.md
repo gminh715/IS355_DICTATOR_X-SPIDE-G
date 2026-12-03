@@ -53,3 +53,7 @@ Metadata and claim support are separate checks. Publisher-deposited Crossref met
 - pdfLaTeX → BibTeX → pdfLaTeX twice: 15 pages, no undefined citations/references. Bibliography uses the supplied `splncs04` style.
 - The citation correction does not change experiment measurements or hypothesis verdicts.
 - The revised report is versioned separately as `v1.0.1-report`; the original `v1.0-report` tag is preserved. The deck retains its original experiment/code freeze; this revision changes the paper and submission packaging.
+
+## Subsequent presentation cleanup
+
+In `v1.0.2-report`, the group requested removal of visible commit hashes and internal filenames from the paper and slides. This presentation-only revision keeps the citation corrections above; source commit and version metadata remain in the submission manifest and Git history. Scientific measurements are unchanged.
