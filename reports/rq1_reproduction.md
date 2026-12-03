@@ -56,3 +56,18 @@ Adding `E1_S0_random_5x5` (`results/E1_S0_random_5x5_folds.csv`) holds the 99-fe
 - **`feature_schema_hash`:** `0xac12b3e03d1418790a091bd61a5ed919344863ff97ce781b874ebc463f843c01`
 - **`modelVersionHash`:** `0x5d00194582127b30dabce1702fb84502d52eef96c5045ea090a738b6fe5796b5`
 - **Demo test-fold metrics:** `PR-AUC=0.8956`, `ROC-AUC=0.9641`, `F1=0.8222`, `P=0.8443`, `R=0.8011`, `Recall@P>=0.9=0.7500`
+
+---
+
+## 4. Post-Hoc Multi-Family Robustness Audit: Cross-Family Clone Leakage (`MBL-01`)
+
+To verify that the RQ1 clone-leakage inflation (`E1_S0_random_5x5 -> E1`) is not an artifact of leaf-wise LightGBM, we executed the identical 25-fold nested Optuna TPE (`30` trials) + inner OOF $\tau^*$ protocol on `99` X-SPIDE features across three additional model families (`XGBoost`, `Random Forest`, `Tabular MLP` with in-fold `ClippedYeoJohnsonScaler`) in `results/multi_baseline_rq1_leakage.csv` (stored separately under `results/baselines/` to preserve the pre-registered LightGBM outputs):
+
+| Model Family | `E1_S0` PR-AUC (`random 5×5`) | `E1` PR-AUC (`group_near 5×5`) | $\Delta\text{PR-AUC}_{\text{leak}}$ | 95% Unpaired NB CI | $\Delta\text{F1}_{\text{leak}}$ | $\Delta\text{Recall@P≥0.9}_{\text{leak}}$ |
+|---|---:|---:|---:|---|---:|---:|
+| **LightGBM** *(pre-registered)* | `0.9251 ± 0.0110` | `0.8767 ± 0.0254` | **`-0.0484`** | `[-0.0787, -0.0180]` | `-0.0561` | `-0.1252` |
+| **XGBoost** *(depth-wise hist)* | `0.9229 ± 0.0108` | `0.8744 ± 0.0258` | **`-0.0485`** | `[-0.0791, -0.0178]` | `-0.0576` | `-0.1316` |
+| **Random Forest** *(bagging)* | `0.9190 ± 0.0119` | `0.8631 ± 0.0310` | **`-0.0559`** | `[-0.0923, -0.0195]` | `-0.0581` | `-0.1373` |
+| **Tabular MLP** *(Yeo-Johnson)* | `0.8829 ± 0.0131` | `0.8393 ± 0.0318` | **`-0.0436`** | `[-0.0813, -0.0059]` | `-0.0447` | `-0.0905` |
+
+Across all four distinct inductive biases, ungrouped random splitting inflates `PR-AUC` by **`+0.0436` to `+0.0559`** (`95%` Nadeau–Bengio CIs strictly negative across all four families) and `F1` by **`+0.0447` to `+0.0581`** (see [../figures/multi_baseline_rq1_rq2.png](../figures/multi_baseline_rq1_rq2.png)).

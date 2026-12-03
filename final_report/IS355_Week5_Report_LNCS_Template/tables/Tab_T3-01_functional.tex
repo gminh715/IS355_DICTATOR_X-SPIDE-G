@@ -1,0 +1,31 @@
+\begin{table}
+\caption{T3-01: Functional and evidence test summary (46 contract tests + 9 evidence/E2E tests = 55/55 passed; Vyper assert revert-branch coverage D1 20/20, D2 20/20, D3 18/18 = 100\%).}
+\label{tab:Tab_T3-01_functional}
+\begin{tabular}{llrrr}
+\toprule
+module & variant & cases\_passed & cases\_total & pass\_rate\_pct \\
+\midrule
+tests/contracts/test_registry_d1_d2.py & D1 & 10 & 10 & 100 \\
+tests/contracts/test_registry_d1_d2.py & D2 & 10 & 10 & 100 \\
+tests/contracts/test_fuzz_t11.py & D1 & 2 & 2 & 100 \\
+tests/contracts/test_merkle_d3_t12.py & D3 & 5 & 5 & 100 \\
+tests/contracts/test_quorum_isolation_t13.py & D1 & 2 & 2 & 100 \\
+tests/contracts/test_quorum_isolation_t13.py & D2 & 2 & 2 & 100 \\
+tests/contracts/test_quorum_isolation_t13.py & D3 & 2 & 2 & 100 \\
+tests/contracts/test_revert_branch_coverage.py & D1/D2/D3 & 1 & 1 & 100 \\
+tests/contracts/test_deploy_and_verify_scripts.py & D1/D2/D3 & 2 & 2 & 100 \\
+tests/contracts/test_deploy_and_verify_scripts.py & D1 & 1 & 1 & 100 \\
+tests/contracts/test_e5_benchmark.py & D1/D2/D3 & 1 & 1 & 100 \\
+tests/contracts/test_e5_benchmark.py & D1 & 1 & 1 & 100 \\
+tests/contracts/test_phase7_outputs.py & D1/D2/D3 & 2 & 2 & 100 \\
+tests/contracts/test_phase7_outputs.py & D1 & 1 & 1 & 100 \\
+tests/contracts/test_phase7_outputs.py & Repo & 1 & 1 & 100 \\
+tests/contracts/test_contract_utils.py & D1/D2/D3 & 1 & 1 & 100 \\
+tests/contracts/test_contract_utils.py & D3 & 1 & 1 & 100 \\
+tests/contracts/test_contract_utils.py & PythonRef & 1 & 1 & 100 \\
+tests/evidence/test_evidence_vectors.py & Evidence/D1 & 6 & 6 & 100 \\
+tests/evidence/test_integration_e2e.py & Evidence/D1 & 1 & 1 & 100 \\
+tests/evidence/test_security_audit.py & Evidence/D1 & 2 & 2 & 100 \\
+\bottomrule
+\end{tabular}
+\end{table}

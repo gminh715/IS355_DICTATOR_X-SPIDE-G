@@ -1,0 +1,12 @@
+\begin{table}
+\caption{T5-02: Live confirmation latency for D1.attest (1 confirmation, n=30 txs per network; p95 from n < 100 transactions is indicative).}
+\label{tab:Tab_T5-02_latency}
+\begin{tabular}{lllrrrrrrrrrrrr}
+\toprule
+network & function & window & n & median\_s & p95\_s & max\_s & mean\_s & median\_blocks & p95\_blocks & max\_blocks & median\_fee\_eth & total\_fee\_eth & median\_fee\_usd & total\_fee\_usd \\
+\midrule
+sepolia & attest & 13:53-13:59 UTC & 30 & 10.56 & 11.7 & 12.07 & 10.18 & 1 & 1 & 1 & 7.149e-05 & 0.002146 & 0.1218 & 3.656 \\
+arbitrum-sepolia & attest & 14:07-14:09 UTC & 30 & 1.212 & 1.756 & 1.776 & 1.346 & 4 & 6 & 6 & 1.963e-06 & 5.887e-05 & 0.003344 & 0.1003 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 from eth_utils import keccak
 from hypothesis import given, settings
 from hypothesis import strategies as st
@@ -41,7 +43,7 @@ op_strategy = st.lists(
 )
 
 
-@settings(max_examples=25, deadline=None)
+@settings(max_examples=int(os.environ.get("IS355_FUZZ_EXAMPLES", "250")), deadline=None)
 @given(ops=op_strategy)
 def test_t11_property_fuzz_state_and_invariants(ops: list[tuple[int | str, ...]]) -> None:
     """T11: Under arbitrary action sequences, EVM state, tally sum, and status match Python spec."""

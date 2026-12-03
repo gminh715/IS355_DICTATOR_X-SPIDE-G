@@ -187,3 +187,50 @@ On `seed = 42` (`E4c` OOF confusion matrix: `TP=678, FP=99, FN=202, TN=6,467`), 
 1. **Pre-deployment static detection (`E3b`):** Normalized opcode bigram frequencies (top-200 fit strictly inside training folds) constitute the strongest single static addition explored (`PR-AUC = 0.9013`, surpassing even the 99-feature mixed code + account X-SPIDE baseline `0.8767`), directly addressing pre-deployment / zero-transaction Ponzi detection without relying on post-hoc transaction counts.
 2. **Role of CFG structural features (`F-GSEM`):** While 15-dimensional static CFG descriptors strongly improve low-dimensional structural detection (`E3c = 0.7832` vs `E3 = 0.6000`) and exhibit clear domain-consistent SHAP behavior (`call_block_ratio`, `n_loops_with_call`, `has_loop_with_call`), simple loop-free queue/single-payout Ponzi schemes (`9/12` sampled FNs) and loop-bearing benign distributors (`3/12` sampled FPs) limit pure topological gains over dense opcode bigrams—even after adopting the exact multi-component McCabe formula $M_C = |E_C|-|V_C|+2P$.
 3. **Dataset integrity:** Under an identical 5×5 nested protocol, pure clone leakage inflates random splits by `+0.0484` `PR-AUC` (`+0.0201` exact + `+0.0283` near-clone), and mixed-label exact/near-clone deployments account for nearly a fifth (`18.8%`) of seed-42 false negatives.
+
+---
+
+## 9. Post-Hoc Multi-Family Robustness Audit (`XGBoost`, `Random Forest`, `Tabular MLP`; `MBL-02`–`MBL-04`)
+
+To test whether the RQ2 advantage of `F-BIGRAM` (`E4b`) over `F-GSEM` (`E4c`) holds beyond leaf-wise LightGBM—and to justify keeping LightGBM in the production evidence registry—we ran `E1_S0_random_5x5`, `E1`, `E4b`, and `E4c` on the exact 25 frozen splits with identical 30-trial Optuna TPE budgets across `XGBoost` (depth-wise `hist`), `Random Forest` (parallel bagging), and `Tabular MLP` (with in-fold `ClippedYeoJohnsonScaler`, `[-10, 10]` clipping). Original LightGBM outputs and `results/stat_tests.csv` remain 100% untouched.
+
+### 9.1 Full 4-Family × 4-Configuration Comparison (`results/multi_baseline_comparison.csv`)
+
+| Model Family | Config | `n_features` | `PR-AUC` | `Δ vs Family E1` | `F1` | `ROC-AUC` | `Recall@P>=0.9` | Mean Time (s) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| **LightGBM** | `E1_S0_random_5x5` | 99 | `0.9251 ± 0.0110` | `+0.0484` | `0.8679` | `0.9785` | `0.8393` | `203.3` |
+| **LightGBM** | `E1` | 99 | `0.8767 ± 0.0254` | `0.0000` | `0.8118` | `0.9631` | `0.7141` | `167.6` |
+| **LightGBM** | `E4b` (`+F-BIGRAM`) | 299 | **`0.8995 ± 0.0212`** | `+0.0227` | **`0.8263`** | **`0.9738`** | **`0.7548`** | `856.5` |
+| **LightGBM** | `E4c` (`+F-GSEM`) | 114 | `0.8842 ± 0.0237` | `+0.0075` | `0.8144` | `0.9657` | `0.7370` | `147.8` |
+| **XGBoost** | `E1_S0_random_5x5` | 99 | `0.9229 ± 0.0108` | `+0.0485` | `0.8650` | `0.9779` | `0.8361` | `243.3` |
+| **XGBoost** | `E1` | 99 | `0.8744 ± 0.0258` | `0.0000` | `0.8074` | `0.9639` | `0.7045` | `155.9` |
+| **XGBoost** | `E4b` (`+F-BIGRAM`) | 299 | `0.8981 ± 0.0181` | `+0.0237` | `0.8224` | `0.9730` | `0.7505` | `699.7` |
+| **XGBoost** | `E4c` (`+F-GSEM`) | 114 | `0.8766 ± 0.0264` | `+0.0021` | `0.8063` | `0.9636` | `0.7261` | `324.0` |
+| **Random Forest** | `E1_S0_random_5x5` | 99 | `0.9190 ± 0.0119` | `+0.0559` | `0.8518` | `0.9775` | `0.8061` | `402.4` |
+| **Random Forest** | `E1` | 99 | `0.8631 ± 0.0310` | `0.0000` | `0.7937` | `0.9604` | `0.6689` | `596.6` |
+| **Random Forest** | `E4b` (`+F-BIGRAM`) | 299 | `0.8892 ± 0.0242` | `+0.0261` | `0.8166` | `0.9710` | `0.7123` | `2201.7` |
+| **Random Forest** | `E4c` (`+F-GSEM`) | 114 | `0.8701 ± 0.0274` | `+0.0070` | `0.7928` | `0.9626` | `0.6950` | `757.6` |
+| **Tabular MLP** | `E1_S0_random_5x5` | 99 | `0.8829 ± 0.0131` | `+0.0436` | `0.8169` | `0.9664` | `0.7089` | `483.0` |
+| **Tabular MLP** | `E1` | 99 | `0.8393 ± 0.0318` | `0.0000` | `0.7723` | `0.9522` | `0.6184` | `429.3` |
+| **Tabular MLP** | `E4b` (`+F-BIGRAM`) | 299 | `0.8724 ± 0.0278` | `+0.0331` | `0.7985` | `0.9673` | `0.6773` | `290.4` |
+| **Tabular MLP** | `E4c` (`+F-GSEM`) | 114 | `0.8462 ± 0.0272` | `+0.0069` | `0.7789` | `0.9492` | `0.6609` | `500.7` |
+
+![Multi-family RQ1 clone leakage and RQ2 structural ablations](../figures/multi_baseline_rq1_rq2.png)
+
+### 9.2 Within-Family RQ2 & Cross-Family Detector Selection Tests (`results/multi_baseline_stat_tests.csv`)
+
+1. **Group A — Within-Family Structural Ablation (`PR-AUC`, $df = 24$, $\text{MDE} = 0.02$):**
+   - **`E4b vs E1` (`+F-BIGRAM`):** All three new families clear MDE with strictly positive 95% NB CIs and achieve **Confirmed Improvement** under within-family Holm ($m=3$): `XGBoost` `+0.0237` (`[+0.0056, +0.0418]`, $p_{\text{Holm}, m=3}=0.0376$, $p_{\text{Holm}, m=9}=0.0871$), `Random Forest` `+0.0261` (`[+0.0112, +0.0409]`, $p_{\text{Holm}, m=3}=0.0040$, $p_{\text{Holm}, m=9}=0.0120$), and `Tabular MLP` `+0.0331` (`[+0.0092, +0.0569]`, $p_{\text{Holm}, m=3}=0.0259$, $p_{\text{Holm}, m=9}=0.0691$).
+   - **`E4c vs E1` (`+F-GSEM`):** All three families show **No Significant Difference** (`XGBoost` `+0.0021`, `Random Forest` `+0.0070`, `Tabular MLP` `+0.0069`; all 95% NB CIs span zero, $p_{\text{Holm}, m=3} \ge 0.267$), refuting the hypothesis that `F-GSEM` failed MDE only because of LightGBM's leaf-wise splitting.
+   - **`E4c vs E4b`:** `F-GSEM` trails `F-BIGRAM` across every family (`-0.0215` XGB, `-0.0191` RF, `-0.0262` MLP; all 95% NB CIs strictly `< 0`).
+2. **Group B — Cross-Family Comparison vs. LightGBM (`PR-AUC`, Holm $m = 6$):**
+   - **`XGBoost` vs. `LightGBM`:** Statistically indistinguishable on both `E1` (`-0.0023`, $p_{\text{Holm}}=1.0000$) and `E4b` (`-0.0014`, $p_{\text{Holm}}=1.0000$, `Recall@P>=0.9` `0.7505` vs. `0.7548`).
+   - **`Random Forest` vs. `LightGBM`:** Numerically lower on `E1` (`-0.0136`, $p_{\text{Holm}}=0.5674$) and `E4b` (`-0.0102`, $p_{\text{Holm}}=0.5674$, `Recall@P>=0.9` `0.7123`), while requiring `3.56x` (`E1`) and `2.57x` (`E4b`) more training time.
+   - **`Tabular MLP` vs. `LightGBM`:** Significantly lower on both `E1` (`-0.0374`, $p_{\text{Holm}}=0.0014$, `Recall@P>=0.9` `0.6184`) and `E4b` (`-0.0271`, $p_{\text{Holm}}=0.0235$, `Recall@P>=0.9` `0.6773`).
+
+### 9.3 Cross-Model TreeSHAP Agreement (`seed=42, fold=0`, `results/multi_baseline_shap_agreement.json`)
+
+- **Global & Structural Attribution Rank Correlation:**
+  - On `E4b` (`299` features / `200` `F-BIGRAM`): `xgb` vs. `lgbm` achieves Spearman $\rho = 0.7861$ (`8/10` Top-10 overlap overall; $\rho = 0.6959$, `6/10` Top-10 and `12/20` Top-20 within `F-BIGRAM`), and `rf` vs. `lgbm` achieves $\rho = 0.6564$ (`5/10` overall; $\rho = 0.5307$, `6/10` Top-10 and `11/20` Top-20 within `F-BIGRAM`).
+  - On `E4c` (`114` features / `15` `F-GSEM`): `xgb` vs. `lgbm` achieves $\rho = 0.9301$ (`6/10` Top-10, `18/20` Top-20 overall; $\rho = 0.8847$, **`10/10` Top-10 overlap** within `F-GSEM`), and `rf` vs. `lgbm` achieves $\rho = 0.7860$ (`15/20` Top-20 overall; $\rho = 0.7607$, **`9/10` Top-10 overlap** within `F-GSEM`).
+- **Track B Anchor Feature Consistency:** In `E4c`, `call_block_ratio` (overall ranks `8/12/17`, `F-GSEM` ranks `1/2/4` for `lgbm`/`xgb`/`rf`), `n_loops_with_call` (`F-GSEM` ranks `3/1/3`), `n_blocks_with_call` (`2/3/5`), and `unresolved_jump_ratio` (`5/5/7`, consistently negative $\rho \in [-0.899, -0.831]$) maintain identical directional signs across all three tree families, as does `DUP|REVERT` in `E4b`.

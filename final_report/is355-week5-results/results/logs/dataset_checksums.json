@@ -1,0 +1,65 @@
+[
+  {
+    "name": "X-SPIDE DS_deployed_bytecode.csv",
+    "repo_rel_path": "data/raw/x-spide/dataset/DS_deployed_bytecode.csv",
+    "download_url": "https://github.com/LucaPennella/x-spide-smart-ponzi-detection",
+    "version": "commit dcf6027",
+    "download_date": "2026-11-13",
+    "size_bytes": 3520600,
+    "sha256": "73e182618d267390521bcdf9390a186b8389335220c8f3c6bef90ddff94500d8"
+  },
+  {
+    "name": "X-SPIDE DS_full_bytecode.csv",
+    "repo_rel_path": "data/raw/x-spide/dataset/DS_full_bytecode.csv",
+    "download_url": "https://github.com/LucaPennella/x-spide-smart-ponzi-detection",
+    "version": "commit dcf6027",
+    "download_date": "2026-11-13",
+    "size_bytes": 3538228,
+    "sha256": "4d379f8593d9392c0b98864d9c96cdd1bb7a3878cf1949951167affa66b8b085"
+  },
+  {
+    "name": "X-SPIDE bytecode_opcode_8k.csv",
+    "repo_rel_path": "data/raw/x-spide/dataset/bytecode_opcode_8k.csv",
+    "download_url": "https://github.com/LucaPennella/x-spide-smart-ponzi-detection",
+    "version": "commit dcf6027",
+    "download_date": "2026-11-13",
+    "size_bytes": 2930900,
+    "sha256": "e6d867b93040908158d6fcd1a4bc4e9b55f9bf3f9bb3cc66360f456df49af008"
+  },
+  {
+    "name": "X-SPIDE address_without_byt.csv",
+    "repo_rel_path": "data/raw/x-spide/dataset/address_without_byt.csv",
+    "download_url": "https://github.com/LucaPennella/x-spide-smart-ponzi-detection",
+    "version": "commit dcf6027",
+    "download_date": "2026-11-13",
+    "size_bytes": 9423,
+    "sha256": "2b269b8d1bda46f1dd012f7c3dca9a1c803c575790765ac9c7b8402c3d663371"
+  },
+  {
+    "name": "Blockchain@Unica ponzi-addresses.csv",
+    "repo_rel_path": "data/raw/unica/ponzi-addresses.csv",
+    "download_url": "https://github.com/blockchain-unica/ethereum-ponzi/blob/master/ponzi-addresses.csv",
+    "version": "master",
+    "download_date": "2026-11-13",
+    "size_bytes": 10173,
+    "sha256": "306af856423eae51128ecafe295c8fe3b613d81dddcae8333b7820c8bab755f9"
+  },
+  {
+    "name": "PonziGuard Ponzi.zip",
+    "repo_rel_path": "data/raw/ponziguard/Ponzi.zip",
+    "download_url": "https://github.com/PonziDetection/PonziGuard/tree/main/dataset",
+    "version": "main",
+    "download_date": "2026-11-13",
+    "size_bytes": 421262,
+    "sha256": "cb6431c4847e37bd6a5c616d1208d5c84084b6c4a1ae1872f62e9050e282f9eb"
+  },
+  {
+    "name": "PonziGuard non-Ponzi.zip",
+    "repo_rel_path": "data/raw/ponziguard/non-Ponzi.zip",
+    "download_url": "https://github.com/PonziDetection/PonziGuard/tree/main/dataset",
+    "version": "main",
+    "download_date": "2026-11-13",
+    "size_bytes": 4459521,
+    "sha256": "d3a610ee7c446707c562128b72ff90014327e0699ba384d1c4053a6a1bb7240a"
+  }
+]

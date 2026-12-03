@@ -1,0 +1,42 @@
+# Frozen Scenario Configuration: T1-02
+scenario_id: T1-02
+hypothesis: RQ2a
+config_id: M2-v1.1-T1-02
+frozen_at: M2
+git_commit: "9f9a032"
+dataset:
+  name: X-SPIDE S_code
+  source_url: "https://github.com/LucaPennella/x-spide-smart-ponzi-detection"
+  version: "commit dcf6027 (downloaded 2026-11-13)"
+  sha256_ds_deployed_bytecode: "73e182618d267390521bcdf9390a186b8389335220c8f3c6bef90ddff94500d8"
+  n_contracts: 7446
+  positive_rate: 0.118184
+split:
+  scheme: S_code_group_near
+  folds_per_seed: 5
+  n_total_folds: 25
+  minhash_threshold: 0.90
+  minhash_perms: 128
+  shingle_k: 5
+methods:
+  E1:   {family: lgbm, features: "99 X-SPIDE", n_features: 99}
+  E3:   {family: lgbm, features: "16 F-GSTAT (bytecode-only)", n_features: 16}
+  E3b:  {family: lgbm, features: "200 F-BIGRAM (in-fold top-k, bytecode-only)", n_features: 200}
+  E3c:  {family: lgbm, features: "15 F-GSEM (CFG+SCC+PageRank, bytecode-only)", n_features: 15}
+  E4:   {family: lgbm, features: "99 X-SPIDE + 16 F-GSTAT", n_features: 115}
+  E4b:  {family: lgbm, features: "99 X-SPIDE + 200 F-BIGRAM", n_features: 299}
+  E4c:  {family: lgbm, features: "99 X-SPIDE + 15 F-GSEM", n_features: 114}
+  E4d:  {family: lgbm, features: "99 X-SPIDE + 200 F-BIGRAM + 15 F-GSEM", n_features: 314}
+  multi_baseline_families: [lgbm, xgb, rf, mlp]
+  multi_baseline_configs: [E1, E4b, E4c]
+tuning: {method: optuna-tpe, trials_per_fold: 30, inner_folds: 3, objective: pr_auc, threshold: inner_oof_f1}
+statistical_test:
+  method: nadeau_bengio_paired_t
+  nb_ratio: 0.25
+  secondary_nonparametric: wilcoxon_signed_rank
+  multiplicity_correction: holm_bonferroni_m8
+  practical_mde_pr_auc: 0.020
+  alpha: 0.05
+seeds: [42, 43, 44, 45, 46]
+metrics: [pr_auc, f1, roc_auc, precision, recall, recall_at_p90, accuracy]
+primary_metric: pr_auc

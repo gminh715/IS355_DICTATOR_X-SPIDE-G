@@ -1,0 +1,12 @@
+# Frozen Scenario Configuration: T4-02
+scenario_id: T4-02
+hypothesis: RQ3a
+config_id: M3-v1.1-T4-02
+frozen_at: M3
+git_commit: "5120e68"
+category: T4_Security
+title: "Vote Inflation, Same-Decision Replay & Quorum Tally Conservation"
+contracts: [D1, D2, D3]
+environment: "PyEVM Cancun"
+expected: "Duplicate vote reverts 'Same decision as current'; exhaustive 3^3=27 vote transitions conserve tallies and compute exact Open/Approved/Rejected/Disputed status."
+metrics: [cases_passed, cases_total]

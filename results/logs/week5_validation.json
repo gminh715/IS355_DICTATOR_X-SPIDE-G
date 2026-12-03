@@ -1,0 +1,15 @@
+{
+  "run_date": "2026-12-03",
+  "contract_command": "IS355_FUZZ_EXAMPLES=250 python -m pytest tests/contracts tests/evidence tests/test_phase8_deliverables.py -q -p no:cacheprovider --junitxml=results/raw/T3_T4_tests.xml --disable-warnings",
+  "tests_passed": 61,
+  "fuzz_traces": 250,
+  "counterexamples": 0,
+  "duration_s": 605.77,
+  "stats_model_tests_passed": 29,
+  "stats_model_duration_s": 13.49,
+  "source_head_at_execution": "f0fb247",
+  "working_tree_at_execution": true,
+  "measurement_script_sha256": "551dcbd0cb98a0380344e39edc8a596f5baf2f4e7803884c8361f3e0ea55b700",
+  "fuzz_script_sha256": "0ecf87470c82880fa27fa3dd31d55c137ad57df306ef44d6572340211a11fd59",
+  "historical_results_retained": true
+}

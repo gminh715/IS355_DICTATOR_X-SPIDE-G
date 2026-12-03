@@ -6,13 +6,13 @@
 
 *IS355 – Blockchain Technology (`IS355.R11.CTTT.2`) · Group 4 – DICTATOR · University of Information Technology (UIT), VNU-HCM*
 
-![Python](https://img.shields.io/badge/python-3.12-blue)
+![Python](https://img.shields.io/badge/python-3.12.13-blue)
 ![Vyper](https://img.shields.io/badge/vyper-0.4.3-8a2be2)
 ![LightGBM](https://img.shields.io/badge/model-LightGBM%20%2B%20SHAP-green)
 ![Networks](https://img.shields.io/badge/testnets-Sepolia%20%7C%20Arbitrum%20Sepolia-orange)
-![Release](https://img.shields.io/badge/release-v1.1-success)
+![Release](https://img.shields.io/badge/release-v1.0--report-success)
 
-[📄 IEEE Paper (PDF)](paper/main.pdf) · [📘 Final Report](reports/final_report.md) · [🎬 Demo Video](demo/X-SPIDE-G_demo.mp4) · [🧪 Pre-Registration](docs/preregistration.md) · [🔗 Traceability Matrix](reports/traceability_matrix.md)
+[📄 Week 5 LNCS Report (PDF)](https://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G/releases/download/v1.0-report/4_DICTATOR_IS355_Week5_Report.pdf) · [📊 Week 5 Slides (PPTX)](https://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G/releases/download/v1.0-report/4_DICTATOR_IS355_Week5_Slides.pptx) · [📋 Results Manifest](results/RESULTS_MANIFEST.csv) · [📄 IEEE Paper (PDF)](paper/main.pdf) · [📘 Final Report](reports/final_report.md) · [🎬 Demo Video](demo/X-SPIDE-G_demo.mp4)
 
 </div>
 
@@ -136,7 +136,17 @@ flowchart TD
 
 > `S3` (temporal holdout) was **not run**: `block_number` is absent and BigQuery credentials were unavailable (documented as `N/A`).
 
-Raw/processed datasets are **not committed** (`data/raw/`, `data/processed/` are git-ignored); only [`data/manifest.json`](data/manifest.json) (URLs, commit hashes, SHA-256) and download/audit scripts are versioned.
+Raw/processed datasets are **not committed** (`data/raw/`, `data/processed/` are git-ignored); [`data/manifest.json`](data/manifest.json) and [`results/logs/dataset_checksums.json`](results/logs/dataset_checksums.json) pin every external source file, version, download date, and SHA-256 hash:
+
+| Dataset File (Excluded from Git) | Source & Version | Download Date | SHA-256 Checksum |
+|---|---|---|---|
+| `DS_deployed_bytecode.csv` (7,446 rows) | [X-SPIDE](https://github.com/LucaPennella/x-spide-smart-ponzi-detection) (`dcf6027`) | `2026-11-13` | `73e182618d267390521bcdf9390a186b8389335220c8f3c6bef90ddff94500d8` |
+| `DS_full_bytecode.csv` (7,446 rows) | [X-SPIDE](https://github.com/LucaPennella/x-spide-smart-ponzi-detection) (`dcf6027`) | `2026-11-13` | `4d379f8593d9392c0b98864d9c96cdd1bb7a3878cf1949951167affa66b8b085` |
+| `bytecode_opcode_8k.csv` (7,962 rows) | [X-SPIDE](https://github.com/LucaPennella/x-spide-smart-ponzi-detection) (`dcf6027`) | `2026-11-13` | `e6d867b93040908158d6fcd1a4bc4e9b55f9bf3f9bb3cc66360f456df49af008` |
+| `address_without_byt.csv` (209 rows) | [X-SPIDE](https://github.com/LucaPennella/x-spide-smart-ponzi-detection) (`dcf6027`) | `2026-11-13` | `2b269b8d1bda46f1dd012f7c3dca9a1c803c575790765ac9c7b8402c3d663371` |
+| `ponzi-addresses.csv` (184 rows) | [Blockchain@Unica](https://github.com/blockchain-unica/ethereum-ponzi/blob/master/ponzi-addresses.csv) (`master`) | `2026-11-13` | `306af856423eae51128ecafe295c8fe3b613d81dddcae8333b7820c8bab755f9` |
+| `Ponzi.zip` (421 KB) | [PonziGuard](https://github.com/PonziDetection/PonziGuard/tree/main/dataset) (`main`) | `2026-11-13` | `cb6431c4847e37bd6a5c616d1208d5c84084b6c4a1ae1872f62e9050e282f9eb` |
+| `non-Ponzi.zip` (4.46 MB) | [PonziGuard](https://github.com/PonziDetection/PonziGuard/tree/main/dataset) (`main`) | `2026-11-13` | `d3a610ee7c446707c562128b72ff90014327e0699ba384d1c4053a6a1bb7240a` |
 
 ---
 
@@ -234,6 +244,21 @@ Pre-registered hypothesis tests (Holm family of 8; `p_Holm,NB` from Nadeau–Ben
 **Explainability & error audit.** OOF TreeExplainer SHAP on `E4c` ranks `call_block_ratio` (0.280), `n_loops_with_call` (0.221), `unresolved_jump_ratio` (0.158), `n_blocks_with_call` (0.149) highest among `F-GSEM` descriptors (note that `has_loop_with_call` is a static `CALL`-in-SCC heuristic rather than proof of a Ponzi payout loop). Manual audit of 12 FP + 12 FN ([`results/error_analysis_cases.csv`](results/error_analysis_cases.csv)) links errors to transaction-asymmetry mimics, legitimate distributor loops, and mixed-label clone clusters (13 FP / 38 FN across `TP=678, FP=99, TN=6,467, FN=202`). Figures: [`figures/`](figures) (SHAP beeswarm/waterfall, CFG visualizations).
 
 **Why did `F-GSEM` underperform `F-BIGRAM`?** Plausibly because (1) `F-GSEM` compresses the graph into 15 coarse scalar summaries whereas `F-BIGRAM` retains 200 fine-grained local transitions (`CALLVALUE→DUP`, `DUP→REVERT`, `SLOAD→LT`), and (2) Solidity 0.4–0.5 bytecode routes some dispatchers and loop exits through indirect stack/memory jumps (median `19.18 %` unresolved jumps; `526/7,446 = 7.06 %` of contracts > 50 %), which can fragment static loop back-edges. Full discussion: [reports/rq2_results.md](reports/rq2_results.md).
+
+#### Post-Hoc Multi-Family Robustness Audit (`XGBoost`, `Random Forest`, `Tabular MLP`)
+
+To verify cross-family invariance while keeping the pre-registered LightGBM outputs untouched, we repeated `E1_S0`, `E1`, `E4b`, and `E4c` across the exact 25 frozen splits (`30` Optuna TPE trials) for `XGBoost` (`hist`), `Random Forest`, and a leakage-free `Tabular MLP` (`ClippedYeoJohnsonScaler`) in `results/baselines/`:
+
+| Model Family | `E1_S0` PR-AUC | `E1` PR-AUC | Δ_leak | `E4b` (`+F-BIGRAM`) | Δ (`E4b−E1`) | `E4c` (`+F-GSEM`) | Δ (`E4c−E1`) | `E4b` `Recall@P≥0.9` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **LightGBM** *(pre-reg.)* | 0.9251 | 0.8767 | −0.0484 | **0.8995** | +0.0227* | 0.8842 | +0.0075 | **0.7548** |
+| **XGBoost** (`hist`) | 0.9229 | 0.8744 | −0.0485 | 0.8981 | +0.0237* | 0.8766 | +0.0021 | 0.7505 |
+| **Random Forest** | 0.9190 | 0.8631 | −0.0559 | 0.8892 | +0.0261* | 0.8701 | +0.0070 | 0.7123 |
+| **Tabular MLP** | 0.8829 | 0.8393 | −0.0436 | 0.8724 | +0.0331* | 0.8462 | +0.0069 | 0.6773 |
+
+*\*Confirmed Improvement under within-family $m=3$ Holm–Bonferroni NB ($p < 0.05$, $\Delta \ge 0.02$, $\text{CI}_{\text{low}} > 0$); all `+F-GSEM` gains remain non-significant. Cross-model TreeSHAP (`seed=42, fold=0`, `results/multi_baseline_shap_agreement.json`) shows strong rank alignment between XGBoost/RF and LightGBM (`E4b` $\rho = 0.7861$ XGB/LGBM; `E4c` $\rho = 0.9301$ with `10/10` `F-GSEM` Top-10 overlap).*
+
+<p align="center"><img src="figures/multi_baseline_rq1_rq2.png" width="88%" alt="Multi-family RQ1 clone leakage and RQ2 structural ablations"/></p>
 
 ### 8.3 RQ3 – On-chain gas, cost, latency & security (`E5`, `v1.1`)
 
@@ -382,31 +407,58 @@ Source of truth: [`deployments.json`](deployments.json). Each deployment has `3`
 ├── src/
 │   ├── data/                       # download, CBOR strip, clones (exact + MinHash), splits, audit, pipeline
 │   ├── features/                   # disasm, bigram (F-BIGRAM), gstat (F-GSTAT), gsem (F-GSEM), pipeline
-│   ├── models/                     # E0–E2 (run_phase2), tuning (Optuna), E3–E4d + S1–S4 + E6, SHAP/XAI
+│   ├── models/                     # E0–E2 (run_phase2), baselines (XGB/RF/MLP), tuning (Optuna), E3–E4d + S1–S4 + E6, SHAP/XAI
 │   ├── stats/                      # Nadeau–Bengio, Wilcoxon, Holm
 │   ├── contracts/                  # compiler, Python reference model, Merkle, E5 benchmark
 │   └── evidence/                   # canonical JSON, IPFS/Git storage, inference, chain client
-├── scripts/                        # run_all, deploy/verify contracts, run_phase6/7, local RPC, DApp launcher, report builders
+├── configs/                        # Frozen Part 4 YAML scenario configs (T1-01.yaml .. T7-01.yaml)
+├── scripts/                        # aggregate.py, make_figures.py, paper_style.py, reproduce_all.py, deploy/verify, run_all
 ├── tests/                          # data / features / models / stats / contracts / evidence / deliverables
 ├── splits/                         # 80 frozen CV split JSONs (incl. S_code_random)
 ├── models/baseline_v1/             # Frozen LightGBM baseline + model_card.json + feature_schema.json
 ├── data/manifest.json              # Pinned dataset sources (raw/processed data git-ignored)
-├── results/                        # CSV/JSON outputs for E0–E6, stats, XAI, traceability
-├── figures/                        # PR curves, SHAP, CFG, ΔPR-AUC CIs, gas-vs-batch
+├── results/
+│   ├── raw/                        # Part 4c standardized raw CSVs (T1-01 .. T7-01, never edited by hand)
+│   ├── processed/                  # Regenerable intermediate CSV summaries
+│   ├── tables/                     # 16 paper-ready tables (.csv + LaTeX booktabs .tex)
+│   ├── figures/                    # 8 paper-ready figures (vector .pdf + 300 dpi .png, Fig_<ScenarioID>_*)
+│   ├── logs/                       # Environment metadata, dataset SHA-256 checksums, coverage & sanitized tx receipts
+│   ├── RESULTS_MANIFEST.csv        # R1..R30 traceability index (ID -> file -> raw source -> command -> commit -> slide/paper)
+│   ├── DEVIATIONS.md               # Milestone status (M1–M4) & 10 logged deviations from Week 4 plan
+│   ├── CLAIM_EVIDENCE.md           # Part 4g Claim–Evidence matrix (C1–C5)
+│   └── E0..E6, baselines/          # Primary fold-level and multi-family outputs
+├── figures/                        # Supplementary diagnostic figures (CFG visuals, SHAP beeswarms)
 ├── evidence/                       # Canonical evidence JSON mirror + cid_index.json
 ├── reports/                        # Phase reports (audit, RQ1/2/3, final report, QA, demo script, traceability)
 ├── docs/                           # design_v2, threat_model, preregistration, contract_spec, security_review, evidence_schema_v1
-├── paper/                          # IEEEtran LaTeX source, references.bib, main.pdf (9 pages)
+├── final_report/                   # Week 5 Springer LNCS source/PDF, Week 5 slides (.pptx/.pdf), submission builder
+├── paper/                          # Companion IEEEtran 2-column LaTeX source & main.pdf (10 pages)
 ├── demo/                           # 1080p walkthrough video + 10 screenshots
 ├── deployments.json                # Recorded deployments & verification status
-├── Makefile · pyproject.toml · requirements.txt · ape-config.yaml · .env.example
+├── Makefile · reproduce.sh · pyproject.toml · requirements.txt · LICENSE · CITATION.cff · .env.example
 ```
 
 ---
 
 ## 14. Installation & Quick Start
 
-**Requirements:** Python **3.12** (pinned environment generated with 3.12.13); internet access only for dataset download / live testnet steps. Results were produced on Windows (PowerShell) with a 12-thread CPU and 15.6 GB RAM.
+**Requirements & Pinned Versions:** Python **3.12.13**, `LightGBM 4.7.0`, `XGBoost 3.4.1`, `scikit-learn 1.9.1`, `Optuna 5.0.0`, `SHAP 0.54.1`, `Vyper 0.4.3`, `web3.py 8.0.0`, `eth-tester 0.14.0b1`, `hypothesis 6.170.15`, `pytest 9.2.0` (exact runtime environment recorded in [`results/logs/environment_and_machine.json`](results/logs/environment_and_machine.json)). Internet access is needed only for initial dataset download or live testnet RPC calls. Results were produced on Windows 11 (64-bit) with an Intel Core i5-12450H (12 threads) and 15.63 GB RAM.
+
+### One-Command Regeneration of All Week 5 Tables & Figures (`results/raw/` → `results/tables/` & `results/figures/`)
+
+```bash
+# Linux / macOS / Git Bash (GNU Make or POSIX shell)
+make results
+# or:
+bash reproduce.sh
+```
+
+```powershell
+# Windows PowerShell (without GNU Make)
+.\.venv\Scripts\python.exe scripts\reproduce_all.py
+```
+
+This single command regenerates all **16 CSV + LaTeX (`booktabs`) tables** in `results/tables/`, all **8 vector PDF + 300-dpi PNG figures** in `results/figures/`, and validates every `R1`–`R30` entry in [`results/RESULTS_MANIFEST.csv`](results/RESULTS_MANIFEST.csv).
 
 ```powershell
 # 1. Create environment and install pinned dependencies
@@ -448,6 +500,7 @@ pip install -r requirements.txt && pip install -e . --no-deps
 | 2 | `E0`–`E2`, frozen `baseline_v1` | `python -m src.models.run_phase2` |
 | 3 | `F-BIGRAM` / `F-GSTAT` / `F-GSEM` + cost table | `python -m src.features.pipeline` |
 | 4 | `E3`–`E4d`, `S0`–`S4`, `E6`, stats | `python -m src.models.run_phase4_experiments` |
+| 4 (Multi) | Multi-family baselines (`xgb`, `rf`, `mlp`) & figures | `python -m src.models.run_multi_baselines --configs E1_S0_random_5x5 E1 E4b E4c` → `python scripts/build_paper_figures.py --only multi_baseline shap_agreement` |
 | 4 (XAI) | SHAP, CFG figures, error audit | `python -m src.models.phase4_xai` |
 | 5 | Contracts + `T1`–`T13` + coverage | `python -m pytest tests/contracts --cov=src/contracts --cov-report=term-missing -v` |
 | 5 | Deploy / verify | `python -m scripts.deploy_contracts --network <local-evm\|sepolia\|arbitrum-sepolia>` · `python -m scripts.verify_contracts --network arbitrum-sepolia --variants D1 D3` |
@@ -479,7 +532,7 @@ Copy [`.env.example`](.env.example) to `.env` (git-ignored) and fill in only wha
 ## 17. Testing
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -v                                   # full suite (113 tests)
+.\.venv\Scripts\python.exe -m pytest -v                                   # full suite (138 tests)
 .\.venv\Scripts\python.exe -m pytest tests/contracts -v                   # T1–T13, fuzz, Merkle, E5, deploy scripts
 .\.venv\Scripts\python.exe -m pytest tests/evidence -v                    # canonical vectors, tamper, security, Anvil E2E
 ```
@@ -524,7 +577,7 @@ All of the following are reported *without* post-hoc changes to pre-registered t
 | Phase 8 final synthesis | [reports/final_report.md](reports/final_report.md) · [paper/main.pdf](paper/main.pdf) · [traceability](reports/traceability_matrix.md) · [defense Q&A](reports/defense_qa.md) · [demo script](reports/demo_script.md) |
 | Frozen baseline model card | [models/baseline_v1/model_card.json](models/baseline_v1/model_card.json) |
 
-**Project status:** all phases (0–8 + `v1.1` hardening) are complete; every headline claim is mapped to a script/output in the 40-row [traceability matrix](results/traceability_matrix.csv).
+**Project status:** all phases (0–8 + `v1.1` hardening + post-hoc multi-family audit) are complete; every headline claim is mapped to a script/output in the 44-row [traceability matrix](results/traceability_matrix.csv).
 
 ---
 
@@ -534,13 +587,13 @@ All of the following are reported *without* post-hoc changes to pre-registered t
 
 | Member | Student ID | Role | Main contributions |
 |---|---|---|---|
-| Phạm Vũ Gia Minh | 23520948 | Leader | Architecture freeze, Phase 1 clone audit/splits, Phase 5/7 Vyper & Sepolia `E5`, Phase 8 synthesis |
-| Vũ Thế Vinh | 23521801 | Member | Phase 2 `E0`–`E2`, in-fold Optuna & RFECV pipeline, `baseline_v1` freeze |
-| Hoàng Phan Anh Sơn | 23521354 | Member | Phase 3 disassembly, CFG builder, `F-BIGRAM`/`F-GSTAT`/`F-GSEM`, extraction benchmark |
-| Nguyễn Thiện Nhân | 23521084 | Member | Phase 4 ablations, Nadeau–Bengio & Holm stats, `S0`–`S4`, OOF SHAP & error audit |
-| Võ Minh Quân | 23521274 | Member | Phase 6 canonical JSON, IPFS CIDv1 + Git mirror, Streamlit DApp, `ethers.js` signer, demo |
+| Phạm Vũ Gia Minh | 23520948 | Leader | Project lead; ML pipeline, `5 × 5` nested Optuna CV, 4-family baseline audit, Nadeau–Bengio & Holm-8 statistical tests, Springer LNCS report & Part 4 results package |
+| Vũ Thế Vinh | 23521801 | Member | 7,446-contract corpus & RPC audit, CBOR stripping, exact & MinHash LSH clone clustering (`splits/`), `F-GSTAT` & `F-GSEM` CFG feature extraction |
+| Hoàng Phan Anh Sơn | 23521354 | Member | Vyper `0.4.3` smart contracts (`D1`/`D2`/`D3`), `v1.1` `T13` quorum hardening, `T1`–`T13` functional & Hypothesis fuzz suite, Sepolia & Arbitrum Sepolia `E5` benchmarks |
+| Nguyễn Thiện Nhân | 23521084 | Member | Canonical JSON v1.0 schema, multi-seed OOF TreeSHAP & cross-family agreement pipeline, `E0` X-SPIDE reproduction, PonziGuard `E6` screen & `RESULTS_MANIFEST.csv` |
+| Võ Minh Quân | 23521274 | Member | Client-side `ethers.js v6` + MetaMask EIP-1559 signer (`signer/`), 4-page Streamlit verifier DApp, `T6` end-to-end verification (`xspide_00439`), 24-case error & threat audit |
 
-Repository: <https://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G> (release `v1.1`). No open-source license file is currently included; please contact the authors before reuse.
+Repository: <https://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G> (tag & release `v1.0-report`). Released under the [MIT License](LICENSE); machine-readable metadata in [`CITATION.cff`](CITATION.cff).
 
 ---
 
@@ -551,7 +604,7 @@ Repository: <https://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G> (release `v1.
   title  = {X-SPIDE-G: Clone-Leakage-Free Smart Ponzi Detection and Auditable On-Chain Risk Attestation},
   author = {Pham, Vu Gia Minh and Vu, The Vinh and Hoang, Phan Anh Son and Nguyen, Thien Nhan and Vo, Minh Quan},
   year   = {2026},
-  note   = {IS355 Blockchain Technology, UIT -- VNU-HCM. Release v1.1},
+  note   = {IS355 Blockchain Technology, UIT -- VNU-HCM. Release v1.0-report},
   url    = {https://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G}
 }
 ```
@@ -568,3 +621,12 @@ Key references (full list in [reports/final_report.md](reports/final_report.md) 
 8. W. Chen et al., "SADPonzi," *Proc. ACM Meas. Anal. Comput. Syst.*, 5(2), 2021.
 
 ---
+
+
+## Week 5 submission and evidence boundaries
+
+Release `v1.0-report` contains `4_DICTATOR_IS355_Week5.zip` (15-page LNCS PDF, LaTeX source ZIP, slides, and the Week 4 report). The editable paper source is under `final_report/IS355_Week5_Report_LNCS_Template/`. Build the PDF with `python scripts/build_week5_submission.py` after installing pdfLaTeX/BibTeX. The generated `release-info.tex` pins the source commit. PDF/PPTX release assets are generated from the tagged source, so the source commit does not self-reference its own hash.
+
+Use `python scripts/reproduce_all.py` (or `make results`) to regenerate the 17 tables and 8 figures. `python scripts/prepare_week5_release.py` mirrors canonical results into the portable kit and the paper. `python final_report/update_week5_slides.py --commit <source-hash> --fuzz-complete` updates the preserved editable source deck. The prebuilt slides PDF is distributed with the release.
+
+Read `results/DEVIATIONS.md` for the five original Week 4 hypotheses, incomplete manual E2E counts and follow-up schedule. Five local timing diagnostics (`R31`) are separate from registered manual Sepolia flows; local client elapsed time is never labelled blockchain latency. The full contract/evidence test re-run is preserved in `results/raw/T3_T4_tests.xml`. No additional live wallet signatures are claimed.

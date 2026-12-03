@@ -19,6 +19,15 @@ from sklearn.feature_selection import RFE
 from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold
 from sklearn.pipeline import Pipeline
 
+from src.models.baselines import (
+    build_classifier_for_family,
+    build_lgbm_classifier,
+    get_pipeline_selected_feature_count,
+    merge_pre_steps,
+    normalize_model_family,
+    suggest_lgbm_params,
+    suggest_params_for_family,
+)
 from src.models.data_prep import load_split_indices
 from src.models.metrics import evaluate_predictions, find_best_f1_threshold
 
@@ -118,63 +127,6 @@ class CachedRFESelector(BaseEstimator, TransformerMixin):
         return np.flatnonzero(self.support_) if indices else self.support_.copy()
 
 
-def suggest_lgbm_params(trial: optuna.Trial) -> dict[str, Any]:
-    """Sample LightGBM hyperparameters inside the pre-registered Phase 2/4 space."""
-    imbalance_mode = trial.suggest_categorical(
-        "imbalance_mode", ["none", "is_unbalance", "scale_pos_weight"]
-    )
-    params: dict[str, Any] = {
-        "num_leaves": trial.suggest_int("num_leaves", 15, 127),
-        "max_depth": trial.suggest_int("max_depth", 4, 20),
-        "learning_rate": trial.suggest_float("learning_rate", 0.01, 0.2, log=True),
-        "n_estimators": trial.suggest_int("n_estimators", 80, 350, step=10),
-        "min_child_samples": trial.suggest_int("min_child_samples", 10, 80),
-        "subsample": trial.suggest_float("subsample", 0.6, 1.0),
-        "colsample_bytree": trial.suggest_float("colsample_bytree", 0.4, 1.0),
-        "reg_alpha": trial.suggest_float("reg_alpha", 1e-4, 5.0, log=True),
-        "reg_lambda": trial.suggest_float("reg_lambda", 1e-4, 10.0, log=True),
-        "imbalance_mode": imbalance_mode,
-    }
-    if imbalance_mode == "scale_pos_weight":
-        params["scale_pos_weight"] = trial.suggest_float("scale_pos_weight", 1.5, 9.0)
-    return params
-
-
-def build_lgbm_classifier(
-    params: dict[str, Any],
-    *,
-    random_state: int,
-    n_jobs: int = 3,
-) -> lgb.LGBMClassifier:
-    """Instantiate LGBMClassifier from sampled hyperparameter dict."""
-    subsample = float(params["subsample"])
-    imbalance_mode = params.get("imbalance_mode", "none")
-
-    kwargs: dict[str, Any] = {
-        "boosting_type": "gbdt",
-        "objective": "binary",
-        "num_leaves": int(params["num_leaves"]),
-        "max_depth": int(params["max_depth"]),
-        "learning_rate": float(params["learning_rate"]),
-        "n_estimators": int(params["n_estimators"]),
-        "min_child_samples": int(params["min_child_samples"]),
-        "subsample": subsample,
-        "subsample_freq": 1 if subsample < 1.0 else 0,
-        "colsample_bytree": float(params["colsample_bytree"]),
-        "reg_alpha": float(params["reg_alpha"]),
-        "reg_lambda": float(params["reg_lambda"]),
-        "random_state": int(random_state),
-        "n_jobs": int(n_jobs),
-        "importance_type": "split",
-        "verbose": -1,
-    }
-    if imbalance_mode == "is_unbalance":
-        kwargs["is_unbalance"] = True
-    elif imbalance_mode == "scale_pos_weight":
-        kwargs["scale_pos_weight"] = float(params["scale_pos_weight"])
-    return lgb.LGBMClassifier(**kwargs)
-
-
 def make_pipeline_from_params(
     params: dict[str, Any],
     *,
@@ -182,8 +134,10 @@ def make_pipeline_from_params(
     n_jobs: int = 3,
     use_rfe: bool = False,
     rfe_cache: dict[str, np.ndarray] | None = None,
+    model_family: str = "lgbm",
 ) -> Pipeline:
     """Build a scikit-learn Pipeline (optionally with in-fold RFE selection)."""
+    family = normalize_model_family(model_family)
     steps: list[tuple[str, Any]] = []
     if use_rfe:
         steps.append(
@@ -199,7 +153,14 @@ def make_pipeline_from_params(
                 ),
             )
         )
-    steps.append(("clf", build_lgbm_classifier(params, random_state=random_state, n_jobs=n_jobs)))
+    steps.append(
+        (
+            "clf",
+            build_classifier_for_family(
+                family, params, random_state=random_state, n_jobs=n_jobs
+            ),
+        )
+    )
     return Pipeline(steps)
 
 
@@ -220,9 +181,13 @@ def run_nested_cv_fold(
     extra_pipeline_steps: Callable[[optuna.Trial, int], list[tuple[str, Any]]] | None = None,
     pipeline_pre_steps: tuple[tuple[str, Any], ...] | list[tuple[str, Any]] | None = None,
     cache_pre_steps: bool = True,
+    model_family: str = "lgbm",
 ) -> tuple[dict[str, Any], Pipeline]:
     """Run inner CV (StratifiedGroupKFold if groups given else StratifiedKFold), Optuna, OOF F1, and outer eval."""
     t_start = time.perf_counter()
+    family = normalize_model_family(model_family)
+    effective_pre_steps = merge_pre_steps(family, pipeline_pre_steps)
+
     is_df = isinstance(X, pd.DataFrame)
     X_tr = X.iloc[tr_idx] if is_df else X[tr_idx]
     X_te = X.iloc[te_idx] if is_df else X[te_idx]
@@ -247,18 +212,18 @@ def run_nested_cv_fold(
     rfe_cache: dict[str, np.ndarray] = {}
 
     inner_transformed: dict[int, tuple[Any, Any]] = {}
-    if pipeline_pre_steps is not None and cache_pre_steps and extra_pipeline_steps is None:
+    if effective_pre_steps is not None and cache_pre_steps and extra_pipeline_steps is None:
         for s_idx, (in_tr, in_va) in enumerate(inner_splits):
             X_in_tr = X_tr.iloc[in_tr] if is_df else X_tr[in_tr]
             X_in_va = X_tr.iloc[in_va] if is_df else X_tr[in_va]
-            pre_pipe = Pipeline([(nm, clone(est)) for nm, est in pipeline_pre_steps])
+            pre_pipe = Pipeline([(nm, clone(est)) for nm, est in effective_pre_steps])
             pre_pipe.fit(X_in_tr, y_tr[in_tr])
             inner_transformed[s_idx] = (pre_pipe.transform(X_in_tr), pre_pipe.transform(X_in_va))
 
     def build_pipe(params: dict[str, Any], trial_obj: optuna.Trial | None = None) -> Pipeline:
         steps: list[tuple[str, Any]] = []
-        if pipeline_pre_steps is not None:
-            for step_name, estimator in pipeline_pre_steps:
+        if effective_pre_steps is not None:
+            for step_name, estimator in effective_pre_steps:
                 steps.append((step_name, clone(estimator)))
         if extra_pipeline_steps is not None and trial_obj is not None:
             steps.extend(extra_pipeline_steps(trial_obj, seed))
@@ -276,11 +241,18 @@ def run_nested_cv_fold(
                     ),
                 )
             )
-        steps.append(("clf", build_lgbm_classifier(params, random_state=seed, n_jobs=n_jobs)))
+        steps.append(
+            (
+                "clf",
+                build_classifier_for_family(
+                    family, params, random_state=seed, n_jobs=n_jobs
+                ),
+            )
+        )
         return Pipeline(steps)
 
     def objective(trial: optuna.Trial) -> float:
-        params = suggest_lgbm_params(trial)
+        params = suggest_params_for_family(family, trial)
         if use_rfe:
             params["n_features_to_select"] = trial.suggest_categorical(
                 "n_features_to_select", list(RFE_FEATURE_COUNTS)
@@ -297,6 +269,7 @@ def run_nested_cv_fold(
                         n_jobs=n_jobs,
                         use_rfe=use_rfe,
                         rfe_cache=rfe_cache,
+                        model_family=family,
                     )
                 else:
                     X_in_tr = X_tr.iloc[in_tr] if is_df else X_tr[in_tr]
@@ -329,6 +302,7 @@ def run_nested_cv_fold(
                     n_jobs=n_jobs,
                     use_rfe=use_rfe,
                     rfe_cache=rfe_cache,
+                    model_family=family,
                 )
             else:
                 X_in_tr = X_tr.iloc[in_tr] if is_df else X_tr[in_tr]
@@ -349,10 +323,7 @@ def run_nested_cv_fold(
     train_time = time.perf_counter() - t_start
     metrics = evaluate_predictions(y_te, test_proba, tau_star)
 
-    if use_rfe:
-        n_selected = int(final_pipe.named_steps["rfe"].support_.sum())
-    else:
-        n_selected = int(final_pipe.named_steps["clf"].n_features_in_)
+    n_selected = get_pipeline_selected_feature_count(final_pipe, use_rfe=use_rfe)
 
     row = {
         "experiment": experiment_id,
@@ -399,6 +370,7 @@ def _run_fold_worker(task: dict[str, Any]) -> dict[str, Any]:
         n_jobs=task["lgbm_jobs"],
         use_rfe=task["use_rfe"],
         pipeline_pre_steps=task.get("pipeline_pre_steps"),
+        model_family=task.get("model_family", "lgbm"),
     )
     return row
 
@@ -416,8 +388,10 @@ def run_25fold_experiment(
     pipeline_pre_steps: tuple[tuple[str, Any], ...] | list[tuple[str, Any]] | None = None,
     max_workers: int = 4,
     lgbm_jobs: int = 3,
+    model_family: str = "lgbm",
 ) -> pd.DataFrame:
     """Execute a 25-fold CV experiment (grouped or stratified random) across frozen split JSON files."""
+    family = normalize_model_family(model_family)
     y = df_meta["label"].to_numpy(dtype=int)
     groups = df_meta[group_col].astype(str).to_numpy() if group_col is not None else None
     meta_minimal = df_meta[["sample_id"]].copy()
@@ -435,6 +409,7 @@ def run_25fold_experiment(
             "use_rfe": use_rfe,
             "pipeline_pre_steps": pipeline_pre_steps,
             "lgbm_jobs": lgbm_jobs,
+            "model_family": family,
         }
         for sp in split_paths
     ]

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import time
+import warnings
 from pathlib import Path
 from typing import Any
 
@@ -15,12 +17,14 @@ import numpy as np
 import pandas as pd
 import shap
 from scipy.stats import spearmanr
+from sklearn.base import clone
 from sklearn.metrics import average_precision_score, precision_recall_curve
 from sklearn.pipeline import Pipeline
 
 from src.data.bytecode import parse_hex_bytecode
 from src.features.disasm import disassemble
 from src.features.gsem import GSEM_FEATURE_NAMES, build_cfg
+from src.models.baselines import build_classifier_for_family
 from src.models.data_prep import load_split_indices
 from src.models.phase4_features import load_phase4_dataset
 from src.models.tuning import build_lgbm_classifier
@@ -661,6 +665,386 @@ def run_phase4_xai_and_error_analysis(repo_root: Path) -> None:
         f"FN={summary_payload['total_fn_seed42']}; saved 11 figures and error_analysis_cases.csv",
         flush=True,
     )
+
+
+_TREE_FAMILIES: tuple[str, ...] = ("lgbm", "xgb", "rf")
+
+
+def _safe_spearman(x: np.ndarray, y: np.ndarray) -> tuple[float, float]:
+    """Compute Spearman correlation, returning (0.0, 1.0) on constant or degenerate inputs."""
+    rho, pval = spearmanr(x, y)
+    rho_f = 0.0 if (rho is None or not np.isfinite(rho)) else float(rho)
+    pval_f = 1.0 if (pval is None or not np.isfinite(pval)) else float(pval)
+    return rho_f, pval_f
+
+
+def _load_tree_fold_row(
+    results_dir: Path,
+    family_id: str,
+    config_name: str,
+    seed: int,
+    fold: int,
+) -> pd.Series:
+    """Load the single (seed, fold) metadata row for ``family_id`` and ``config_name``."""
+    if family_id == "lgbm":
+        csv_path = results_dir / f"{config_name}_folds.csv"
+    else:
+        csv_path = results_dir / "baselines" / f"{family_id}_{config_name}_folds.csv"
+    if not csv_path.exists():
+        raise FileNotFoundError(f"Missing fold CSV for ({family_id}, {config_name}): {csv_path}")
+
+    df = pd.read_csv(csv_path)
+    sub = df[(df["seed"].astype(int) == int(seed)) & (df["fold"].astype(int) == int(fold))]
+    if len(sub) != 1:
+        raise ValueError(
+            f"Expected 1 row for ({family_id}, {config_name}, seed={seed}, fold={fold}), found {len(sub)}"
+        )
+    return sub.iloc[0]
+
+
+def _fit_and_explain_tree_fold(
+    X_tr: pd.DataFrame,
+    y_tr: np.ndarray,
+    X_te: pd.DataFrame,
+    y_te: np.ndarray,
+    *,
+    family_id: str,
+    config_name: str,
+    row: pd.Series,
+    seed: int,
+    fold: int,
+    n_jobs: int,
+) -> dict[str, Any]:
+    """Refit one tuned tree classifier on a frozen fold and compute exact TreeSHAP values."""
+    t0 = time.perf_counter()
+    params = json.loads(str(row["best_params_json"]))
+    recorded_pr_auc = float(row["PR-AUC"])
+
+    clf = build_classifier_for_family(family_id, params, random_state=seed, n_jobs=n_jobs)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        clf.fit(X_tr, y_tr)
+        proba_te = clf.predict_proba(X_te)[:, 1]
+    refit_pr_auc = float(average_precision_score(y_te, proba_te))
+    abs_diff = abs(refit_pr_auc - recorded_pr_auc)
+    if abs_diff > 1e-4:
+        raise AssertionError(
+            f"Refit PR-AUC mismatch for ({family_id}, {config_name}, seed={seed}, fold={fold}): "
+            f"{refit_pr_auc:.6f} vs recorded {recorded_pr_auc:.6f} (diff={abs_diff:.6f})"
+        )
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        explainer = shap.TreeExplainer(clf)
+        sv_te, base_val = _extract_positive_shap(explainer, X_te)
+    elapsed_s = time.perf_counter() - t0
+
+    mean_abs = np.mean(np.abs(sv_te), axis=0, dtype=np.float64)
+    val_spearman = np.array(
+        [_safe_spearman(X_te.iloc[:, j].to_numpy(dtype=np.float64), sv_te[:, j])[0] for j in range(X_te.shape[1])],
+        dtype=np.float64,
+    )
+
+    return {
+        "recorded_pr_auc": recorded_pr_auc,
+        "refit_pr_auc": refit_pr_auc,
+        "pr_auc_abs_diff": abs_diff,
+        "n_features": int(X_te.shape[1]),
+        "base_value": float(base_val),
+        "compute_time_s": float(elapsed_s),
+        "mean_abs_shap": mean_abs,
+        "val_spearman": val_spearman,
+    }
+
+
+def _rank_entries(
+    names: list[str],
+    mean_abs: np.ndarray,
+    val_spearman: np.ndarray,
+    indices: list[int],
+    *,
+    strip_bigram_prefix: bool = False,
+    top_k: int = 10,
+) -> list[dict[str, Any]]:
+    """Build top-k feature importance entries sorted descending by mean(|SHAP|)."""
+    ordered = sorted(indices, key=lambda idx: float(mean_abs[idx]), reverse=True)[:top_k]
+    out: list[dict[str, Any]] = []
+    for idx in ordered:
+        feat_name = str(names[idx])
+        if strip_bigram_prefix and feat_name.startswith("bigram__"):
+            feat_name = feat_name.removeprefix("bigram__")
+        out.append(
+            {
+                "feature": feat_name,
+                "mean_abs_shap": float(mean_abs[idx]),
+                "spearman_val_vs_shap": float(val_spearman[idx]),
+            }
+        )
+    return out
+
+
+def _pairwise_agreement_block(
+    vec_a: np.ndarray,
+    vec_b: np.ndarray,
+    names: list[str],
+    *,
+    strip_bigram_prefix: bool = False,
+    include_top5: bool = False,
+    include_top20: bool = True,
+) -> dict[str, Any]:
+    """Compute Spearman rank correlation and top-k overlap between two mean(|SHAP|) vectors."""
+    rho, pval = _safe_spearman(vec_a, vec_b)
+
+    def _display(idx: int) -> str:
+        nm = str(names[idx])
+        return nm.removeprefix("bigram__") if (strip_bigram_prefix and nm.startswith("bigram__")) else nm
+
+    order_a = sorted(range(len(names)), key=lambda idx: float(vec_a[idx]), reverse=True)
+    order_b = sorted(range(len(names)), key=lambda idx: float(vec_b[idx]), reverse=True)
+
+    k10 = min(10, len(names))
+    top10_a = [_display(i) for i in order_a[:k10]]
+    top10_b = [_display(i) for i in order_b[:k10]]
+    set_a10, set_b10 = set(top10_a), set(top10_b)
+    shared_10 = [feat for feat in top10_b if feat in set_a10]
+    union_10 = len(set_a10 | set_b10)
+
+    block: dict[str, Any] = {
+        "n_features": int(len(names)),
+        "spearman_rho": rho,
+        "spearman_p_value": pval,
+        "top10_overlap_count": int(len(shared_10)),
+        "top10_overlap_ratio": float(len(shared_10) / float(k10)) if k10 > 0 else 0.0,
+        "top10_jaccard": float(len(shared_10) / float(union_10)) if union_10 > 0 else 0.0,
+        "top10_shared_features": shared_10,
+    }
+
+    if include_top5 and len(names) >= 5:
+        set_a5 = {_display(i) for i in order_a[:5]}
+        set_b5 = {_display(i) for i in order_b[:5]}
+        shared_5 = len(set_a5 & set_b5)
+        block["top5_overlap_count"] = int(shared_5)
+        block["top5_overlap_ratio"] = float(shared_5 / 5.0)
+
+    if include_top20 and len(names) >= 20:
+        set_a20 = {_display(i) for i in order_a[:20]}
+        set_b20 = {_display(i) for i in order_b[:20]}
+        shared_20 = len(set_a20 & set_b20)
+        block["top20_overlap_count"] = int(shared_20)
+        block["top20_overlap_ratio"] = float(shared_20 / 20.0)
+
+    return block
+
+
+def _rank_lookup(vec: np.ndarray, indices: list[int]) -> dict[int, int]:
+    """Return 1-based descending rank map for ``indices`` ordered by ``vec``."""
+    ordered = sorted(indices, key=lambda idx: float(vec[idx]), reverse=True)
+    return {idx: rank for rank, idx in enumerate(ordered, start=1)}
+
+
+def compute_multi_baseline_shap_agreement(
+    repo_root: Path,
+    results_dir: Path,
+    *,
+    seed: int = 42,
+    fold: int = 0,
+    out_path: Path | None = None,
+) -> dict[str, Any]:
+    """Measure Cross-Model TreeSHAP agreement across LightGBM, XGBoost, and Random Forest."""
+    split_path = repo_root / "splits" / f"S_code_group_near_seed{seed}_fold{fold}.json"
+    if not split_path.exists():
+        raise FileNotFoundError(f"Missing frozen split file: {split_path}")
+
+    configs_payload: dict[str, Any] = {}
+    anchor_audit: dict[str, Any] = {}
+
+    anchor_specs: dict[str, list[tuple[str, str]]] = {
+        "E4c": [
+            ("call_block_ratio", "call_block_ratio"),
+            ("n_loops_with_call", "n_loops_with_call"),
+            ("unresolved_jump_ratio", "unresolved_jump_ratio"),
+            ("n_blocks_with_call", "n_blocks_with_call"),
+        ],
+        "E4b": [
+            ("DUP|REVERT", "bigram__DUP|REVERT"),
+            ("JUMPI|INVALID", "bigram__JUMPI|INVALID"),
+        ],
+    }
+
+    for config_name in ("E4b", "E4c"):
+        df_meta, X, pre_steps = load_phase4_dataset(repo_root, config_name)
+        y = df_meta["label"].to_numpy(dtype=int)
+        tr_idx, te_idx, _ = load_split_indices(df_meta, split_path)
+
+        if pre_steps:
+            pre_pipe = Pipeline([(nm, clone(est)) for nm, est in pre_steps])
+            pre_pipe.fit(X.iloc[tr_idx], y[tr_idx])
+            X_tr_trans = pre_pipe.transform(X.iloc[tr_idx])
+            X_te_trans = pre_pipe.transform(X.iloc[te_idx])
+        else:
+            X_tr_trans = X.iloc[tr_idx]
+            X_te_trans = X.iloc[te_idx]
+
+        feature_names = [str(c) for c in X_te_trans.columns]
+        all_indices = list(range(len(feature_names)))
+
+        if config_name == "E4b":
+            subset_name = "F-BIGRAM"
+            subset_indices = [i for i, nm in enumerate(feature_names) if nm.startswith("bigram__")]
+            strip_prefix = True
+        else:
+            subset_name = "F-GSEM"
+            gsem_set = set(GSEM_FEATURE_NAMES)
+            subset_indices = [i for i, nm in enumerate(feature_names) if nm in gsem_set]
+            strip_prefix = False
+
+        subset_names = [feature_names[i] for i in subset_indices]
+
+        family_outputs: dict[str, dict[str, Any]] = {}
+        models_meta: dict[str, Any] = {}
+        for fam in _TREE_FAMILIES:
+            row = _load_tree_fold_row(results_dir, fam, config_name, seed, fold)
+            res = _fit_and_explain_tree_fold(
+                X_tr_trans,
+                y[tr_idx],
+                X_te_trans,
+                y[te_idx],
+                family_id=fam,
+                config_name=config_name,
+                row=row,
+                seed=seed,
+                fold=fold,
+                n_jobs=3,
+            )
+            family_outputs[fam] = res
+            models_meta[fam] = {
+                "recorded_pr_auc": res["recorded_pr_auc"],
+                "refit_pr_auc": res["refit_pr_auc"],
+                "pr_auc_abs_diff": res["pr_auc_abs_diff"],
+                "n_features": res["n_features"],
+                "base_value": res["base_value"],
+                "compute_time_s": res["compute_time_s"],
+                "top10_overall": _rank_entries(
+                    feature_names,
+                    res["mean_abs_shap"],
+                    res["val_spearman"],
+                    all_indices,
+                    strip_bigram_prefix=False,
+                    top_k=10,
+                ),
+                "top10_structural": _rank_entries(
+                    feature_names,
+                    res["mean_abs_shap"],
+                    res["val_spearman"],
+                    subset_indices,
+                    strip_bigram_prefix=strip_prefix,
+                    top_k=10,
+                ),
+            }
+
+        pairwise: dict[str, Any] = {}
+        for pair_key, fam_a, fam_b in (
+            ("xgb_vs_lgbm", "xgb", "lgbm"),
+            ("rf_vs_lgbm", "rf", "lgbm"),
+            ("xgb_vs_rf", "xgb", "rf"),
+        ):
+            vec_a = family_outputs[fam_a]["mean_abs_shap"]
+            vec_b = family_outputs[fam_b]["mean_abs_shap"]
+            pairwise[pair_key] = {
+                "overall": _pairwise_agreement_block(
+                    vec_a,
+                    vec_b,
+                    feature_names,
+                    strip_bigram_prefix=False,
+                    include_top5=False,
+                    include_top20=True,
+                ),
+                "structural_subset": {
+                    "subset_name": subset_name,
+                    "n_subset_features": len(subset_indices),
+                    **_pairwise_agreement_block(
+                        vec_a[subset_indices],
+                        vec_b[subset_indices],
+                        subset_names,
+                        strip_bigram_prefix=strip_prefix,
+                        include_top5=(config_name == "E4c"),
+                        include_top20=(config_name == "E4b"),
+                    ),
+                },
+            }
+
+        configs_payload[config_name] = {
+            "n_train": int(len(tr_idx)),
+            "n_test": int(len(te_idx)),
+            "n_features": int(len(feature_names)),
+            "structural_subset_name": subset_name,
+            "n_structural_features": int(len(subset_indices)),
+            "models": models_meta,
+            "pairwise_agreement": pairwise,
+        }
+
+        # Populate Track B anchor feature audit across all 3 tree families.
+        overall_ranks = {
+            fam: _rank_lookup(family_outputs[fam]["mean_abs_shap"], all_indices)
+            for fam in _TREE_FAMILIES
+        }
+        subset_ranks = {
+            fam: _rank_lookup(family_outputs[fam]["mean_abs_shap"], subset_indices)
+            for fam in _TREE_FAMILIES
+        }
+        feat_to_idx = {nm: i for i, nm in enumerate(feature_names)}
+
+        for anchor_label, col_name in anchor_specs[config_name]:
+            if col_name not in feat_to_idx:
+                anchor_audit[anchor_label] = {
+                    "config": config_name,
+                    "column_name": col_name,
+                    "present_in_vocab": False,
+                }
+                continue
+
+            col_idx = feat_to_idx[col_name]
+            per_model: dict[str, Any] = {}
+            signs: list[int] = []
+            for fam in _TREE_FAMILIES:
+                val_sp = float(family_outputs[fam]["val_spearman"][col_idx])
+                if val_sp > 0.0:
+                    signs.append(1)
+                elif val_sp < 0.0:
+                    signs.append(-1)
+                else:
+                    signs.append(0)
+                per_model[fam] = {
+                    "overall_rank": int(overall_ranks[fam][col_idx]),
+                    "structural_rank": int(subset_ranks[fam][col_idx]),
+                    "mean_abs_shap": float(family_outputs[fam]["mean_abs_shap"][col_idx]),
+                    "spearman_val_vs_shap": val_sp,
+                }
+
+            anchor_audit[anchor_label] = {
+                "config": config_name,
+                "column_name": col_name,
+                "present_in_vocab": True,
+                "direction_consistent_across_all_tree_families": (len(set(signs)) == 1 and signs[0] != 0),
+                "models": per_model,
+            }
+
+    payload: dict[str, Any] = {
+        "audit_label": "Post-Hoc Multi-Family Cross-Model TreeSHAP Agreement",
+        "split_scheme": "S_code_group_near",
+        "seed": int(seed),
+        "fold": int(fold),
+        "tree_families": list(_TREE_FAMILIES),
+        "configs": configs_payload,
+        "anchor_features_audit": anchor_audit,
+    }
+
+    target_path = out_path if out_path is not None else (results_dir / "multi_baseline_shap_agreement.json")
+    target_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = target_path.with_suffix(".tmp.json")
+    tmp_path.write_text(json.dumps(payload, indent=2, allow_nan=False), encoding="utf-8")
+    tmp_path.replace(target_path)
+    return payload
 
 
 if __name__ == "__main__":

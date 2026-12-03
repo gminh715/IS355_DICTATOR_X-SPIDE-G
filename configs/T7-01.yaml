@@ -1,0 +1,21 @@
+# Frozen Scenario Configuration: T7-01
+scenario_id: T7-01
+hypothesis: "RQ2b, RQ3b"
+config_id: M2-v1.1-T7-01
+frozen_at: M2
+git_commit: "9f9a032"
+runtime_benchmark:
+  n_contracts: 7446
+  stages: [disasm, bigram, gstat, gsem, end_to_end]
+  target_p95_ms: 100.0
+  target_errors: 0
+external_generalization_e6:
+  dataset: "PonziGuard non-overlapping .bin contracts (keccak256 deduplicated vs S_code)"
+  source_url: "https://github.com/PonziDetection/PonziGuard/tree/main/dataset"
+  n_test: 107
+  n_test_ponzi: 10
+  n_test_nonponzi: 97
+  model: "E4d-style fused (291 features after in-fold selection), Seed 42"
+  bootstrap_resamples: 1000
+  risk_r6_gate: "< 30 non-overlapping Ponzi contracts -> SANITY_CHECK_ONLY"
+metrics: [median_ms, p95_ms, max_ms, pr_auc, roc_auc, f1, precision, recall, accuracy]

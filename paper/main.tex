@@ -446,6 +446,39 @@ Auditing seed-42 \texttt{E4c} predictions---678 true positives (TP), 99 false po
 \item \emph{Mixed-Label Clone Clusters:} Near-clone groups mixing benign and Ponzi labels accounted for 13/99 FPs and 38/202 FNs, reflecting up to 10\% opcode divergence within $J \ge 0.90$ clusters or dormant vs.\ active post-deployment behavior.
 \end{enumerate}
 
+\subsection{Post-Hoc Multi-Family Robustness Audit}\label{sec:multi_baseline}
+
+\begin{table*}[t]
+\centering
+\caption{Post-Hoc Cross-Family Robustness Audit Across Identical 25-Fold Splits (PR-AUC, Leakage, and Operational Cost)}
+\label{tab:multi_baseline}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+Model Family & \texttt{E1-S0} (Rand.) & \texttt{E1} (Near) & $\Delta_{\text{leak}}$ & \texttt{E4b} (+\texttt{BIGRAM}) & $\Delta_{\text{E4b}-\text{E1}}$ & \texttt{E4c} (+\texttt{GSEM}) & $\Delta_{\text{E4c}-\text{E1}}$ & \texttt{E4b} R@P0.9 & \texttt{E4b} Train (s) \\
+\midrule
+LightGBM (pre-reg.) & $0.9251 \pm 0.0110$ & $\mathbf{0.8767} \pm 0.0254$ & $-0.0484$ & $\mathbf{0.8995} \pm 0.0212$ & $+0.0227^*$ & $\mathbf{0.8842} \pm 0.0237$ & $+0.0075$ & $\mathbf{0.7548}$ & $856.5$ \\
+XGBoost (\texttt{hist})~\cite{chen2016xgboost} & $0.9229 \pm 0.0108$ & $0.8744 \pm 0.0258$ & $-0.0485$ & $0.8981 \pm 0.0181$ & $+0.0237^*$ & $0.8766 \pm 0.0264$ & $+0.0021$ & $0.7505$ & $699.7$ \\
+Random Forest~\cite{breiman2001random} & $0.9190 \pm 0.0119$ & $0.8631 \pm 0.0310$ & $-0.0559$ & $0.8892 \pm 0.0242$ & $+0.0261^*$ & $0.8701 \pm 0.0274$ & $+0.0070$ & $0.7123$ & $2{,}201.7$ \\
+Tabular MLP (YJ) & $0.8829 \pm 0.0131$ & $0.8393 \pm 0.0318$ & $-0.0436$ & $0.8724 \pm 0.0278$ & $+0.0331^*$ & $0.8462 \pm 0.0272$ & $+0.0069$ & $0.6773$ & $290.4$ \\
+\bottomrule
+\end{tabular}
+\\[2pt]
+\raggedright\scriptsize{$^*$Confirmed Improvement under within-family $m=3$ Holm--Bonferroni NB ($p_{\text{Holm,NB}}<0.05$, $\Delta\ge 0.02$, $\text{CI}_{\text{low}}>0$); all \texttt{E4c} increments overlap zero.}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/multi_baseline_rq1_rq2.pdf}
+\caption{Post-hoc cross-family audit across four distinct model architectures: (a) consistent RQ1 clone-leakage PR-AUC inflation from random (\texttt{E1-S0}) to near-clone grouped (\texttt{E1}) 5$\times$5 CV, and (b) RQ2 within-family $\Delta$PR-AUC with 95\% Nadeau--Bengio CIs confirming \texttt{F-BIGRAM} gains over \texttt{F-GSEM}.}
+\label{fig:multi_baseline}
+\end{figure*}
+
+To verify that our empirical findings are not artifacts of LightGBM's leaf-wise splitting, we conducted a post-hoc robustness audit (preserving the pre-registered LightGBM test suite untouched) across three contrasting model families~\cite{chen2018ponzi,bartoletti2020dissecting}: depth-wise regularized XGBoost (\texttt{tree\_method="hist"})~\cite{chen2016xgboost}, parallel bagging Random Forest~\cite{breiman2001random}, and a smooth non-tree Tabular Multi-Layer Perceptron (MLP) equipped with strictly in-fold Yeo--Johnson power scaling clipped to $[-10, 10]$. Evaluating all families under the identical 25 frozen splits, 30-trial Optuna TPE budget, and inner OOF $\tau^*$ calibration (Table~\ref{tab:multi_baseline} and Fig.~\ref{fig:multi_baseline}) confirms two architecture-invariant conclusions. First, ungrouped random splitting inflates PR-AUC across every model family by $0.0436$--$0.0559$ ($95\%$ NB CIs strictly below zero). Second, \texttt{F-BIGRAM} (\texttt{E4b} vs.\ \texttt{E1}) achieves a Confirmed Improvement in every family under within-family Holm adjustment ($m=3$: $+0.0237$, $p=0.0376$ for XGBoost; $+0.0261$, $p=0.0040$ for Random Forest; $+0.0331$, $p=0.0259$ for MLP; Random Forest also clears global $m=9$ at $p=0.0120$), whereas \texttt{F-GSEM} (\texttt{E4c} vs.\ \texttt{E1}) yields null shifts ($+0.0021$ to $+0.0075$) across all four families, refuting the hypothesis that coarse CFG aggregation underperformed solely due to axis-aligned leaf-wise splits.
+
+Cross-family detector comparisons against LightGBM (Holm $m=6$) further justify retaining LightGBM in our production attestation pipeline: XGBoost matches LightGBM statistically ($-0.0023$ on \texttt{E1}, $-0.0014$ on \texttt{E4b}, $p_{\text{Holm}}=1.00$), Random Forest trails numerically ($-0.0102$ on \texttt{E4b}, $p_{\text{Holm}}=0.5674$) at $2.57\times$--$3.56\times$ higher training time, and Tabular MLP lags significantly ($-0.0374$ on \texttt{E1}, $p_{\text{Holm}}=0.0014$; $-0.0271$ on \texttt{E4b}, $p_{\text{Holm}}=0.0235$) with lower high-precision recall ($0.6773$ vs.\ $0.7548$ R@P0.9). Finally, exact fold-0 TreeSHAP attribution rankings correlate strongly across tree families: on \texttt{E4b}, XGBoost aligns with LightGBM at Spearman $\rho=0.7861$ ($8/10$ Top-10 overlap; Random Forest $\rho=0.6564$), and on \texttt{E4c}, XGBoost and Random Forest reach $\rho=0.9301$ and $\rho=0.7860$ overall with $10/10$ and $9/10$ \texttt{F-GSEM} Top-10 overlap, preserving consistent positive risk direction for \texttt{call\_\allowbreak block\_\allowbreak ratio} and \texttt{n\_\allowbreak loops\_\allowbreak with\_\allowbreak call}.
+
 \subsection{RQ3: On-Chain Cost, Latency, and Security Verification}\label{sec:rq3}
 
 \begin{table*}[t]
@@ -492,7 +525,7 @@ Absence of creation block timestamps prevented prospective temporal splits (\tex
 
 \section{Conclusion}\label{sec:conclusion}
 
-We introduced X-SPIDE-G, combining audited near-clone isolation, controlled bytecode ablations, interpretable failure characterization, and $k$-of-$n$ Vyper attestation governance. Across 7,446 Ethereum contracts, our evaluation answers all three research questions concisely. For \textbf{RQ1}, MinHash near-clone grouping uncovered 59.09\% Ponzi family sharing; under identical $5\times 5$ nested tuning, pure clone leakage inflated PR-AUC by $0.0484$ ($0.0201$ exact-clone plus $0.0283$ near-clone; $0.0382$ net vs.\ paper-style random 5-fold \texttt{E0}). For \textbf{RQ2}, $5\times 5$ clone-grouped nested CV demonstrated that normalized opcode bigrams elevated PR-AUC by $+0.0227$ over the X-SPIDE baseline ($p_{\text{Holm,NB}}=0.0093$), whereas 15 summary CFG loop descriptors yielded no significant additional gain ($+0.0017$ atop bigrams). TreeSHAP further characterized how benign call loops, pull-withdrawal Ponzis, and dynamic-jump proxies bound static detection. For \textbf{RQ3}, hardened Merkle-batched attestation (\texttt{D3}) cut per-contract finalization gas by 99.14\% to 4,148.10 gas/case ($N=100$) under Cancun and scaled under Sepolia EIP-8037 while upholding 100\% access-control and \texttt{T13} quorum-isolation branch coverage.
+We introduced X-SPIDE-G, combining audited near-clone isolation, controlled bytecode ablations, interpretable failure characterization, and $k$-of-$n$ Vyper attestation governance. Across 7,446 Ethereum contracts, our evaluation answers all three research questions concisely. For \textbf{RQ1}, MinHash near-clone grouping uncovered 59.09\% Ponzi family sharing; under identical $5\times 5$ nested tuning, pure clone leakage inflated PR-AUC by $0.0484$ ($0.0201$ exact-clone plus $0.0283$ near-clone; $0.0382$ net vs.\ paper-style random 5-fold \texttt{E0}). For \textbf{RQ2}, $5\times 5$ clone-grouped nested CV demonstrated that normalized opcode bigrams elevated PR-AUC by $+0.0227$ over the X-SPIDE baseline ($p_{\text{Holm,NB}}=0.0093$), whereas 15 summary CFG loop descriptors yielded no significant additional gain ($+0.0017$ atop bigrams); a post-hoc audit across XGBoost, Random Forest, and a Yeo--Johnson Tabular MLP confirmed that both the $-0.0436$ to $-0.0559$ clone-leakage drop and the bigram-over-CFG ranking hold across all four model families while preserving LightGBM's accuracy--latency balance and cross-tree SHAP consensus. TreeSHAP further characterized how benign call loops, pull-withdrawal Ponzis, and dynamic-jump proxies bound static detection. For \textbf{RQ3}, hardened Merkle-batched attestation (\texttt{D3}) cut per-contract finalization gas by 99.14\% to 4,148.10 gas/case ($N=100$) under Cancun and scaled under Sepolia EIP-8037 while upholding 100\% access-control and \texttt{T13} quorum-isolation branch coverage.
 
 Four engineering takeaways emerge for smart contract security practice:
 \begin{enumerate}

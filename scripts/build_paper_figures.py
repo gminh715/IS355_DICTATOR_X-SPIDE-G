@@ -25,7 +25,10 @@ from scipy.stats import spearmanr
 from sklearn.metrics import precision_recall_curve
 
 from src.contracts.e5_benchmark import generate_gas_vs_batch_plot
-from src.models.phase4_xai import compute_oof_predictions_for_seed
+from src.models.phase4_xai import (
+    compute_multi_baseline_shap_agreement,
+    compute_oof_predictions_for_seed,
+)
 
 plt.rcParams.update(
     {
@@ -485,16 +488,228 @@ def build_gas_vs_batch_pdf(results_dir: Path, out_pdf: Path) -> None:
     plt.close(fig)
 
 
+def build_multi_baseline_rq1_rq2_pdf(
+    results_dir: Path,
+    out_pdf: Path,
+    out_png: Path | None = None,
+) -> None:
+    """Render two-panel IEEE vector PDF (and 300 DPI PNG) for multi-family RQ1 & RQ2 audit."""
+    rq1_df = pd.read_csv(results_dir / "multi_baseline_rq1_leakage.csv").set_index("model_family")
+    lgbm_stat = pd.read_csv(results_dir / "stat_tests.csv")
+    lgbm_prereg = lgbm_stat[lgbm_stat["test_suite"] == "preregistered_holm_8"].set_index("comparison")
+    multi_stat = pd.read_csv(results_dir / "multi_baseline_stat_tests.csv")
+    multi_rq2 = multi_stat[multi_stat["test_suite"] == "within_family_rq2_pr_auc"].set_index("comparison")
+
+    families: list[tuple[str, str, str]] = [
+        ("lgbm", "LightGBM", "LightGBM"),
+        ("xgb", "XGBoost", "XGBoost"),
+        ("rf", "Random\nForest", "Random Forest"),
+        ("mlp", "Tabular\nMLP", "Tabular MLP"),
+    ]
+
+    fig, (ax_a, ax_b) = plt.subplots(
+        1,
+        2,
+        figsize=(11.8, 4.65),
+        gridspec_kw={"width_ratios": [1.02, 1.15], "wspace": 0.28},
+    )
+
+    # Panel (a): RQ1 cross-family clone-leakage drop (E1_S0 vs E1)
+    x = np.arange(len(families))
+    width = 0.35
+    s0_means = [float(rq1_df.loc[f, "E1_S0_PR_AUC_mean"]) for f, _, _ in families]
+    s0_stds = [float(rq1_df.loc[f, "E1_S0_PR_AUC_std"]) for f, _, _ in families]
+    e1_means = [float(rq1_df.loc[f, "E1_PR_AUC_mean"]) for f, _, _ in families]
+    e1_stds = [float(rq1_df.loc[f, "E1_PR_AUC_std"]) for f, _, _ in families]
+    deltas_leak = [float(rq1_df.loc[f, "Delta_PR_AUC_leak"]) for f, _, _ in families]
+
+    bars_s0 = ax_a.bar(
+        x - width / 2,
+        s0_means,
+        width=width,
+        yerr=s0_stds,
+        capsize=3.2,
+        color="#56B4E9",
+        edgecolor="#1F6E9C",
+        linewidth=0.8,
+        error_kw={"elinewidth": 1.2, "ecolor": "#1A3A4F"},
+        label=r"$\mathrm{E1\_S0}$ (Random $5\times 5$)",
+        zorder=3,
+    )
+    bars_e1 = ax_a.bar(
+        x + width / 2,
+        e1_means,
+        width=width,
+        yerr=e1_stds,
+        capsize=3.2,
+        color="#0072B2",
+        edgecolor="#003E63",
+        linewidth=0.8,
+        error_kw={"elinewidth": 1.2, "ecolor": "#0A2538"},
+        label=r"$\mathrm{E1}$ (Grouped $5\times 5$)",
+        zorder=3,
+    )
+
+    for bar, mean_val in zip(bars_s0, s0_means):
+        ax_a.text(
+            bar.get_x() + bar.get_width() / 2.0,
+            0.774,
+            f"{mean_val:.3f}",
+            ha="center",
+            va="bottom",
+            fontsize=8.0,
+            fontweight="bold",
+            color="#0B2E42",
+            zorder=4,
+        )
+    for bar, mean_val in zip(bars_e1, e1_means):
+        ax_a.text(
+            bar.get_x() + bar.get_width() / 2.0,
+            0.774,
+            f"{mean_val:.3f}",
+            ha="center",
+            va="bottom",
+            fontsize=8.0,
+            fontweight="bold",
+            color="white",
+            zorder=4,
+        )
+
+    for idx, (m0, sd0, m1, sd1, d_leak) in enumerate(
+        zip(s0_means, s0_stds, e1_means, e1_stds, deltas_leak)
+    ):
+        top_y = max(m0 + sd0, m1 + sd1) + 0.007
+        ax_a.text(
+            idx,
+            top_y,
+            f"$\\Delta$={d_leak:+.4f}",
+            ha="center",
+            va="bottom",
+            fontsize=8.4,
+            fontweight="bold",
+            color="#C44E3A",
+            zorder=5,
+        )
+
+    ax_a.set_xticks(x)
+    ax_a.set_xticklabels([lbl_a for _, lbl_a, _ in families], fontsize=9.2)
+    ax_a.set_ylim(0.76, 0.968)
+    ax_a.set_ylabel("PR-AUC (25-Fold Mean $\\pm$ SD)", fontsize=9.8)
+    ax_a.set_title("(a) RQ1: Clone-Leakage Drop Across Model Families", fontsize=10.4, pad=36)
+    ax_a.grid(axis="y", alpha=0.24, linestyle=":", zorder=0)
+    ax_a.spines["top"].set_visible(False)
+    ax_a.spines["right"].set_visible(False)
+    ax_a.legend(
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.02),
+        ncol=2,
+        frameon=False,
+        fontsize=8.6,
+        columnspacing=1.2,
+    )
+
+    # Panel (b): RQ2 within-family Delta PR-AUC with 95% Nadeau-Bengio CIs
+    y_rows = np.arange(len(families))[::-1]
+    ax_b.axvspan(-0.02, 0.02, color="#f0f0f0", zorder=0)
+    ax_b.axvline(0.0, color="#222222", linestyle="--", linewidth=1.0, zorder=1)
+    ax_b.axvline(0.02, color="#009E73", linestyle=":", linewidth=1.3, zorder=1)
+    for sep_y in (0.5, 1.5, 2.5):
+        ax_b.axhline(sep_y, color="#e3e3e3", linewidth=0.7, zorder=0)
+
+    max_hi = 0.055
+    for y_pos, (fam_id, _, _) in zip(y_rows, families):
+        if fam_id == "lgbm":
+            r_4b = lgbm_prereg.loc["E4b vs E1"]
+            r_4c = lgbm_prereg.loc["E4c vs E1"]
+        else:
+            r_4b = multi_rq2.loc[f"{fam_id}_E4b vs {fam_id}_E1"]
+            r_4c = multi_rq2.loc[f"{fam_id}_E4c vs {fam_id}_E1"]
+
+        for offset, row, color, marker, text_color in [
+            (0.16, r_4b, "#009E73", "D", "#006D4E"),
+            (-0.16, r_4c, "#8E44AD", "o", "#5E2A7E"),
+        ]:
+            delta = float(row["mean_delta"])
+            lo = float(row["ci95_low"])
+            hi = float(row["ci95_high"])
+            concl = str(row["conclusion"])
+            max_hi = max(max_hi, hi)
+
+            ax_b.errorbar(
+                delta,
+                y_pos + offset,
+                xerr=[[max(0.0, delta - lo)], [max(0.0, hi - delta)]],
+                fmt=marker,
+                color=color,
+                ecolor=color,
+                elinewidth=1.8,
+                capsize=3.6,
+                markersize=5.6,
+                zorder=4,
+            )
+            suffix = "*" if concl == "Confirmed Improvement" else ""
+            ax_b.text(
+                hi + 0.0020,
+                y_pos + offset,
+                f"{delta:+.4f}{suffix}",
+                ha="left",
+                va="center",
+                fontsize=8.3,
+                fontweight="bold" if suffix else "normal",
+                color=text_color,
+                zorder=5,
+            )
+
+    ax_b.set_yticks(y_rows)
+    ax_b.set_yticklabels([lbl_b for _, _, lbl_b in families], fontsize=9.2)
+    ax_b.set_ylim(-0.52, len(families) - 0.48)
+    ax_b.set_xlim(-0.022, max(0.076, max_hi + 0.020))
+    ax_b.set_xlabel(r"Paired $\Delta$PR-AUC vs. Family E1 (95% NB CI, $\rho = 0.25$)", fontsize=9.6)
+    ax_b.set_title("(b) RQ2: Structural Gain (+F-BIGRAM vs. +F-GSEM)", fontsize=10.4, pad=36)
+    ax_b.grid(axis="x", alpha=0.24, linestyle=":", zorder=0)
+    ax_b.spines["top"].set_visible(False)
+    ax_b.spines["right"].set_visible(False)
+
+    legend_b = [
+        Line2D([0], [0], color="#009E73", marker="D", lw=1.8, markersize=5.6, label=r"+F-BIGRAM (E4b vs. E1; *Confirmed)"),
+        Line2D([0], [0], color="#8E44AD", marker="o", lw=1.7, markersize=5.4, label=r"+F-GSEM (E4c vs. E1; Null)"),
+        Line2D([0], [0], color="#009E73", linestyle=":", lw=1.3, label="MDE (+0.020)"),
+    ]
+    ax_b.legend(
+        handles=legend_b,
+        loc="lower center",
+        bbox_to_anchor=(0.48, 1.005),
+        ncol=2,
+        frameon=False,
+        fontsize=8.1,
+        columnspacing=1.0,
+        handlelength=1.8,
+    )
+
+    out_pdf.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_pdf, bbox_inches="tight")
+    fig.savefig(out_pdf.with_suffix(".png"), dpi=300, bbox_inches="tight")
+    if out_png is not None:
+        out_png.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(out_png, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Regenerate vector PDF paper figures from results.")
     parser.add_argument("--repo-root", type=Path, default=REPO_ROOT)
-    parser.add_argument("--only", nargs="*", default=None, help="Subset: pr, ci, shap, gas")
+    parser.add_argument(
+        "--only",
+        nargs="*",
+        default=None,
+        help="Subset: pr, ci, shap, gas, multi_baseline, shap_agreement",
+    )
     args = parser.parse_args()
 
     root = args.repo_root.resolve()
     results_dir = root / "results"
     paper_figs = root / "paper" / "figures"
-    selected = set(args.only) if args.only else {"pr", "ci", "shap", "gas"}
+    selected = set(args.only) if args.only else {"pr", "ci", "shap", "gas", "multi_baseline", "shap_agreement"}
 
     if "pr" in selected:
         build_pr_curves_pdf(root, results_dir, paper_figs / "pr_curves.pdf")
@@ -508,6 +723,27 @@ def main() -> None:
     if "gas" in selected:
         build_gas_vs_batch_pdf(results_dir, paper_figs / "gas_vs_batch.pdf")
         print(f"Saved {paper_figs / 'gas_vs_batch.pdf'}", flush=True)
+    if "multi_baseline" in selected:
+        fig_png = root / "figures" / "multi_baseline_rq1_rq2.png"
+        build_multi_baseline_rq1_rq2_pdf(
+            results_dir,
+            paper_figs / "multi_baseline_rq1_rq2.pdf",
+            fig_png,
+        )
+        print(f"Saved {paper_figs / 'multi_baseline_rq1_rq2.pdf'} and {fig_png}", flush=True)
+    if "shap_agreement" in selected:
+        shap_json = results_dir / "multi_baseline_shap_agreement.json"
+        summary = compute_multi_baseline_shap_agreement(
+            root, results_dir, seed=42, fold=0, out_path=shap_json
+        )
+        e4b_xgb = summary["configs"]["E4b"]["pairwise_agreement"]["xgb_vs_lgbm"]["overall"]
+        e4c_xgb = summary["configs"]["E4c"]["pairwise_agreement"]["xgb_vs_lgbm"]["overall"]
+        print(
+            f"Saved {shap_json} ("
+            f"E4b xgb/lgbm rho={e4b_xgb['spearman_rho']:.3f}, top10={e4b_xgb['top10_overlap_count']}/10; "
+            f"E4c xgb/lgbm rho={e4c_xgb['spearman_rho']:.3f}, top10={e4c_xgb['top10_overlap_count']}/10)",
+            flush=True,
+        )
 
 
 if __name__ == "__main__":

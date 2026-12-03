@@ -1,0 +1,32 @@
+# Frozen Scenario Configuration: T1-01
+scenario_id: T1-01
+hypothesis: RQ1
+config_id: M2-v1.1-T1-01
+frozen_at: M2
+git_commit: "9f9a032"
+dataset:
+  name: X-SPIDE S_code (deployed bytecode verified)
+  source_url: "https://github.com/LucaPennella/x-spide-smart-ponzi-detection"
+  version: "commit dcf6027 (downloaded 2026-11-13)"
+  sha256_ds_deployed_bytecode: "73e182618d267390521bcdf9390a186b8389335220c8f3c6bef90ddff94500d8"
+  n_contracts: 7446
+  n_ponzi: 880
+  n_non_ponzi: 6566
+  positive_rate: 0.118184
+split:
+  e0_holdout: "random_85_15_stratified (seed=42)"
+  e0_cv: "S_full_E0_random_seed42 (5-fold)"
+  e1_s0_control: "S_code_random (5x5 nested CV)"
+  e1_grouped: "S_code_group_near (5x5 MinHash StratifiedGroupKFold, t=0.90, 128 perms, 5-gram)"
+methods:
+  E0_repro: {model: lightgbm, features: [47, 43, 99], tuning: "notebook / 10-fold GridSearchCV"}
+  E1_S0_random: {families: [lgbm, xgb, rf, mlp], features: 99, split: S_code_random}
+  E1_group_near: {families: [lgbm, xgb, rf, mlp], features: 99, split: S_code_group_near}
+tuning: {method: optuna-tpe, trials_per_fold: 30, inner_folds: 3, objective: pr_auc}
+seeds: [42, 43, 44, 45, 46]
+metrics: [pr_auc, f1, roc_auc, precision, recall, recall_at_p90, accuracy]
+primary_metric: pr_auc
+random_pr_auc_baseline: 0.118184
+acceptance_criteria:
+  e0_tolerance_vs_paper: 0.02
+  min_clone_leakage_drop_pr_auc: 0.015

@@ -1,0 +1,29 @@
+{
+  "os": "Windows-11-10.0.26200-SP0",
+  "machine": "AMD64",
+  "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+  "python_version": "3.12.13",
+  "git_head": "f0fb247",
+  "git_tags": [
+    "v1.0-final"
+  ],
+  "packages": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "jinja2": "3.1.6",
+    "yaml": "6.0.3",
+    "lightgbm": "4.7.0",
+    "xgboost": "3.4.1",
+    "sklearn": "1.9.1",
+    "optuna": "5.0.0",
+    "shap": "0.54.1",
+    "networkx": "3.7",
+    "vyper": "not_imported",
+    "web3": "8.0.0",
+    "pytest": "9.2.0",
+    "hypothesis": "6.170.15",
+    "eth_utils": "6.0.0"
+  }
+}

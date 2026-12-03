@@ -1,0 +1,18 @@
+\begin{table}
+\caption{T1-02: Pre-registered 8-test PR-AUC Holm-Bonferroni suite on S_code_group_near (n=25 folds, Nadeau-Bengio df=24, rho=0.25, MDE >= +0.020).}
+\label{tab:Tab_T1-02_prereg_holm8}
+\begin{tabular}{lrrrrrrrrrrrl}
+\toprule
+comparison & n\_folds & mean\_a & mean\_b & mean\_delta & ci95\_low & ci95\_high & nb\_p\_value & p\_holm & wilcoxon\_p\_holm & wins & losses & conclusion \\
+\midrule
+E4 vs E1 & 25 & 0.8805 & 0.8767 & 0.003727 & -0.002737 & 0.01019 & 0.2457 & 0.737 & 0.01381 & 18 & 7 & No Significant Difference \\
+E4b vs E1 & 25 & 0.8995 & 0.8767 & 0.02271 & 0.009584 & 0.03584 & 0.001546 & 0.009275 & 4.768e-07 & 25 & 0 & Confirmed Improvement \\
+E4c vs E1 & 25 & 0.8842 & 0.8767 & 0.007496 & -0.002931 & 0.01792 & 0.1509 & 0.6036 & 0.002525 & 20 & 5 & No Significant Difference \\
+E2 vs E1 & 25 & 0.8768 & 0.8767 & 3.071e-05 & -0.007043 & 0.007104 & 0.9929 & 1 & 1 & 12 & 13 & No Significant Difference \\
+E4c vs E4b & 25 & 0.8842 & 0.8995 & -0.01522 & -0.02747 & -0.002964 & 0.01706 & 0.0853 & 9.835e-06 & 1 & 24 & Inconclusive \\
+E4d vs E4b & 25 & 0.9011 & 0.8995 & 0.001681 & -0.0091 & 0.01246 & 0.7504 & 1 & 0.5992 & 14 & 11 & No Significant Difference \\
+E3c vs E3b & 25 & 0.7832 & 0.9013 & -0.1181 & -0.1524 & -0.08379 & 2.415e-07 & 1.932e-06 & 4.768e-07 & 0 & 25 & Inconclusive \\
+E3c vs E3 & 25 & 0.7832 & 0.6 & 0.1832 & 0.1271 & 0.2394 & 5.776e-07 & 4.043e-06 & 4.768e-07 & 25 & 0 & Confirmed Improvement \\
+\bottomrule
+\end{tabular}
+\end{table}

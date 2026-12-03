@@ -1,0 +1,32 @@
+# Frozen Scenario Configuration: T2-01
+scenario_id: T2-01
+hypothesis: "RQ1, RQ2b"
+config_id: M2-v1.1-T2-01
+frozen_at: M2
+git_commit: "9f9a032"
+dataset:
+  name: X-SPIDE S_code
+  version: "commit dcf6027 (downloaded 2026-11-13)"
+  sha256_ds_deployed_bytecode: "73e182618d267390521bcdf9390a186b8389335220c8f3c6bef90ddff94500d8"
+  n_contracts: 7446
+studies:
+  E2_rfe: {method: E2, reference: E1, paired: true, desc: "In-fold RFECV over 99 X-SPIDE features"}
+  S1_split_granularity:
+    variants: [E1_S1_group_exact, E4c_S1_group_exact]
+    references: [E1, E4c]
+    paired: false
+    desc: "Exact clone keccak256 grouping (6145 clusters) vs near-clone MinHash grouping (4711 clusters)"
+  S2_cbor_metadata:
+    variants: [E1_S2_cbor_stripped, E4c_S2_raw_cbor, E4c_S2_cbor_stripped]
+    references: [E1, E4c]
+    paired: true
+    desc: "CBOR metadata stripping sensitivity across 6417 post-0.4.7 and 1029 pre-0.4.7 contracts"
+  S4_mnemonic_norm:
+    variants: [E4b_S4_raw_opcodes, E4c_S4_raw_opcodes]
+    references: [E4b, E4c]
+    paired: true
+    desc: "Unnormalized PUSH1..32/DUP1..16/SWAP1..16 vs normalized opcode families"
+tuning: {method: optuna-tpe, trials_per_fold: 30, inner_folds: 3, objective: pr_auc}
+seeds: [42, 43, 44, 45, 46]
+metrics: [pr_auc, f1, roc_auc, precision, recall, recall_at_p90]
+primary_metric: pr_auc

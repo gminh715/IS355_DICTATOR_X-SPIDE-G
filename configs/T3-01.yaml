@@ -1,0 +1,22 @@
+# Frozen Scenario Configuration: T3-01
+scenario_id: T3-01
+hypothesis: RQ3a
+config_id: M3-v1.1-T3-01
+frozen_at: M3
+git_commit: "5120e68"
+contracts:
+  D1: "contracts/RiskAttestationRegistry.vy"
+  D2: "contracts/variants/D2_EventOnly.vy"
+  D3: "contracts/variants/D3_MerkleBatch.vy"
+compiler:
+  vyper_version: "0.4.3+commit.bff19ea2"
+  optimize: gas
+environment:
+  evm: "eth-tester 0.14.0b1 / py-evm 0.12.1b1 (Cancun)"
+  test_runner: "pytest 9.2.0"
+quorum_default: {k: 2, n: 3}
+acceptance_criteria:
+  all_contract_tests_pass: true
+  explicit_assert_revert_coverage_pct: 100.0
+  non_payable_eth_rejected: true
+metrics: [cases_passed, cases_total, revert_branches_covered]

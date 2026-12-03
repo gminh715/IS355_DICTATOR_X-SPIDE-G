@@ -1,0 +1,28 @@
+\begin{table}
+\caption{T1-02: Post-hoc multi-family robustness audit on PR-AUC (LightGBM, XGBoost, Random Forest, MLP; n=25 paired group_near folds, NB df=24, within-family m=3 and cross-family m=6 Holm).}
+\label{tab:Tab_T1-02_multi_baseline}
+\begin{tabular}{lllrrrrrrrrrrl}
+\toprule
+scope & family & comparison & n\_folds & mean\_a & mean\_b & mean\_delta & ci95\_low & ci95\_high & nb\_p\_value & wins & losses & p\_holm\_scope & verdict \\
+\midrule
+within_family & lgbm & E4b vs E1 & 25 & 0.8995 & 0.8767 & 0.02271 & 0.009584 & 0.03584 & 0.001546 & 25 & 0 & 0.004637 & Confirmed Improvement \\
+within_family & lgbm & E4c vs E1 & 25 & 0.8842 & 0.8767 & 0.007496 & -0.002931 & 0.01792 & 0.1509 & 20 & 5 & 0.1509 & No Significant Difference \\
+within_family & lgbm & E4c vs E4b & 25 & 0.8842 & 0.8995 & -0.01522 & -0.02747 & -0.002964 & 0.01706 & 1 & 24 & 0.03412 & Inconclusive \\
+within_family & xgb & xgb_E4b vs xgb_E1 & 25 & 0.8981 & 0.8744 & 0.02366 & 0.005568 & 0.04175 & 0.01253 & 23 & 2 & 0.0376 & Confirmed Improvement \\
+within_family & xgb & xgb_E4c vs xgb_E1 & 25 & 0.8766 & 0.8744 & 0.002136 & -0.01006 & 0.01433 & 0.7209 & 15 & 10 & 0.7209 & No Significant Difference \\
+within_family & xgb & xgb_E4c vs xgb_E4b & 25 & 0.8766 & 0.8981 & -0.02152 & -0.0397 & -0.003344 & 0.02227 & 2 & 23 & 0.04454 & Inconclusive \\
+within_family & rf & rf_E4b vs rf_E1 & 25 & 0.8892 & 0.8631 & 0.02607 & 0.01125 & 0.0409 & 0.001334 & 25 & 0 & 0.004002 & Confirmed Improvement \\
+within_family & rf & rf_E4c vs rf_E1 & 25 & 0.8701 & 0.8631 & 0.006993 & -0.005711 & 0.0197 & 0.2671 & 18 & 7 & 0.2671 & No Significant Difference \\
+within_family & rf & rf_E4c vs rf_E4b & 25 & 0.8701 & 0.8892 & -0.01908 & -0.03365 & -0.004508 & 0.01244 & 3 & 22 & 0.02487 & Inconclusive \\
+within_family & mlp & mlp_E4b vs mlp_E1 & 25 & 0.8724 & 0.8393 & 0.03307 & 0.009206 & 0.05694 & 0.008632 & 24 & 1 & 0.0259 & Confirmed Improvement \\
+within_family & mlp & mlp_E4c vs mlp_E1 & 25 & 0.8462 & 0.8393 & 0.006909 & -0.01176 & 0.02558 & 0.4524 & 17 & 8 & 0.4524 & No Significant Difference \\
+within_family & mlp & mlp_E4c vs mlp_E4b & 25 & 0.8462 & 0.8724 & -0.02616 & -0.04853 & -0.003801 & 0.02373 & 3 & 22 & 0.04747 & Inconclusive \\
+cross_family_vs_lgbm & xgb & xgb_E1 vs lgbm_E1 & 25 & 0.8744 & 0.8767 & -0.002306 & -0.01341 & 0.008795 & 0.672 & 8 & 17 & 1 & No Significant Difference \\
+cross_family_vs_lgbm & rf & rf_E1 vs lgbm_E1 & 25 & 0.8631 & 0.8767 & -0.01359 & -0.03257 & 0.005389 & 0.1524 & 5 & 20 & 0.5674 & No Significant Difference \\
+cross_family_vs_lgbm & mlp & mlp_E1 vs lgbm_E1 & 25 & 0.8393 & 0.8767 & -0.03742 & -0.05526 & -0.01957 & 0.0002293 & 1 & 24 & 0.001376 & Inconclusive \\
+cross_family_vs_lgbm & xgb & xgb_E4b vs lgbm_E4b & 25 & 0.8981 & 0.8995 & -0.001357 & -0.0101 & 0.007389 & 0.7515 & 9 & 16 & 1 & No Significant Difference \\
+cross_family_vs_lgbm & rf & rf_E4b vs lgbm_E4b & 25 & 0.8892 & 0.8995 & -0.01023 & -0.02413 & 0.003671 & 0.1419 & 5 & 20 & 0.5674 & No Significant Difference \\
+cross_family_vs_lgbm & mlp & mlp_E4b vs lgbm_E4b & 25 & 0.8724 & 0.8995 & -0.02705 & -0.04498 & -0.009132 & 0.004709 & 1 & 24 & 0.02355 & Inconclusive \\
+\bottomrule
+\end{tabular}
+\end{table}

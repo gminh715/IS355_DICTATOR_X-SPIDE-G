@@ -1,0 +1,29 @@
+# Frozen Scenario Configuration: T2-02
+scenario_id: T2-02
+hypothesis: RQ2b
+config_id: M2-v1.1-T2-02
+frozen_at: M2
+git_commit: "9f9a032"
+dataset:
+  name: X-SPIDE S_code
+  version: "commit dcf6027 (downloaded 2026-11-13)"
+  n_contracts: 7446
+components:
+  S3_temporal_holdout:
+    gate: "block_number coverage >= 50%"
+    observed_coverage_pct: 0.0
+    status: SKIPPED_NO_TIMESTAMPS
+  tree_shap_gsem:
+    model: E4c
+    explainer: TreeExplainer
+    scope: "5 outer seeds (42..46, 25 OOF fold models) across all 7,446 S_code contracts"
+    acceptance_criterion: ">= 2 F-GSEM features in global top-5 SHAP"
+  cross_family_shap_agreement:
+    configs: [E4b, E4c]
+    families: [lgbm, xgb, rf]
+    split: "S_code_group_near seed=42 fold=0 + 5-seed LightGBM stability (seeds 42..46)"
+  error_analysis:
+    scope: "Seed-42 OOF predictions (TP/FP/TN/FN), mixed-cluster & unresolved_jump_ratio audit"
+    sampled_cases: 24
+seeds: [42, 43, 44, 45, 46]
+metrics: [mean_abs_shap, mean_abs_shap_5seed_mean, mean_abs_shap_5seed_sd, spearman_val_vs_shap, top10_overlap]

@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this software or reproducible results package, please cite it as below."
+type: software
+title: "X-SPIDE-G: Clone-Leakage-Free Smart Ponzi Detection and Auditable On-Chain Risk Attestation"
+version: "v1.0-report"
+date-released: "2026-12-03"
+license: MIT
+repository-code: "https://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G"
+url: "https://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G"
+keywords:
+  - ethereum
+  - smart-contracts
+  - ponzi-detection
+  - clone-leakage
+  - vyper
+  - explainable-ai
+authors:
+  - family-names: "Pham"
+    given-names: "Vu Gia Minh"
+    affiliation: "University of Information Technology, VNU-HCM"
+  - family-names: "Vu"
+    given-names: "The Vinh"
+    affiliation: "University of Information Technology, VNU-HCM"
+  - family-names: "Hoang"
+    given-names: "Phan Anh Son"
+    affiliation: "University of Information Technology, VNU-HCM"
+  - family-names: "Nguyen"
+    given-names: "Thien Nhan"
+    affiliation: "University of Information Technology, VNU-HCM"
+  - family-names: "Vo"
+    given-names: "Minh Quan"
+    affiliation: "University of Information Technology, VNU-HCM"

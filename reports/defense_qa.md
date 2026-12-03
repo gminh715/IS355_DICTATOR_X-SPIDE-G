@@ -65,6 +65,8 @@
   `block_number` is `100% <NA>` across X-SPIDE CSVs, and BigQuery RPC backfill was unavailable offline (`SENS-S2-S4`). Rather than inventing synthetic timestamps, `S3` is transparently logged as unfeasible and scheduled for future work.
 - **Probe D — Why does `E3b` (`F-BIGRAM` code-only = `0.9013`) match or edge `E4b` (`99 + F-BIGRAM` = `0.8995`)?**  
   In `E3b` vs `E4b` (`0.9013` vs `0.8995`, $\Delta = -0.0018$), the `23` account statistics + `76` unigram opcodes partially overlap with normalized bigrams while increasing Optuna feature dimensionality from `200` to `299`; importantly, code-only `F-BIGRAM` remains deployable on **zero-tx day-0 newly deployed contracts** where transaction features are zero!
+- **Probe E — Do RQ1 clone leakage and RQ2 (`F-BIGRAM` > `F-GSEM`) generalize across model families, and why was LightGBM selected for the production registry?**  
+  In our post-hoc Multi-Family Robustness Audit (`MBL-01`–`MBL-04`, keeping pre-registered LightGBM tests intact), running the identical 25 frozen splits across **XGBoost** (`hist`), **Random Forest**, and a leakage-free **Tabular MLP** (`ClippedYeoJohnsonScaler`) shows uniform RQ1 clone-leakage drops (`-0.0484` LGBM, `-0.0485` XGB, `-0.0559` RF, `-0.0436` MLP, all 95% CIs < 0) and uniform RQ2 rankings (`+F-BIGRAM` Confirmed Improvement under within-family $m=3$ Holm: `+0.0237` XGB, `+0.0261` RF, `+0.0331` MLP; while `+F-GSEM` remains Null: `+0.0021`, `+0.0070`, `+0.0069`), proving `F-GSEM`'s gap is not a LightGBM artifact. LightGBM remains the production registry model because it achieves the highest `PR-AUC` (`0.8995`) and `Recall@P>=0.9` (`0.7548`) on `E4b` while outperforming MLP significantly (`-0.0271`, $p_{\text{Holm}}=0.0235$), avoiding RF's `2.57x–3.56x` training cost, matching XGBoost statistically ($p_{\text{Holm}}=1.00$), and yielding strong fold-0 TreeSHAP agreement (`E4b` $\rho=0.7861$, `E4c` `10/10` `F-GSEM` overlap with XGBoost).
 
 ---
 
@@ -72,7 +74,7 @@
 
 *(Status disclosure: Technical verification items marked `[Automated Pass]` were executed programmatically in our workspace; presenter timing and oral Q&A rehearsal should be practiced live by the 5 team members prior to the defense slot.)*
 
-- [x] **[Verified]** Traceability check: all numbers cited in report, slides, and Q&A match [`results/traceability_matrix.csv`](../results/traceability_matrix.csv) (`40` IDs).
+- [x] **[Verified]** Traceability check: all numbers cited in report, slides, and Q&A match [`results/traceability_matrix.csv`](../results/traceability_matrix.csv) (`44` IDs, incl. `MBL-01`..`MBL-04`).
 - [x] **[Verified]** Pre-registered null results (`F-GSEM E4c/E4d`, `S3 N/A`, `E6 Risk R6`, `D1 > 250k`, `eoa_demo_limit`, `gasUsedForL1=0x0`, Sepolia `EIP-8037`) presented openly with zero threshold tampering.
 - [x] **[Verified]** Live DApp walkthrough (`xspide_00439`), `10` screenshots, and `demo/X-SPIDE-G_demo.mp4` (`3–5 min` backup recording) verified ready.
 - [x] **[Verified]** Offline/clean-clone verification (`scripts/run_all.py`) + contract & Phase 8 automated test suite verified passing.

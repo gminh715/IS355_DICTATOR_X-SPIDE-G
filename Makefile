@@ -1,10 +1,18 @@
+ifneq ($(wildcard .venv/Scripts/python.exe),)
+PYTHON ?= .venv/Scripts/python.exe
+else ifneq ($(wildcard .venv/bin/python),)
+PYTHON ?= .venv/bin/python
+else
 PYTHON ?= python
+endif
 
-.PHONY: help install phase1 phase2 phase3 phase4 phase4-xai phase5-test phase6-demo phase7-e5-offline phase8-trace verify clean-clone-e1 test dapp
+.PHONY: help install results tables figures validate-results export-raw phase1 phase2 phase3 phase4 phase4-xai phase5-test phase6-demo phase7-e5-offline phase8-trace verify clean-clone-e1 test dapp
 
 help:
 	@echo "X-SPIDE-G Reproducibility Targets:"
 	@echo "  make install           Install pinned dependencies from requirements.txt"
+	@echo "  make results           Regenerate all Week 5 paper/slide tables & figures from results/raw/"
+	@echo "  make validate-results  Validate all 30 RESULTS_MANIFEST.csv entries"
 	@echo "  make verify            Non-destructive verification of data, E1, contracts, E5 gas & traceability"
 	@echo "  make clean-clone-e1    Bootstrap raw data (if absent), rebuild Phase 1, verify E1 + contract tests"
 	@echo "  make test              Run full pytest suite"
@@ -22,6 +30,30 @@ help:
 install:
 	$(PYTHON) -m pip install -r requirements.txt
 	$(PYTHON) -m pip install -e . --no-deps
+
+results: tables figures
+	$(PYTHON) scripts/reproduce_all.py --validate-only
+
+tables:
+	$(PYTHON) scripts/aggregate.py t1-repro
+	$(PYTHON) scripts/aggregate.py runs results/raw/T1-02_runs.csv --baseline E1 --nb-ratio 0.25 --only-family lgbm
+	$(PYTHON) scripts/aggregate.py t1-holm8
+	$(PYTHON) scripts/aggregate.py t2-ablation
+	$(PYTHON) scripts/aggregate.py t3-t4
+	$(PYTHON) scripts/aggregate.py gas results/raw/T5-01_gas.csv --gas-price-gwei 0.971057 --alt-gas-price-gwei 20 --eth-usd 1704.05
+	$(PYTHON) scripts/aggregate.py latency results/raw/T5-02_latency.csv
+	$(PYTHON) scripts/aggregate.py t6-e2e
+	$(PYTHON) scripts/aggregate.py t7-robustness
+	$(PYTHON) scripts/aggregate.py claim-evidence
+
+figures:
+	$(PYTHON) scripts/make_figures.py all
+
+validate-results:
+	$(PYTHON) scripts/reproduce_all.py --validate-only
+
+export-raw:
+	$(PYTHON) scripts/export_from_repo.py
 
 phase1:
 	$(PYTHON) -m src.data.download

@@ -1,0 +1,56 @@
+# Deviations from the Registered Week 4 Plan & Milestone Status
+
+Every change after the Week 4 registered test plan (`4_DICTATOR_IS355_Week4.docx`, 2026-11-15) is logged below with its rationale and impact on conclusions.
+
+## 1. Milestone Status (M1–M4)
+
+| Milestone | Description | Target Date | Status | Date Reached | Git Commit / Tag |
+|---|---|---|---|---|---|
+| **M1** | Data Audit, CBOR Strip & 80 Frozen Splits (`contracts.parquet`, `splits/`) | 2026-11-18 | **Complete** | 2026-11-13 | `1d344d2` / `dec0538` |
+| **M2** | Complete ML Sweeps (`E0`–`E6`, `S1`–`S4`, `v1.1` Refresh, Multi-Baseline & 5-Seed SHAP Audit) | 2026-11-29 | **Complete** | 2026-11-21 (audit sync 2026-12-03) | `9f9a032` / `v1.0-report` |
+| **M3** | Smart Contracts `v1.1` (`D1`–`D3`, `T1`–`T13`), Sepolia & Arbitrum Sepolia Logs | 2026-12-07 | **Complete (T6 partial UI scope)** | 2026-11-21 | `5120e68` (`v1.0-final`) |
+| **M4** | Reproducible Results Package (Part 4), Week 5 LNCS Report & Slides Freeze | 2026-12-04 | **Packaging / validation** | 2026-12-03 | Tag `v1.0-report` |
+
+---
+
+## 2. Deviation Log (`results/DEVIATIONS.md`)
+
+| # | Date | Scenario / Item | Registered in Week 4 | What we did instead | Why | Effect on conclusions |
+|---|---|---|---|---|---|---|
+| 1 | 2026-11-13 | `T1-01` / `T1-02` (`splits/`) | Week 4 text wrote MinHash Jaccard threshold `0.85` in Step 2 Card, while the code/pipeline used `0.90`. | Frozen `S_code_group_near` splits used 5-gram opcodes, 128 permutations, Jaccard threshold `t = 0.90` (`4,711` clusters, 59.09% Ponzi in multi-groups). | Align documentation with actual `src/data/clones.py` execution locked at M1 (`1d344d2`). | Tighter `0.90` threshold conservatively preserves cluster boundary and confirms `-0.0484` PR-AUC clone leakage. |
+| 2 | 2026-11-21 | `T1-01` (`E1_S0_random_5x5`) | Compared `E0` (85/15 + 5-fold GridSearchCV on `S_full`) against `E1` (5×5 nested Optuna on `group_near`). | Added `E1_S0_random_5x5` using the *exact same* 5×5 nested Optuna + OOF `tau*` protocol on random splits (`S_code_random`). | Isolates pure clone leakage from hyperparameter/threshold protocol differences. | Proves pure clone leakage (`-0.0484` PR-AUC, `-0.0561` F1) cleanly across all 4 families. |
+| 3 | 2026-11-21 | `T1-02` / `T2-02` (`F-GSEM` v1.1) | Single-component cyclomatic complexity `E - V + 2` in `F-GSEM`. | Fixed `src/features/gsem.py` (`5535f40`) to multi-component McCabe `M_C = E - V + 2P` and re-ran `E3c, E4c, E4d`, `S1/S2/S4`, `E6`, and TreeSHAP (`9f9a032`). | Disconnected EVM basic-block subgraphs caused negative/understated complexity under `E - V + 2`. | `E4c` PR-AUC remained `+0.0075` (`p_Holm = 0.6036`, n.s.); conclusion unchanged and mathematically sound. |
+| 4 | 2026-12-02 | `T1-01` / `T1-02` (Multi-baseline audit) | LightGBM only across `E0`–`E4d`. | Added post-hoc multi-family robustness audit (`XGBoost`, `Random Forest`, `Tabular MLP`) on `E1_S0`, `E1`, `E4b`, `E4c` plus cross-model TreeSHAP agreement. | Verify RQ1 leakage and RQ2 bigram vs CFG findings are not LightGBM artifacts. | Confirms consistent `-0.044` to `-0.056` leakage and consistent `+F-BIGRAM` superiority across all 4 families. |
+| 5 | 2026-11-13 | `T2-02` (`S3` temporal holdout) | Temporal holdout `S3` gated on `>= 50%` `block_number` coverage. | Recorded `S3 = SKIPPED_NO_TIMESTAMPS` (`0.0%` `block_number` coverage; BigQuery credentials unavailable locally). | Pre-registered coverage gate triggered honestly. | Temporal concept drift remains an accepted external validity threat until deployment timestamps are recovered. |
+| 6 | 2026-11-21 | `T3-01` / `T4-05` (`v1.1` contracts & fuzz) | `T1`–`T12` contract suite with 250 Hypothesis traces; global `threshold` and no Sybil roster nonce. | Upgraded `D1`–`D3` to `v1.1` (`T13`: per-case `required_threshold` snapshot, `created_roster_nonce`, symmetric `STATUS_DISPUTED`, `revoke_removed_auditor_vote`); ran 25 Hypothesis traces (`max_examples=25`, `deadline=None`) + 58/58 revert branches (`55` tests in `T3/T4/T6` + `6` deliverable tests = `61` passed). Also, local Windows WDAC blocked `_scrypt.pyd` on `2026-12-02`, so `T3-01_functional.csv` and `T4_security.csv` use the Part 4c CSV format backed by `reports/contract_coverage.md` (`5120e68`). | Closed 3 governance edge cases from security audit (`826a771`); bounded Hypothesis runtime (`286s` total suite); adhered to WDAC sandbox without bypassing security controls. | Stronger on-chain quorum invariants; fuzz coverage is 25 multi-step stateful sequences rather than 250 (`0` counterexamples). |
+| 7 | 2026-11-21 | `T5-01` (`E5` gas & Sepolia EIP-8037) | Week 4 targeted `D1 <= 250k` gas and `D3 N=100 <= 10k` gas on Cancun/Sepolia. | Measured actual `v1.1` PyEVM Cancun (`D1 = 484,818`, `D2 = 352,063`, `D3 N=100 = 4,148.1/case`) and live Sepolia with EIP-8037 active (`D1 = 1,881,226`, `D3 N=100 = 15,474.7/case`) + Arbitrum Sepolia (`D3 N=100 = 4,148.1/case`). | `v1.1` added 2 storage snapshot slots and Sepolia activated EIP-8037 state creation pricing (`~3.7x–4.1x`). | `D1` exceeds `250k` target (FAIL); `D3 N=100` passes `<= 10k` on Cancun & Arbitrum Sepolia L2 (`4,148.1`) but exceeds on Sepolia L1 (`15,474.7`), motivating L2 routing or `N >= 200` on L1. |
+| 8 | 2026-11-21 | `T5-02` (Latency windows) | 30 Sepolia + 30 Arbitrum Sepolia txs across multiple time windows. | Executed 30 sequential `D1.attest` txs on Sepolia (`13:53–13:59 UTC`) and 30 on Arbitrum Sepolia (`14:07–14:09 UTC`) in single contiguous windows. | Constrained by testnet faucet balance and single-session benchmark execution. | Sepolia median `10.56 s` (`1.0` block) meets `<= 2` block target; `p95` (`11.70 s`) is indicative (`n = 30 < 100`) and reflects one UTC window. |
+| 9 | 2026-11-21 | `T6-01` / `T6-02` (E2E scope) | 5 manual MetaMask Sepolia `T6-01` flows + 3 independent `N=100` `T6-02` batches. | Completed 1 interactive MetaMask + 4-page Streamlit walkthrough (`xspide_00439`, `demo/screenshots/`), 1 live Sepolia `T8` + `D1` quorum lifecycle (`xspide_00000`), 1 live Arbitrum Sepolia `D1` lifecycle, automated PyEVM E2E tests, plus `D3 N=100` on PyEVM, Sepolia, and Arbitrum Sepolia (`+ N=1000` on PyEVM). | Manual browser wallet signing across 5×3=15 separate MetaMask popups was replaced by 1 full UI walkthrough + deterministic RPC lifecycle logs. | E2E cryptographic hash parity and tamper rejection are verified across all environments; multi-case manual UI repetition is `1` interactive case. |
+| 10 | 2026-11-14 | `T7-01` (`E6` PonziGuard) | External evaluation on non-overlapping PonziGuard contracts. | Deduplicating PonziGuard `.bin` against `S_code` via `keccak256` left `10` Ponzi + `97` non-Ponzi = `107` contracts, triggering pre-registered Risk R6 (`< 30` Ponzi -> `SANITY_CHECK_ONLY`) with 1,000-resample bootstrap CI. | High cross-dataset clone overlap (`78/89` Ponzi `.bin` and `1,174/1,291` non-Ponzi `.bin` matched `S_code`). | Reported honestly as `SANITY_CHECK_ONLY` (`PR-AUC = 0.6169`, wide 95% CI `[0.3497, 0.8784]`), preventing overstated external claims. |
+
+
+## 3. Submission audit corrections (3 December 2026)
+
+- Preserve the five original Week 4 hypothesis IDs: RQ1, RQ2a, RQ2b, RQ3a, RQ3b. Earlier H1/H2a/H2b/H3/H4/H5a/H5b labels split or added conditions; they are not seven pre-registered hypotheses.
+- RQ1 is inconclusive overall: the primary 47-feature unbalanced holdout F1 differs by -0.033 (rejection bound 0.03), whereas default and 5-fold reproductions pass tolerance. Clone leakage remains a supported sub-result.
+- RQ2a is supported through E4b. RQ2b remains inconclusive: top-5 acceptance fails, but its registered top-10 / parse-failure rejection condition is not met.
+- RQ3b is rejected for Sepolia N=100 (15,474.7 gas/case >10k); L2 success is a conditional sub-result. Manual UI remains 1/5, not five repetitions.
+- Add R31: five local fixed-sample E2E diagnostic runs and six stage observations each, separated from historical live/UI runs. Local timings are not reported as blockchain latency.
+- Pilot development of the additional timing script had two bootstrap failures (constructor ABI argument and checksum-address normalization) before its diagnostic configuration was frozen. Neither was a registered Week 4 run. The final fixed diagnostic runs are all retained in T6-01_stage_timings.csv.
+- Root results/ is the canonical source. The portable results kit and paper figures are synchronized from it, including five-seed SHAP.
+- T1-02 contains 425 method-seed-fold records; T2-01 contains 275 including reused reference configurations. Counts do not count each metric as an independent run.
+- No separate lecturer feedback document was supplied. Internal audit items are not represented as responses to unseen lecturer feedback.
+
+## 4. Remaining measurements (planned, excluded from current results)
+
+| Item | Actual status | Follow-up target (ICT) | Dependency / treatment |
+|---|---|---|---|
+| T6-01 manual MetaMask / Sepolia | 1/5 complete | 4 Dec 2026, before 18:00 | Four additional interactive wallet flows; owner/member availability required |
+| T6-02 independent N=100 batches | Heterogeneous environments only | 4 Dec 2026, before 18:00 | Repeat three independent complete pipelines; do not count the N=1000 local case toward N=100 |
+| Historical live per-stage times | Not recorded | With remaining T6 runs | No retrospective timing is invented; R31 supplies separate local diagnostics |
+| S3 temporal holdout | Not run, timestamp gate triggered | 11 Dec 2026, conditional | Requires archival creation timestamps; otherwise remains not run |
+| Safe multisig / symbolic CFG | Future work | 13 Dec 2026 | Outside the Week 5 evidence claims |
+
+## 5. Completed confirmation run (3 December 2026)
+
+The local contract runtime loaded successfully without changing security settings. Re-ran the 61 contract/evidence/deliverable tests with IS355_FUZZ_EXAMPLES=250: 61 passed in 605.77 s, zero counterexamples. JUnit is preserved in results/raw/T3_T4_tests.xml; explicit repetition metadata in results/raw/T4-05_fuzz_rerun.csv and results/logs/week5_validation.json. Historical CSV observations (including the earlier 25-trace run) remain unchanged. T4-05 is now Complete and RQ3a Supported. The 29 statistics/model-output checks also passed. Current tally: RQ2a and RQ3a Supported, RQ1 and RQ2b Inconclusive, RQ3b Rejected.

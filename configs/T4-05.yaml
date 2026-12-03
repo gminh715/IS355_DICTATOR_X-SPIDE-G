@@ -1,0 +1,12 @@
+# Frozen Scenario Configuration: T4-05
+scenario_id: T4-05
+hypothesis: RQ3a
+config_id: M3-v1.1-T4-05
+frozen_at: M3
+git_commit: "5120e68"
+category: T4_Security
+title: "Quorum Lockout, Direct ETH Rejection, v1.1 Sybil Isolation & Hypothesis Fuzzing"
+contracts: [D1, D2, D3]
+environment: "PyEVM Cancun (Hypothesis RuleBasedStateMachine + T13) + live Sepolia T13"
+expected: "Removing auditor below k reverts; direct ETH reverts; T13 threshold snapshot & roster_nonce Sybil isolation hold; 0 Hypothesis reference mismatches."
+metrics: [cases_passed, cases_total]

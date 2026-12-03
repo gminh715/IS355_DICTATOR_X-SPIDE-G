@@ -51,6 +51,10 @@ def build_traceability_rows(repo_root: Path) -> list[dict[str, Any]]:
     e5_sum = json.loads((repo_root / "results" / "E5_summary.json").read_text(encoding="utf-8"))
     dep = json.loads((repo_root / "deployments.json").read_text(encoding="utf-8"))
     vectors = json.loads((repo_root / "tests" / "evidence" / "vectors.json").read_text(encoding="utf-8"))
+    mbl_rq1 = pd.read_csv(repo_root / "results" / "multi_baseline_rq1_leakage.csv").set_index("model_family")
+    mbl_comp = pd.read_csv(repo_root / "results" / "multi_baseline_comparison.csv").set_index(["model_family", "config"])
+    mbl_st = pd.read_csv(repo_root / "results" / "multi_baseline_stat_tests.csv")
+    mbl_shap = json.loads((repo_root / "results" / "multi_baseline_shap_agreement.json").read_text(encoding="utf-8"))
 
     rows: list[dict[str, Any]] = []
 
@@ -157,6 +161,79 @@ def build_traceability_rows(repo_root: Path) -> list[dict[str, Any]]:
     t8_sep = e5_sum["live_networks"]["sepolia"]["T8_sepolia_verify_evidence"]
     t13_sep = e5_sum["live_networks"]["sepolia"]["T13_sepolia_quorum_isolation"]
     add("Sec 6.3 (RQ3)", "RQ3-05", "Live Sepolia security, tamper & T13 proofs (T1/T6/T8/T13)", f"5/5 T1/T6 reverts confirmed (status=0, e.g. T6_owner_attest={sec_sep['T6_owner_attest_revert']['tx_hash'][:14]}...); T8 verify_evidence exact={t8_sep['verify_exact_onchain']} / 1-byte tampered={t8_sep['verify_tampered_onchain']}; T13 Sybil revert={t13_sep['sybil_attest_revert']['tx_hash'][:14]}... & revoke_vote={t13_sep['revoke_removed_vote_tx_hash'][:14]}... ({t13_sep['revoke_removed_vote_gas_used']:,} gas)", "results/E5_summary.json", "scripts/run_phase7_e5.py", "Sepolia tx receipts + eth_call (v1.1)", "v11_p4")
+
+    # Post-Hoc Multi-Family Robustness Audit (MBL-01..MBL-04)
+    rq1_parts = [
+        f"{mbl_rq1.loc[f, 'model_label']}: {mbl_rq1.loc[f, 'E1_S0_PR_AUC_mean']:.4f}->{mbl_rq1.loc[f, 'E1_PR_AUC_mean']:.4f} (Delta={mbl_rq1.loc[f, 'Delta_PR_AUC_leak']:+.4f}, 95% CI [{mbl_rq1.loc[f, 'Delta_PR_AUC_ci95_low']:+.4f}, {mbl_rq1.loc[f, 'Delta_PR_AUC_ci95_high']:+.4f}])"
+        for f in ("lgbm", "xgb", "rf", "mlp")
+    ]
+    add(
+        "Sec 6.1 (Multi-Baseline)",
+        "MBL-01",
+        "Cross-family RQ1 clone leakage (E1_S0 vs E1, 25 folds, 99 feats)",
+        "; ".join(rq1_parts),
+        "results/multi_baseline_rq1_leakage.csv",
+        "src/models/run_multi_baselines.py",
+        "25 folds S_code_random vs S_code_group_near (4 families)",
+        "working_tree",
+    )
+
+    mbl_s1 = mbl_st[mbl_st["test_suite"] == "within_family_rq2_pr_auc"].set_index("comparison")
+    within_parts = []
+    for f, lbl in (("xgb", "XGB"), ("rf", "RF"), ("mlp", "MLP")):
+        r4b = mbl_s1.loc[f"{f}_E4b vs {f}_E1"]
+        r4c = mbl_s1.loc[f"{f}_E4c vs {f}_E1"]
+        within_parts.append(
+            f"{lbl}: E4b {r4b['mean_delta']:+.4f} (p_Holm,m=3={r4b['nb_p_holm_within_family']:.4f}, m=9={r4b['nb_p_holm_global']:.4f}, {r4b['conclusion_within_family']}); "
+            f"E4c {r4c['mean_delta']:+.4f} (p_m=3={r4c['nb_p_holm_within_family']:.4f}, {r4c['conclusion_within_family']})"
+        )
+    add(
+        "Sec 6.2 (Multi-Baseline)",
+        "MBL-02",
+        "Within-family RQ2 structural ablation (E4b +F-BIGRAM vs E4c +F-GSEM)",
+        "; ".join(within_parts),
+        "results/multi_baseline_comparison.csv; results/multi_baseline_stat_tests.csv",
+        "src/models/run_multi_baselines.py",
+        "25 paired S_code_group_near folds (m=3 within-family & m=9 global Holm)",
+        "working_tree",
+    )
+
+    mbl_s2 = mbl_st[mbl_st["test_suite"] == "cross_family_vs_lgbm_pr_auc"].set_index("comparison")
+    cross_parts = []
+    for f, lbl in (("xgb", "XGB"), ("rf", "RF"), ("mlp", "MLP")):
+        r1 = mbl_s2.loc[f"{f}_E1 vs lgbm_E1"]
+        rb = mbl_s2.loc[f"{f}_E4b vs lgbm_E4b"]
+        cross_parts.append(
+            f"{lbl} vs LGBM: E1 {r1['mean_delta']:+.4f} (p_Holm={r1['nb_p_holm_global']:.4f}, {r1['train_time_ratio_a_over_b']:.2f}x time); "
+            f"E4b {rb['mean_delta']:+.4f} (p_Holm={rb['nb_p_holm_global']:.4f}, R@P0.9={mbl_comp.loc[(f, 'E4b'), 'Recall_at_P90_mean']:.4f}, {rb['train_time_ratio_a_over_b']:.2f}x time)"
+        )
+    add(
+        "Sec 6.2 (Multi-Baseline)",
+        "MBL-03",
+        "Cross-family detector selection vs LightGBM (E1 & E4b, Holm m=6)",
+        "; ".join(cross_parts),
+        "results/multi_baseline_stat_tests.csv; results/multi_baseline_comparison.csv",
+        "src/models/run_multi_baselines.py",
+        "25 paired S_code_group_near folds (Holm m=6, NB df=24)",
+        "working_tree",
+    )
+
+    e4b_ag = mbl_shap["configs"]["E4b"]["pairwise_agreement"]
+    e4c_ag = mbl_shap["configs"]["E4c"]["pairwise_agreement"]
+    add(
+        "Sec 6.2 (Multi-Baseline XAI)",
+        "MBL-04",
+        "Cross-model TreeSHAP agreement (seed=42, fold=0, E4b & E4c)",
+        f"E4b xgb/lgbm rho={e4b_ag['xgb_vs_lgbm']['overall']['spearman_rho']:.4f} ({e4b_ag['xgb_vs_lgbm']['overall']['top10_overlap_count']}/10), "
+        f"rf/lgbm rho={e4b_ag['rf_vs_lgbm']['overall']['spearman_rho']:.4f} ({e4b_ag['rf_vs_lgbm']['overall']['top10_overlap_count']}/10); "
+        f"E4c xgb/lgbm rho={e4c_ag['xgb_vs_lgbm']['overall']['spearman_rho']:.4f} ({e4c_ag['xgb_vs_lgbm']['structural_subset']['top10_overlap_count']}/10 F-GSEM), "
+        f"rf/lgbm rho={e4c_ag['rf_vs_lgbm']['overall']['spearman_rho']:.4f} ({e4c_ag['rf_vs_lgbm']['structural_subset']['top10_overlap_count']}/10 F-GSEM); "
+        f"call_block_ratio/n_loops_with_call/unresolved_jump_ratio/n_blocks_with_call/DUP|REVERT direction-consistent across LGBM/XGB/RF",
+        "results/multi_baseline_shap_agreement.json",
+        "scripts/build_paper_figures.py",
+        "S_code_group_near seed=42 fold=0 (Exact TreeSHAP)",
+        "working_tree",
+    )
 
     return rows
 
