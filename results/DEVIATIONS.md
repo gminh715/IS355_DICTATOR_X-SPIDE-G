@@ -9,7 +9,7 @@ Every change after the Week 4 registered test plan (`4_DICTATOR_IS355_Week4.docx
 | **M1** | Data Audit, CBOR Strip & 80 Frozen Splits (`contracts.parquet`, `splits/`) | 2026-11-18 | **Complete** | 2026-11-13 | `1d344d2` / `dec0538` |
 | **M2** | Complete ML Sweeps (`E0`–`E6`, `S1`–`S4`, `v1.1` Refresh, Multi-Baseline & 5-Seed SHAP Audit) | 2026-11-29 | **Complete** | 2026-11-21 (audit sync 2026-12-03) | `9f9a032` / `v1.0-report` |
 | **M3** | Smart Contracts `v1.1` (`D1`–`D3`, `T1`–`T13`), Sepolia & Arbitrum Sepolia Logs | 2026-12-07 | **Complete (T6 partial UI scope)** | 2026-11-21 | `5120e68` (`v1.0-final`) |
-| **M4** | Reproducible Results Package (Part 4), Week 5 LNCS Report & Slides Freeze | 2026-12-04 | **Packaging / validation** | 2026-12-03 | Tag `v1.0-report` |
+| **M4** | Reproducible Results Package (Part 4), Week 5 LNCS Report & Slides Freeze | 2026-12-04 | **Complete in release v1.0-report** | 2026-12-03 | Tag `v1.0-report` |
 
 ---
 
@@ -54,3 +54,5 @@ Every change after the Week 4 registered test plan (`4_DICTATOR_IS355_Week4.docx
 ## 5. Completed confirmation run (3 December 2026)
 
 The local contract runtime loaded successfully without changing security settings. Re-ran the 61 contract/evidence/deliverable tests with IS355_FUZZ_EXAMPLES=250: 61 passed in 605.77 s, zero counterexamples. JUnit is preserved in results/raw/T3_T4_tests.xml; explicit repetition metadata in results/raw/T4-05_fuzz_rerun.csv and results/logs/week5_validation.json. Historical CSV observations (including the earlier 25-trace run) remain unchanged. T4-05 is now Complete and RQ3a Supported. The 29 statistics/model-output checks also passed. Current tally: RQ2a and RQ3a Supported, RQ1 and RQ2b Inconclusive, RQ3b Rejected.
+
+Artifact snapshot: `9e76e3e` contains every standardized raw result and all 31 manifest artifacts. The manifest git_commit points to this retrievable snapshot; execution_git_commit preserves the original run provenance. Final release assets embed the tagged submission source commit through generated release-info.tex.

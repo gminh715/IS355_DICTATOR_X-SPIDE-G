@@ -31,7 +31,7 @@ def main():
     replacements={
         "3 METRICS · 7 VERDICTS":"3 METRICS · 5 REGISTERED HYPOTHESES",
         "4 SUPPORTED · 3 REJECTED":"2 SUPPORTED · 2 INCONCLUSIVE · 1 REJECTED" if args.fuzz_complete else "1 SUPPORTED · 3 INCONCLUSIVE · 1 REJECTED",
-        "4 hypotheses Supported · 3 Rejected under locked Week 4 gates":"Five original Week 4 hypotheses assessed without changing their criteria",
+        "4 hypotheses Supported · 3 Rejected under locked Week 4 gates":"Five Week 4 hypotheses: two supported, two inconclusive, one rejected",
         "H1 · Supported":"RQ1 · Inconclusive", "H2a · Supported":"RQ2a · Supported",
         "H2b · Rejected":"CFG gain below MDE", "H3 · Rejected":"RQ2b · Inconclusive",
         "H4 · Supported":"RQ3a · Supported" if args.fuzz_complete else "RQ3a · Inconclusive",

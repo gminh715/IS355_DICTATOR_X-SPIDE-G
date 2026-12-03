@@ -1,5 +1,5 @@
 # Regenerate every table and figure from results/raw/ with one command:  make results
-PY ?= ../../.venv/Scripts/python.exe
+PY ?= python
 
 results: tables figures
 
