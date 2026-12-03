@@ -137,6 +137,12 @@ def main():
                             for pr in cell.findall(".//a:rPr",NS): pr.set("sz","1000"); pr.set("b","1" if ri==0 else "0")
                             row.append(cell)
                         table.append(row)
+                if entry.filename=="ppt/slides/slide21.xml":
+                    tree=node.find(".//p:spTree",NS)
+                    for shape in list(tree):
+                        ident=shape.find(".//p:cNvPr",NS)
+                        if ident is not None and ident.get("id") in {"9","11"}: tree.remove(shape)
+                        elif ident is not None and ident.get("id")=="10": set_text(shape,"Published/reproduced details: Appendix A7")
                 # Course minimum sizes. Footers/citations remain at their source size.
                 for table in node.findall(".//a:tbl",NS):
                     for pr in table.findall(".//a:rPr",NS):
@@ -148,7 +154,47 @@ def main():
                             size=int(pr.get("sz","1200"))
                             if size<1200: pr.set("sz","1200")
                 data=E.tostring(node,encoding="utf-8",xml_declaration=True)
+            elif entry.filename=="[Content_Types].xml":
+                node=E.fromstring(data)
+                E.SubElement(node,"{http://schemas.openxmlformats.org/package/2006/content-types}Override",{"PartName":"/ppt/slides/slide23.xml","ContentType":"application/vnd.openxmlformats-officedocument.presentationml.slide+xml"})
+                data=E.tostring(node,encoding="utf-8",xml_declaration=True)
+            elif entry.filename=="ppt/presentation.xml":
+                node=E.fromstring(data); ids=node.find("p:sldIdLst",NS)
+                E.SubElement(ids,"{%s}sldId"%NS['p'],{"id":"999","{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id":"rIdWeek5A7"})
+                data=E.tostring(node,encoding="utf-8",xml_declaration=True)
+            elif entry.filename=="ppt/_rels/presentation.xml.rels":
+                node=E.fromstring(data)
+                E.SubElement(node,"{http://schemas.openxmlformats.org/package/2006/relationships}Relationship",{"Id":"rIdWeek5A7","Type":"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide","Target":"slides/slide23.xml"})
+                data=E.tostring(node,encoding="utf-8",xml_declaration=True)
             zout.writestr(entry,data)
+        # A separate appendix slide gives the full reproduction table readable rows.
+        node=E.fromstring(zin.read("ppt/slides/slide21.xml")); tree=node.find(".//p:spTree",NS)
+        for shape in list(tree):
+            ident=shape.find(".//p:cNvPr",NS); sid=ident.get("id") if ident is not None else ""
+            if sid not in {"1","2","3","4","5","6","10","11","13","14","15"} and shape.tag.split('}')[-1] not in {'nvGrpSpPr','grpSpPr'}: tree.remove(shape); continue
+            if sid=="2": set_text(shape,"APPENDIX A7 · PUBLISHED VS REPRODUCED")
+            if sid=="3": set_text(shape,"R1 · REPRODUCTION TOLERANCE")
+            if sid=="4": set_text(shape,"Baseline reproduction depends on the chosen E0 configuration")
+            if sid=="10":
+                set_text(shape,"E0: n=1 holdout or n=5 CV folds. Mean ± SD for CV. Registered tolerance ±0.02.")
+                shape.find(".//a:xfrm/a:off",NS).set("y",str(int(1.3*914400)))
+                shape.find(".//a:xfrm/a:ext",NS).set("cx",str(int(12.0*914400)))
+            if sid=="11":
+                xf=shape.find("p:xfrm",NS); off=xf.find("a:off",NS); ext=xf.find("a:ext",NS)
+                old_w=int(ext.get("cx")); ext.set("cx",str(int(12.23*914400))); ext.set("cy",str(int(4.7*914400))); off.set("y",str(int(1.85*914400)))
+                for col in shape.findall(".//a:gridCol",NS): col.set("w",str(int(int(col.get("w"))*12.23*914400/old_w)))
+                for row in shape.findall(".//a:tr",NS): row.set("h",str(int(.65*914400)))
+            if sid=="14": set_text(shape,"[R1] Tab_T1-01_published_vs_reproduced.csv · source commit "+commit)
+            if sid=="15": set_text(shape,"DICTATOR · IS355 W5 | App. A7")
+            for t in shape.findall(".//a:t",NS):
+                value=t.text or ""
+                for old,new in replacements.items(): value=value.replace(old,new)
+                t.text=value.replace("f0fb247",commit)
+            for pr in shape.findall(".//a:rPr",NS):
+                if sid=="11": pr.set("sz","1600")
+                elif sid=="10": pr.set("sz","1400")
+        zout.writestr("ppt/slides/slide23.xml",E.tostring(node,encoding="utf-8",xml_declaration=True))
+        zout.writestr("ppt/slides/_rels/slide23.xml.rels",zin.read("ppt/slides/_rels/slide21.xml.rels"))
     print(f"Updated {dst} for source commit {commit}")
 
 if __name__=="__main__": main()
