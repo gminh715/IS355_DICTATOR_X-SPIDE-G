@@ -87,8 +87,8 @@ flowchart TD
     end
     subgraph B["Track B - Blockchain and DApp"]
         M --> E["4. Canonical evidence JSON<br/>keccak256 evidence_hash, case_id, IPFS CIDv1 + Git mirror"]
-        E --> UI["Streamlit DApp (4 pages)<br/>no server keys"]
-        UI --> S["Static signer: ethers.js v6 + MetaMask<br/>client-side signing"]
+        E --> UI["DeFi Pre-Transaction Firewall Web Demo<br/>React + Starlette API (no server keys)"]
+        UI --> S["Client-side signing: ethers.js v6 + MetaMask<br/>browser wallet confirmation"]
         S --> C["5. Vyper k-of-n registry<br/>D1 full / D2 event-only / D3 Merkle batch"]
         C --> V["Public verifier<br/>recompute keccak256, verify_evidence"]
     end
@@ -336,24 +336,18 @@ All contracts are written in **Vyper `0.4.3`** and share the same `v1.1` governa
 - **Persistence:** deterministic IPFS **CIDv1** (`ipfs://bafkrei…`; pinned via Kubo/Pinata if configured, otherwise explicitly marked `local_content_addressed_unpinned`) **plus** a Git mirror in [`evidence/`](evidence) (`<case_id>.json` + `cid_index.json`).
 - **Public verification:** fetch bytes → `keccak256` → compare with on-chain `evidence_hash`, `verify_evidence(...)`, and on-chain `Case` identity fields (`subject`, `subject_chain_id`, `model_version_hash`, `case_id`); any 1-byte change or identity mismatch flips to `❌ TAMPERED / MISMATCH`.
 
-**4-page Streamlit DApp** (`app/streamlit_app.py`):
+**DeFi Pre-Transaction Firewall Web Demo** (`web/` + `src/firewall_api/`):
 
-| Page | Function |
+| Route / View | Function |
 |---|---|
-| 1. Risk Analysis | Score a dataset sample, custom bytecode or RPC-fetched address with frozen `baseline_v1`; SHAP waterfall, static CFG & transition-graph views; explicit *"prediction, not legal verdict"* notice |
-| 2. Evidence Packaging | Build canonical JSON, `case_id`, `evidence_hash`, CIDv1, Git mirror |
-| 3. Sign & Submit | Multi-auditor quorum flow; Anvil test keys only under an explicit `TEST KEY – ANVIL ONLY` guard; Sepolia/Arbitrum signing via the client-side signer link |
-| 4. Public Verifier | Quorum status, event history, ✅ verified / ❌ tampered (with a *Simulate 1-byte tamper* button) |
+| `/` (`Trang chủ`) | Product overview, live protection flow, and interactive 14-step Spotlight Guideline (`SpotlightGuide`) |
+| `/vaults` (`Sàn Vault`) | Curated DeFi yield vault marketplace backed by real `S_code` contracts; pre-transaction interception blocks high-risk Ponzi vaults before MetaMask signing |
+| `/scan` (`Quét hợp đồng`) | Inspect any `0x...` address (via RPC `eth_getCode` or local `S_code` lookup) or raw EVM runtime bytecode hex |
+| Forensic & Quorum Drawer | Layer-2 evidence drawer: TreeSHAP attribution, interactive EVM CFG (`F-GSEM`), raw cryptographic telemetry, `2-of-3` on-chain quorum voting, and 1-byte `keccak256` tamper verification |
 
-**Client-side signer** ([`signer/index.html`](signer/index.html), vendored `ethers.js v6`): a static page that signs with MetaMask in the browser, so **no live private key ever touches the server**.
+**Client-side wallet signing** (`ethers.js v6` + MetaMask integrated directly in `web/src/web3/`): transactions and live testnet attestations are signed in the browser, so **no live private key ever touches the server**.
 
-<p align="center">
-  <img src="demo/screenshots/02_page1_shap_cfg.png" width="32%" alt="Risk analysis with SHAP and CFG"/>
-  <img src="demo/screenshots/06_page3_quorum_approved.png" width="32%" alt="Quorum approved"/>
-  <img src="demo/screenshots/09_page4_tampered_reject.png" width="32%" alt="Tamper rejected"/>
-</p>
-
-The full walkthrough (holdout contract `xspide_00439`, score `0.998390 ≥ τ* = 0.256746`) is in [`demo/X-SPIDE-G_demo.mp4`](demo/X-SPIDE-G_demo.mp4) (3:34, 1080p), [`demo/screenshots/`](demo/screenshots) (10 PNGs) and [`reports/demo_script.md`](reports/demo_script.md).
+See [`docs/defi_firewall_demo_guide.md`](docs/defi_firewall_demo_guide.md) for the full live demo walkthrough and API reference.
 
 ---
 
@@ -398,8 +392,7 @@ Source of truth: [`deployments.json`](deployments.json). Each deployment has `3`
 
 ```text
 .
-├── app/streamlit_app.py            # 4-page Streamlit DApp
-├── signer/                         # Static ethers.js v6 + MetaMask signer (index.html, vendor/)
+├── web/                            # React + Vite + Tailwind + ethers.js v6 DeFi Firewall Web Demo
 ├── contracts/
 │   ├── RiskAttestationRegistry.vy  # D1 – full storage
 │   ├── variants/                   # D2_EventOnly.vy, D3_MerkleBatch.vy
@@ -410,7 +403,8 @@ Source of truth: [`deployments.json`](deployments.json). Each deployment has `3`
 │   ├── models/                     # E0–E2 (run_phase2), baselines (XGB/RF/MLP), tuning (Optuna), E3–E4d + S1–S4 + E6, SHAP/XAI
 │   ├── stats/                      # Nadeau–Bengio, Wilcoxon, Holm
 │   ├── contracts/                  # compiler, Python reference model, Merkle, E5 benchmark
-│   └── evidence/                   # canonical JSON, IPFS/Git storage, inference, chain client
+│   ├── evidence/                   # canonical JSON, IPFS/Git storage, inference, chain client
+│   └── firewall_api/               # Starlette ASGI API, risk translator, CFG/SHAP serializers & vault catalog
 ├── configs/                        # Frozen Part 4 YAML scenario configs (T1-01.yaml .. T7-01.yaml)
 ├── scripts/                        # aggregate.py, make_figures.py, paper_style.py, reproduce_all.py, deploy/verify, run_all
 ├── tests/                          # data / features / models / stats / contracts / evidence / deliverables
@@ -429,11 +423,10 @@ Source of truth: [`deployments.json`](deployments.json). Each deployment has `3`
 │   └── E0..E6, baselines/          # Primary fold-level and multi-family outputs
 ├── figures/                        # Supplementary diagnostic figures (CFG visuals, SHAP beeswarms)
 ├── evidence/                       # Canonical evidence JSON mirror + cid_index.json
-├── reports/                        # Phase reports (audit, RQ1/2/3, final report, QA, demo script, traceability)
-├── docs/                           # design_v2, threat_model, preregistration, contract_spec, security_review, evidence_schema_v1
+├── reports/                        # Phase reports (audit, RQ1/2/3, final report, QA, traceability)
+├── docs/                           # defi_firewall_demo_guide, design_v2, threat_model, preregistration, contract_spec, security_review, evidence_schema_v1
 ├── final_report/                   # Week 5 Springer LNCS source/PDF, Week 5 slides (.pptx/.pdf), submission builder
 ├── paper/                          # Companion IEEEtran 2-column LaTeX source & main.pdf (10 pages)
-├── demo/                           # 1080p walkthrough video + 10 screenshots
 ├── deployments.json                # Recorded deployments & verification status
 ├── Makefile · reproduce.sh · pyproject.toml · requirements.txt · LICENSE · CITATION.cff · .env.example
 ```
@@ -483,8 +476,8 @@ pip install -r requirements.txt && pip install -e . --no-deps
 # 3. Non-destructive verification of committed artifacts (E1 refit, E5 gas determinism, tests)
 .\.venv\Scripts\python.exe -m scripts.run_all --mode verify
 
-# 4. Launch the DApp (Streamlit :8501, signer :8502, local PyEVM RPC :8545)
-.\.venv\Scripts\python.exe -m scripts.run_dapp --with-anvil-rpc
+# 4. Launch the DeFi Firewall Web Demo (Web UI & API :8000, local PyEVM Anvil RPC :8545)
+.\.venv\Scripts\python.exe -m scripts.run_firewall_demo --with-anvil-rpc --seed-demo-state --open-browser
 ```
 
 `make` shortcuts are available (`make help`): `install`, `verify`, `clean-clone-e1`, `test`, `dapp`, `phase1` … `phase8-trace`.
@@ -574,7 +567,7 @@ All of the following are reported *without* post-hoc changes to pre-registered t
 | Phase 5 contract spec / security / coverage | [docs/contract_spec.md](docs/contract_spec.md) · [docs/security_review.md](docs/security_review.md) · [reports/contract_coverage.md](reports/contract_coverage.md) |
 | Phase 6 evidence schema | [docs/evidence_schema_v1.md](docs/evidence_schema_v1.md) · [tests/evidence/vectors.json](tests/evidence/vectors.json) |
 | Phase 7 RQ3 on-chain report | [reports/rq3_onchain.md](reports/rq3_onchain.md) |
-| Phase 8 final synthesis | [reports/final_report.md](reports/final_report.md) · [paper/main.pdf](paper/main.pdf) · [traceability](reports/traceability_matrix.md) · [defense Q&A](reports/defense_qa.md) · [demo script](reports/demo_script.md) |
+| Phase 8 final synthesis | [reports/final_report.md](reports/final_report.md) · [paper/main.pdf](paper/main.pdf) · [traceability](reports/traceability_matrix.md) · [defense Q&A](reports/defense_qa.md) · [demo guide](docs/defi_firewall_demo_guide.md) |
 | Frozen baseline model card | [models/baseline_v1/model_card.json](models/baseline_v1/model_card.json) |
 
 **Project status:** all phases (0–8 + `v1.1` hardening + post-hoc multi-family audit) are complete; every headline claim is mapped to a script/output in the 44-row [traceability matrix](results/traceability_matrix.csv).

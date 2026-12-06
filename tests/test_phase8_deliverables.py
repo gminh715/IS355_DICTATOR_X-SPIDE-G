@@ -1,4 +1,4 @@
-"""Automated exit-gate tests for Phase 8 deliverables, artifacts, video duration, and secret hygiene."""
+"""Automated exit-gate tests for Phase 8 deliverables, web demo artifacts, and secret hygiene."""
 
 from __future__ import annotations
 
@@ -18,8 +18,7 @@ def test_phase8_reproducibility_files_exist() -> None:
         "Makefile",
         "scripts/run_all.py",
         "scripts/build_phase8_traceability.py",
-        "scripts/build_phase8_report_docx.py",
-        "scripts/build_phase8_slides_and_video.py",
+        "scripts/run_firewall_demo.py",
         "README.md",
     ):
         path = REPO_ROOT / rel
@@ -81,26 +80,13 @@ def test_phase8_final_report_outputs() -> None:
     assert len(pages) >= 8, f"Expected multi-page IEEE paper PDF, found {len(pages)}"
 
 
-def test_phase8_demo_video_and_screenshots() -> None:
-    mp4 = REPO_ROOT / "demo" / "X-SPIDE-G_demo.mp4"
-    script_md = REPO_ROOT / "reports" / "demo_script.md"
-    assert mp4.exists() and mp4.stat().st_size > 1_000_000
-    assert script_md.exists() and "xspide_00439" in script_md.read_text(encoding="utf-8")
-
-    screenshots = sorted((REPO_ROOT / "demo" / "screenshots").glob("*.png"))
-    assert len(screenshots) >= 10
-
-    if sys.platform == "win32":
-        ps = (
-            "$sh = New-Object -ComObject Shell.Application; "
-            f"$f = $sh.Namespace('{(REPO_ROOT / 'demo').resolve()}'); "
-            "$i = $f.ParseName('X-SPIDE-G_demo.mp4'); "
-            "Write-Output $f.GetDetailsOf($i, 27)"
-        )
-        res = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True, check=True)
-        hh, mm, ss = (int(part) for part in res.stdout.strip().split(":"))
-        dur_sec = hh * 3600 + mm * 60 + ss
-        assert 180 <= dur_sec <= 300, f"Demo video duration must be 180..300s (3-5 min), got {dur_sec}s"
+def test_phase8_demo_web_and_guide() -> None:
+    guide_md = REPO_ROOT / "docs" / "defi_firewall_demo_guide.md"
+    launcher = REPO_ROOT / "scripts" / "run_firewall_demo.py"
+    dist_index = REPO_ROOT / "web" / "dist" / "index.html"
+    assert guide_md.exists() and guide_md.stat().st_size > 1_000
+    assert launcher.exists() and launcher.stat().st_size > 1_000
+    assert dist_index.exists() and dist_index.stat().st_size > 100
 
 
 def test_phase8_defense_qa_covers_all_appendix_d_questions() -> None:
@@ -122,7 +108,7 @@ def test_no_secrets_committed_or_staged_in_text_files() -> None:
     ]
     # Hardcoded public Anvil test accounts in test/demo scripts are allowed only in known Anvil fixtures;
     # ensure no live env secrets appear in source/report/script files.
-    scan_roots = [REPO_ROOT / "scripts", REPO_ROOT / "src", REPO_ROOT / "app", REPO_ROOT / "reports", REPO_ROOT / "docs"]
+    scan_roots = [REPO_ROOT / "scripts", REPO_ROOT / "src", REPO_ROOT / "web" / "src", REPO_ROOT / "reports", REPO_ROOT / "docs"]
     for root in scan_roots:
         for p in root.rglob("*"):
             if p.is_file() and p.suffix in {".py", ".md", ".json", ".yaml", ".yml", ".toml", ".html", ".csv"}:
