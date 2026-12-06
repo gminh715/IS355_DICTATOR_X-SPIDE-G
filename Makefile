@@ -25,7 +25,7 @@ help:
 	@echo "  make phase6-demo       Run CLI Anvil E2E evidence + tamper verification demo"
 	@echo "  make phase7-e5-offline Run offline Anvil E5 benchmark (overwrites local CSV/JSON)"
 	@echo "  make phase8-trace      Regenerate traceability_matrix.{csv,md}"
-	@echo "  make dapp              Launch Streamlit 4-page DApp + static signer + PyEVM Anvil RPC"
+	@echo "  make dapp              Launch X-SPIDE-G DeFi Firewall web demo + Anvil RPC"
 
 install:
 	$(PYTHON) -m pip install -r requirements.txt
@@ -93,4 +93,4 @@ test:
 	$(PYTHON) -m pytest -v
 
 dapp:
-	$(PYTHON) -m scripts.run_dapp --with-anvil-rpc
+	$(PYTHON) -m scripts.run_firewall_demo --with-anvil-rpc --seed-demo-state --open-browser

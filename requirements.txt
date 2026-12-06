@@ -101,7 +101,6 @@ slicer==0.0.8
 sortedcontainers==2.4.0
 SQLAlchemy==2.1.8
 starlette==1.10.0
-streamlit==1.67.0
 threadpoolctl==3.8.0
 toolz==1.2.0
 tqdm==4.70.1

@@ -1,0 +1,204 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --paper: #fffef8;
+  --ink: #13231b;
+  --muted: #55655c;
+  --forest: #075e38;
+  --forest-strong: #034c2c;
+  --lime: #9ad900;
+  --lime-soft: #edf8d9;
+  --gold: #e5b75c;
+  --butter: #ffe27a;
+  --sky: #cfe8ff;
+  --blush: #ffd9d2;
+  --danger: #c92a2a;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: "Nunito", ui-sans-serif, system-ui, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :where(a[href], button, [role="button"], [role="tab"], summary, label[for], select) {
+    cursor: pointer;
+  }
+
+  :where(button:disabled, select:disabled, input:disabled) {
+    cursor: not-allowed;
+  }
+
+  ::selection {
+    background: var(--ink);
+    color: var(--butter);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--forest);
+    outline-offset: 3px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-spinner::-webkit-inner-spin-button,
+.no-spinner::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.no-spinner {
+  -moz-appearance: textfield;
+}
+
+.kt-display {
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.kt-sticker {
+  border: 2.5px solid var(--ink);
+  box-shadow: 4px 5px 0 var(--ink);
+}
+
+.kt-sticker-sm {
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.kt-btn {
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 5px 0 var(--ink);
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s;
+}
+
+.kt-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 var(--ink);
+}
+
+.kt-btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.kt-btn:disabled {
+  opacity: 0.55;
+}
+
+.kt-dots {
+  background-image: radial-gradient(rgba(19, 35, 27, 0.18) 1.2px, transparent 1.4px);
+  background-size: 22px 22px;
+}
+
+.kt-bob {
+  animation: kt-bob var(--dur, 4s) ease-in-out var(--delay, 0s) infinite;
+}
+
+@keyframes kt-bob {
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(var(--tilt, 2deg));
+  }
+}
+
+.kt-spin {
+  animation: kt-spin 16s linear infinite;
+}
+
+@keyframes kt-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.kt-fade-up {
+  animation: kt-fade-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes kt-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.kt-guide-ring {
+  animation: kt-guide-ring-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes kt-guide-ring-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px var(--ink), 0 0 18px rgba(154, 217, 0, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 5px var(--ink), 0 0 28px rgba(255, 226, 122, 0.85);
+  }
+}
+
+.kt-nudge {
+  animation: kt-nudge 0.35s ease-in-out;
+}
+
+@keyframes kt-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kt-bob,
+  .kt-spin,
+  .kt-fade-up,
+  .kt-guide-ring,
+  .kt-nudge {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  body {
+    padding-bottom: 4.5rem;
+  }
+}
+
+/* Light Neo-Brutalist Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--lime-soft);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(19, 35, 27, 0.3);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(19, 35, 27, 0.5);
+}

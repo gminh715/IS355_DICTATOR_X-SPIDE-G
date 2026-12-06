@@ -1,4 +1,4 @@
-"""Security boundary tests verifying no live keys touch Streamlit, signer, or evidence modules."""
+"""Security boundary tests verifying no live keys touch firewall API, web UI, or evidence modules."""
 
 from __future__ import annotations
 
@@ -19,11 +19,12 @@ def test_no_live_private_key_references_in_phase6_code() -> None:
         "MAINNET_PRIVATE_KEY",
     )
     target_paths = [
-        *REPO_ROOT.joinpath("app").rglob("*.py"),
         *REPO_ROOT.joinpath("src", "evidence").rglob("*.py"),
-        REPO_ROOT / "signer" / "index.html",
+        *REPO_ROOT.joinpath("src", "firewall_api").rglob("*.py"),
+        *REPO_ROOT.joinpath("web", "src").rglob("*.ts"),
+        *REPO_ROOT.joinpath("web", "src").rglob("*.tsx"),
     ]
-    assert target_paths, "Expected Phase 6 source files to exist"
+    assert target_paths, "Expected evidence/firewall/web source files to exist"
     for path in target_paths:
         text = path.read_text(encoding="utf-8")
         for token in forbidden_tokens:

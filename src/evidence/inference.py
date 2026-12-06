@@ -17,7 +17,6 @@ import networkx as nx
 import numpy as np
 import pandas as pd
 import shap
-from web3 import Web3
 
 from src.data.bytecode import parse_hex_bytecode, strip_cbor_metadata
 from src.data.parquet_io import read_parquet
@@ -199,6 +198,8 @@ def analyze_dataset_sample(
 
 def fetch_bytecode_from_rpc(address: str, rpc_url: str) -> str:
     """Fetch deployed runtime bytecode via eth_getCode for a custom contract address."""
+    from web3 import Web3
+
     w3 = Web3(Web3.HTTPProvider(rpc_url, request_kwargs={"timeout": 8}))
     if not w3.is_connected():
         raise ConnectionError(f"Cannot connect to RPC at {rpc_url}")

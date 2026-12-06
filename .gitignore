@@ -52,3 +52,7 @@ final_report/IS355_Week5_Report_LNCS_Template/release-info.tex
 # Local course brief and internal work plan
 final_report/IS355_Week5_Project_Requirements_*.pdf
 final_report/IMPLEMENTATION_PLAN_WEEK5.md
+
+# Frontend dependencies (web/)
+web/node_modules/
+
