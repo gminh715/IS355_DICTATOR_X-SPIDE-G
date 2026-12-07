@@ -1,0 +1,28 @@
+{
+  "checked_at": "2026-12-07T18:50:12.623756+07:00",
+  "source_commit_at_start": "6c24b9bd705e6de9ba6fcfcc7358cc6adcd758c3",
+  "status": "PASS",
+  "protected_files_checked": 3342,
+  "results_and_configs_checked": 148,
+  "original_source_files_checked": 769,
+  "phase0_artifacts_unchanged": 15,
+  "allowed_original_source_changes": [
+    "README.md",
+    "doc/design/design_v2.md",
+    "doc/plans/implementation_plan_existing_results.md",
+    "doc/reports/final_report.md",
+    "doc/research/DEVIATIONS.md"
+  ],
+  "protocol_coverage_recorded_cells": 17,
+  "protocol_coverage_missing_cells": 3,
+  "verdicts_matched_to_lncs_source": {
+    "RQ1": "Inconclusive",
+    "RQ2a": "Supported",
+    "RQ2b": "Inconclusive",
+    "RQ3a": "Supported",
+    "RQ3b": "Rejected"
+  },
+  "logged_command_checks": 3,
+  "errors": [],
+  "scope": "Byte/file-set preservation, CSV coverage, historical verdict consistency, local link and manifest existence checks. No experiments, ML fit, new inference, numerical output regeneration, full test suite, package consistency or visual build review."
+}

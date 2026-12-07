@@ -8,6 +8,8 @@ File này là kế hoạch thực hiện. Các checkbox là công việc dự ki
 
 **Cập nhật triển khai 07/12/2026:** người dùng đã yêu cầu thực hiện Phase 0 và commit kết quả, thay cho giới hạn không tự commit của kế hoạch ban đầu trong phạm vi lượt này. Phase 0 đã hoàn tất; xem [hồ sơ thực hiện và Gate P0](phase0_execution.md), baseline và log tại `build/completion/`. Các phase 1–8 chưa triển khai. Quan sát gốc được kiểm tra bảo toàn bằng SHA-256; không chạy thêm thực nghiệm.
 
+**Cập nhật Phase 1, 07/12/2026:** người dùng tiếp tục yêu cầu triển khai và commit Phase 1. Đã chốt phạm vi, ba nhóm đóng góp, năm verdict và bảng protocol × model family có locator CSV; xem [hồ sơ Phase 1 và Gate P1](phase1_execution.md). P1.1–P1.6 hoàn tất, các phase 2–8 chưa triển khai. Baseline/kết quả thực nghiệm gốc được giữ nguyên; kiểm tra mới được lưu tách khỏi hồ sơ lịch sử.
+
 ## 1. Quyết định phạm vi
 
 ### 1.1. Phạm vi đã được người dùng xác định
@@ -112,12 +114,12 @@ Gate P0: có baseline trước chỉnh sửa, có danh sách file bảo toàn v�
 
 ### Đầu việc
 
-- [ ] P1.1. Viết phạm vi phiên bản vào research report và mô tả ngắn trong README.
-- [ ] P1.2. Chốt ba nhóm đóng góp: đánh giá theo giao thức clone; so sánh biểu diễn trên các cấu hình đã chạy; ứng dụng risk attestation có thể kiểm chứng.
-- [ ] P1.3. Giữ hệ thống RQ/hypothesis lịch sử và các ID đã dùng trong bảng/log. Không thay bằng RQ1–RQ4 mới của bản đề xuất hội nghị.
-- [ ] P1.4. Phân biệt trạng thái hoàn thành artifact với kết luận của giả thuyết. Đối chiếu hồ sơ hiện tại: RQ1/RQ2b inconclusive, RQ2a/RQ3a supported, RQ3b rejected trong phạm vi đã đăng ký.
-- [ ] P1.5. Chuyển các mở rộng đã loại khỏi phạm vi thành giới hạn/hướng phát triển, không gắn hạn phải làm hoặc trạng thái đang triển khai.
-- [ ] P1.6. Chuẩn bị bảng protocol × model family chỉ đánh dấu ô có CSV thực tế. P1/P2/P3 là tên đối chiếu; giữ locator E1-S0/E1-S1/E1 của repo.
+- [x] P1.1. Viết phạm vi phiên bản vào research report và mô tả ngắn trong README.
+- [x] P1.2. Chốt ba nhóm đóng góp: đánh giá theo giao thức clone; so sánh biểu diễn trên các cấu hình đã chạy; ứng dụng risk attestation có thể kiểm chứng.
+- [x] P1.3. Giữ hệ thống RQ/hypothesis lịch sử và các ID đã dùng trong bảng/log. Không thay bằng RQ1–RQ4 mới của bản đề xuất hội nghị.
+- [x] P1.4. Phân biệt trạng thái hoàn thành artifact với kết luận của giả thuyết. Đối chiếu hồ sơ hiện tại: RQ1/RQ2b inconclusive, RQ2a/RQ3a supported, RQ3b rejected trong phạm vi đã đăng ký.
+- [x] P1.5. Chuyển các mở rộng đã loại khỏi phạm vi thành giới hạn/hướng phát triển, không gắn hạn phải làm hoặc trạng thái đang triển khai.
+- [x] P1.6. Chuẩn bị bảng protocol × model family chỉ đánh dấu ô có CSV thực tế. P1/P2/P3 là tên đối chiếu; giữ locator E1-S0/E1-S1/E1 của repo.
 
 ### File dự kiến
 

@@ -8,6 +8,12 @@ X-SPIDE-G studies clone leakage and explainable bytecode features for Ethereum P
 
 Start with the [documentation index](doc/README.md), [research report](doc/reports/final_report.md), or [installation and reproduction guide](doc/reproducibility.md). To run the demonstration, see the [DeFi Firewall guide](doc/guides/defi_firewall_demo_guide.md).
 
+## Current completion scope
+
+The current version completes the LNCS course report and its supporting artifacts using the existing datasets, frozen splits/models, ML outputs, gas/latency records, security logs, and evidence. Its three contributions are clone-aware evaluation, representation comparisons on the configurations already run, and verifiable on-chain risk attestation. New experiments, data collection, model training, and contract deployments are outside this completion scope.
+
+Artifact completion is assessed through traceability, numerical consistency, preservation, verification, and synchronized deliverables. The historical hypothesis verdicts remain RQ1/RQ2b **inconclusive**, RQ2a/RQ3a **supported**, and RQ3b **rejected** under their registered criteria. See the report's [scope and verdicts](doc/reports/final_report.md#version-scope-contributions-and-completion) and [protocol-by-model coverage](doc/reports/final_report.md#completed-protocol-and-model-coverage); P2 exact has recorded baseline results for LightGBM only.
+
 ## Quick start
 
 Run from the repository root with Python 3.12:
@@ -30,7 +36,7 @@ On Linux/macOS, use `.venv/bin/python` after creating the environment. `make hel
 | `contracts/`, `web/` | Vyper registries and React demo |
 | `data/`, `configs/`, `splits/` | Dataset provenance, experiment settings, and frozen splits |
 | `results/`, `figures/`, `models/`, `evidence/` | Empirical outputs, diagnostics, frozen model, and canonical evidence |
-| `build/` | Generated submission packages and local build files (ignored by Git) |
+| `build/` | Generated submission packages and local build files; selected completion baseline/log files are versioned under `build/completion/` |
 
 ## Research artifacts
 

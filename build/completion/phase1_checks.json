@@ -1,0 +1,40 @@
+[
+  {
+    "command": [
+      "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+      "scripts/check_documentation.py"
+    ],
+    "started_at": "2026-12-07T18:49:44.699943+07:00",
+    "duration_s": 0.188,
+    "exit_code": 0,
+    "stdout": "PASS: local documentation links and LaTeX assets exist.\n",
+    "stderr": "",
+    "scope": "Phase 1 documentation/manifest existence and diff checks only; no new experiments."
+  },
+  {
+    "command": [
+      "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+      "scripts/reproduce_all.py",
+      "--validate-only"
+    ],
+    "started_at": "2026-12-07T18:49:44.699943+07:00",
+    "duration_s": 0.985,
+    "exit_code": 0,
+    "stdout": "Validated 31 manifest entries (0 missing, 0 example files).\n",
+    "stderr": "",
+    "scope": "Phase 1 documentation/manifest existence and diff checks only; no new experiments."
+  },
+  {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "started_at": "2026-12-07T18:49:44.699943+07:00",
+    "duration_s": 0.141,
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "warning: in the working copy of 'doc/design/design_v2.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'doc/plans/implementation_plan_existing_results.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'doc/research/DEVIATIONS.md', LF will be replaced by CRLF the next time Git touches it\n",
+    "scope": "Phase 1 documentation/manifest existence and diff checks only; no new experiments."
+  }
+]

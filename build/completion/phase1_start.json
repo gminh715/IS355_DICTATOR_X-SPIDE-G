@@ -1,0 +1,17 @@
+{
+  "started_at": "2026-12-07T18:47:00.999536+07:00",
+  "head": "6c24b9bd705e6de9ba6fcfcc7358cc6adcd758c3",
+  "initial_status": "",
+  "phase0_baseline_sha256": "0cc895db078e80e3c070e15bedbf02e1bbfda3a17d0d980fe87c8d5adda96479",
+  "source_differences_from_phase0": [
+    "doc/plans/implementation_plan_existing_results.md"
+  ],
+  "intended_existing_file_edits": [
+    "README.md",
+    "doc/reports/final_report.md",
+    "doc/design/design_v2.md",
+    "doc/research/DEVIATIONS.md",
+    "doc/plans/implementation_plan_existing_results.md"
+  ],
+  "scope": "Phase 1 documentation only; no experiments, output regeneration, or deployment."
+}

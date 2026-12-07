@@ -41,15 +41,17 @@ Every change after the Week 4 registered test plan (`4_DICTATOR_IS355_Week4.docx
 - T1-02 contains 425 method-seed-fold records; T2-01 contains 275 including reused reference configurations. Counts do not count each metric as an independent run.
 - No separate lecturer feedback document was supplied. Internal audit items are not represented as responses to unseen lecturer feedback.
 
-## 4. Remaining measurements (planned, excluded from current results)
+## 4. Historical follow-up targets (excluded from current results)
 
-| Item | Actual status | Follow-up target (ICT) | Dependency / treatment |
+The dates below preserve the earlier follow-up plan. As of the 7 December 2026 completion-scope decision, these measurements and extensions are outside the current version and carry no active deadline. They are not scheduled by the completion phases; section 7 records the current scope.
+
+| Item | Recorded status | Historical target (ICT) | Current completion treatment |
 |---|---|---|---|
-| T6-01 manual MetaMask / Sepolia | 1/5 complete | 4 Dec 2026, before 18:00 | Four additional interactive wallet flows; owner/member availability required |
-| T6-02 independent N=100 batches | Heterogeneous environments only | 4 Dec 2026, before 18:00 | Repeat three independent complete pipelines; do not count the N=1000 local case toward N=100 |
-| Historical live per-stage times | Not recorded | With remaining T6 runs | No retrospective timing is invented; R31 supplies separate local diagnostics |
-| S3 temporal holdout | Not run, timestamp gate triggered | 11 Dec 2026, conditional | Requires archival creation timestamps; otherwise remains not run |
-| Safe multisig / symbolic CFG | Future work | 13 Dec 2026 | Outside the Week 5 evidence claims |
+| T6-01 manual MetaMask / Sepolia | 1/5 complete | 4 Dec 2026, before 18:00 | Remaining four interactive wallet flows are outside this version; retain 1/5 |
+| T6-02 independent N=100 batches | Heterogeneous environments only | 4 Dec 2026, before 18:00 | Additional independent repetitions are outside this version; the N=1000 local case does not fill N=100 coverage |
+| Historical live per-stage times | Not recorded | With remaining T6 runs | No retrospective timing is invented; R31 remains separate local diagnostics; new live measurements are outside this version |
+| S3 temporal holdout | Not run, timestamp gate triggered | 11 Dec 2026, conditional | Timestamp recovery and temporal evaluation are outside this version; S3 remains not run |
+| Safe multisig / symbolic CFG | Future work | 13 Dec 2026 | Possible extensions outside this version; no active implementation deadline |
 
 ## 5. Completed confirmation run (3 December 2026)
 
@@ -60,3 +62,13 @@ Execution snapshot `9e76e3e` preserves the standardized raw observations. The cu
 ## 6. Cross-artifact consistency correction (4 December 2026)
 
 The 21 November fuzz record remains 25 traces. Its 3 December confirmation has 250 traces and 61 passing tests; the slide appendix now distinguishes both dates. T1-01 has 214 distinct method/config/seed/fold records (14 E0 + 200 comparison records), not 214 independent repetitions. Runtime is 5.5867 ms median for F-GSEM and 13.8846 ms for full extraction (displayed 5.59 and 13.88 ms). Gas measurements are unchanged; EIP-8037 attribution remains unverified. The current manifest uses the LNCS table numbers and includes R31.
+
+## 7. Completion scope and contribution decision (7 December 2026)
+
+The current work completes the LNCS course artifacts from the existing evidence. Its three contributions are clone-aware evaluation, representation comparisons on the configurations already run, and a verifiable multi-auditor risk-attestation application. The [report scope](../reports/final_report.md#version-scope-contributions-and-completion) defines these contributions and artifact acceptance conditions; the [coverage table](../reports/final_report.md#completed-protocol-and-model-coverage) links each recorded protocol/family cell to its fold CSV. The current record has no P2 exact E1 baseline CSV for XGBoost, Random Forest, or MLP; adding those runs is outside completion scope.
+
+The five registered verdicts remain **RQ1 inconclusive, RQ2a supported, RQ2b inconclusive, RQ3a supported, RQ3b rejected**. E4b/CFG component findings and conditional Cancun/L2 successes do not add hypotheses or change the registered acceptance criteria. Historical M1–M4 milestone labels and the 3 December validation results describe earlier work. Current artifact completion is judged by claim/evidence alignment, numerical consistency, unchanged observations, logged verification, and synchronized deliverables; it does not require every hypothesis to be supported.
+
+Additional timestamp/creation-block or creator/factory collection, cross-source reconciliation, P4/P4a/rolling-origin/PA2 protocols, Jaccard/residual-similarity sweeps, a common test set T*, cluster bootstrap, missing exact-grouped families, independent label audits/Cohen's kappa, external-data expansion, and new gas/latency/live E2E/UI repetitions remain limitations or possible extensions. Algorithms, hyperparameters, prediction/clone thresholds, contracts, and governance stay fixed. An AITI/conference rewrite, new deployment, and research expansion are outside this completion version. No new dates or commitments replace the historical follow-up targets in section 4.
+
+This decision changes documentation scope; it introduces no research experiment and does not rewrite the original preregistration, fold CSVs, measurements, models, evidence, deployment records, archive PDFs, or historical validation logs. Full claim/generator correction and report/slide/package synchronization remain completion phases 2–8 under the [implementation plan](../plans/implementation_plan_existing_results.md).

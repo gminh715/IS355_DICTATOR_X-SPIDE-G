@@ -1,0 +1,146 @@
+{
+  "checked_at": "2026-12-07T18:48:42.104050+07:00",
+  "scope": "Read existing fold CSVs referenced by the report; no fit, new statistical test or measurement.",
+  "recorded_cells": [
+    {
+      "path": "results/E1_S0_random_5x5_folds.csv",
+      "experiment": "E1_S0_random_5x5",
+      "rows": 25,
+      "seed_fold_pairs": 25,
+      "n_features": 99
+    },
+    {
+      "path": "results/baselines/xgb_E1_S0_random_5x5_folds.csv",
+      "experiment": "xgb_E1_S0_random_5x5",
+      "rows": 25,
+      "seed_fold_pairs": 25,
+      "n_features": 99
+    },
+    {
+      "path": "results/baselines/rf_E1_S0_random_5x5_folds.csv",
+      "experiment": "rf_E1_S0_random_5x5",
+      "rows": 25,
+      "seed_fold_pairs": 25,
+      "n_features": 99
+    },
+    {
+      "path": "results/baselines/mlp_E1_S0_random_5x5_folds.csv",
+      "experiment": "mlp_E1_S0_random_5x5",
+      "rows": 25,
+      "seed_fold_pairs": 25,
+      "n_features": 99
+    },
+    {
+      "path": "results/E1_S1_group_exact_folds.csv",
+      "experiment": "E1_S1_group_exact",
+      "rows": 25,
+      "seed_fold_pairs": 25,
+      "n_features": 99
+    },
+    {
+      "path": "results/E1_folds.csv",
+      "experiment": "E1",
+      "rows": 25,
+      "seed_fold_pairs": 25,
+      "n_features": 99
+    },
+    {
+      "path": "results/baselines/xgb_E1_folds.csv",
+      "experiment": "xgb_E1",
+      "rows": 25,
+      "seed_fold_pairs": 25,
+      "n_features": 99
+    },
+    {
+      "path": "results/baselines/rf_E1_folds.csv",
+      "experiment": "rf_E1",
+      "rows": 25,
+      "seed_fold_pairs": 25,
+      "n_features": 99
+    },
+    {
+      "path": "results/baselines/mlp_E1_folds.csv",
+      "experiment": "mlp_E1",
+      "rows": 25,
+      "seed_fold_pairs": 25,
+      "n_features": 99
+    },
+    {
+      "path": "results/E4b_folds.csv",
+      "experiment": "E4b",
+      "rows": 25,
+      "seed_fold_pairs": 25,
+      "n_features": 299
+    },
+    {
+      "path": "results/baselines/xgb_E4b_folds.csv",
+      "experiment": "xgb_E4b",
+      "rows": 25,
+      "seed_fold_pairs": 25,
+      "n_features": 299
+    },
+    {
+      "path": "results/baselines/rf_E4b_folds.csv",
+      "experiment": "rf_E4b",
+      "rows": 25,
+      "seed_fold_pairs": 25,
+      "n_features": 299
+    },
+    {
+      "path": "results/baselines/mlp_E4b_folds.csv",
+      "experiment": "mlp_E4b",
+      "rows": 25,
+      "seed_fold_pairs": 25,
+      "n_features": 299
+    },
+    {
+      "path": "results/E4c_folds.csv",
+      "experiment": "E4c",
+      "rows": 25,
+      "seed_fold_pairs": 25,
+      "n_features": 114
+    },
+    {
+      "path": "results/baselines/xgb_E4c_folds.csv",
+      "experiment": "xgb_E4c",
+      "rows": 25,
+      "seed_fold_pairs": 25,
+      "n_features": 114
+    },
+    {
+      "path": "results/baselines/rf_E4c_folds.csv",
+      "experiment": "rf_E4c",
+      "rows": 25,
+      "seed_fold_pairs": 25,
+      "n_features": 114
+    },
+    {
+      "path": "results/baselines/mlp_E4c_folds.csv",
+      "experiment": "mlp_E4c",
+      "rows": 25,
+      "seed_fold_pairs": 25,
+      "n_features": 114
+    }
+  ],
+  "missing_cells": [
+    {
+      "model_family": "xgb",
+      "protocol": "P2 exact E1 baseline",
+      "status": "No recorded run",
+      "matches": []
+    },
+    {
+      "model_family": "rf",
+      "protocol": "P2 exact E1 baseline",
+      "status": "No recorded run",
+      "matches": []
+    },
+    {
+      "model_family": "mlp",
+      "protocol": "P2 exact E1 baseline",
+      "status": "No recorded run",
+      "matches": []
+    }
+  ],
+  "status": "PASS"
+}

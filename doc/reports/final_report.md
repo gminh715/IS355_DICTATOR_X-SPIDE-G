@@ -20,6 +20,44 @@
 
 ## Executive Summary
 
+### Version scope, contributions, and completion
+
+**Completion scope, 7 December 2026.** This version consolidates the existing X-SPIDE-G study into the LNCS course report, slides, and reproducible artifact package. It uses the recorded datasets, splits, frozen models, ML results, gas and latency measurements, security logs, and evidence. Documentation and generators may be corrected, and tables or figures may be regenerated from the same observations while preserving numerical results. Artifact checks, software tests, and builds are recorded separately from research experiments. The completion plan adds no data collection, training, measurements, contract changes, or deployments.
+
+The study makes three contributions within the recorded evidence:
+
+1. **Clone-aware evaluation:** a corpus audit and comparison of random, exact-grouped, and near-grouped protocols where fold CSVs exist, with additional random/near comparisons across four model families. MinHash grouping uses the recorded Jaccard threshold of 0.90; the protocol comparisons have different folds and training contexts on the same corpus.
+2. **Representation comparison:** an evaluation of opcode unigrams, in-fold bigrams, transition statistics, and static CFG descriptors on the configurations already run. E4b supports the registered improvement criterion, while the incremental E4c result remains non-significant. Predictive improvement and attribution stability answer different parts of the research questions.
+3. **Verifiable risk attestation:** a D1/D2/D3 multi-auditor application binding risk evidence to on-chain commitments, with the existing functional/security evidence and environment-specific gas and receipt-latency records. The registry supports commitment and quorum verification; the accuracy of the ML prediction and its label remains an off-chain evidence question.
+
+The original research areas remain RQ1–RQ3. The five registered hypothesis IDs are **RQ1, RQ2a, RQ2b, RQ3a, and RQ3b**; E/S/D/T identifiers and Result IDs retain their historical meanings. The post-hoc model-family audit supplements these hypotheses and introduces no new registered hypothesis. The table below follows the recorded [submission audit and confirmation](../research/DEVIATIONS.md) and the LNCS [verdict table source](../week5/report/main.tex).
+
+| Registered hypothesis | Recorded verdict | Evidence and interpretation |
+|---|---|---|
+| RQ1 | Inconclusive | The primary E0 unbalanced 47-feature holdout exceeds its F1 rejection bound; alternative reproductions pass tolerance. The random/grouped comparison is a separate sub-result; see [RQ1](rq1_reproduction.md). |
+| RQ2a | Supported | E4b meets the registered improvement gate against E1. CFG additions retain their negative/non-significant findings; see [statistical results](../../results/stat_tests.csv). |
+| RQ2b | Inconclusive | The global top-5 CFG acceptance condition fails, while the registered top-10/parse-failure rejection condition is not met. S3 is unrun and E6 remains a sanity check; see [RQ2](rq2_results.md). |
+| RQ3a | Supported | Support is scoped to the recorded invariants/tests and the 3 December confirmation: 61 tests, 250 fuzz traces, zero counterexamples; see the [historical validation log](../../results/logs/week5_validation.json). |
+| RQ3b | Rejected | D3 N=100 exceeds the registered gas bound on Sepolia L1. Cancun/L2 success and D1.attest receipt latency are conditional sub-results; manual UI remains 1/5; see [RQ3](rq3_onchain.md). |
+
+Completion of the deliverables requires traceable claims, consistent numbers and units, unchanged original observations, logged verification, and synchronized report/slides/package. It can be achieved while reporting rejected or inconclusive hypotheses and unmeasured quantities. Completion phases 2–8 still own claim correction, narrative synchronization, verification, and final packaging; the present scope decision alone does not certify those gates.
+
+### Completed protocol and model coverage
+
+P1/P2/P3 below are comparison aliases for random/exact/near evaluation, separate from the numbered completion phases. The repo locators **E1-S0 / E1-S1 / E1** map to the unchanged CSV experiment IDs `E1_S0_random_5x5` / `E1_S1_group_exact` / `E1`. The table lists the matched baseline comparison and its bigram/CFG extensions; each linked cell contains 25 recorded seed/fold rows. A missing cell represents missing evidence and is outside the completion work.
+
+| Protocol / representation | Features | LightGBM | XGBoost | Random Forest | Tabular MLP |
+|---|---|---|---|---|---|
+| P1 random — E1-S0 | 99 | [CSV](../../results/E1_S0_random_5x5_folds.csv) | [CSV](../../results/baselines/xgb_E1_S0_random_5x5_folds.csv) | [CSV](../../results/baselines/rf_E1_S0_random_5x5_folds.csv) | [CSV](../../results/baselines/mlp_E1_S0_random_5x5_folds.csv) |
+| P2 exact — E1-S1 | 99 | [CSV](../../results/E1_S1_group_exact_folds.csv) | No recorded run | No recorded run | No recorded run |
+| P3 near — E1 | 99 | [CSV](../../results/E1_folds.csv) | [CSV](../../results/baselines/xgb_E1_folds.csv) | [CSV](../../results/baselines/rf_E1_folds.csv) | [CSV](../../results/baselines/mlp_E1_folds.csv) |
+| P3 near + F-BIGRAM — E4b | 299 | [CSV](../../results/E4b_folds.csv) | [CSV](../../results/baselines/xgb_E4b_folds.csv) | [CSV](../../results/baselines/rf_E4b_folds.csv) | [CSV](../../results/baselines/mlp_E4b_folds.csv) |
+| P3 near + F-GSEM — E4c | 114 | [CSV](../../results/E4c_folds.csv) | [CSV](../../results/baselines/xgb_E4c_folds.csv) | [CSV](../../results/baselines/rf_E4c_folds.csv) | [CSV](../../results/baselines/mlp_E4c_folds.csv) |
+
+The broader LightGBM matrix also includes E0/E2/E3/E3b/E3c/E4/E4d and sensitivity configurations, including [E4c exact-grouped](../../results/E4c_S1_group_exact_folds.csv). Those additional runs do not fill the three missing P2 baseline cells. P3 uses the recorded near-clone grouping at 0.90; candidate retrieval by LSH is approximate. Group-ID separation does not establish exhaustive near-clone discovery or isolate a causal leakage effect.
+
+The detailed study summary follows. Full calibration of its existing wording and generator text belongs to completion Phase 2.
+
 X-SPIDE-G audits and extends the X-SPIDE Ethereum smart Ponzi detection pipeline `[1]` while anchoring multi-auditor risk attestations on-chain:
 
 - **RQ1 (Clone Leakage Quantification):** After stripping Solidity CBOR compiler metadata `[13]` and clustering 5-gram opcodes via MinHash LSH ($t=0.90$), **59.09%** of Ponzi contracts (`520/880`) in X-SPIDE share near-duplicate bytecodes (`DATA-04`). Under an identical 5×5 nested Optuna + $\tau^*$ protocol (`RQ1-S0`), moving from random splits (`E1_S0_random_5x5`: `PR-AUC = 0.9251 ± 0.0110`, `F1 = 0.8679 ± 0.0149`) to leak-free `group_near` (`E1`: `PR-AUC = 0.8767 ± 0.0254`, `F1 = 0.8118 ± 0.0275`) isolates **-0.0484 PR-AUC** (`-0.0561 F1`) of pure clone leakage (`-0.0201` exact-clone + `-0.0283` near-clone), while the net shift from paper-style 5-fold random evaluation (`E0`: `0.9149`) to `E1` is `-0.0382` (`RQ1-03`) because nested tuning adds `+0.0102`.
@@ -211,9 +249,18 @@ Running the identical 25 frozen splits and 30-trial Optuna TPE budget across `XG
 
 ## 8. Limitations & Future Work
 
-1. **Multisig Governance & L2 Anchoring:** Replace `eoa_demo_limit` owners with a `2`-of-`3` Safe multisig on Sepolia / Arbitrum One and batch standard risk verdicts via `D3_MerkleBatch`.
-2. **Symbolic IR Lifting & Timestamped Corpora:** Upgrade stack-local jump tracking to symbolic/abstract-interpretation CFG lifting (e.g., Gigahorse/Vandal-style IR) and curate post-2024 timestamped Ethereum contracts for `S3` temporal validation.
-3. **Managed Pinning & Signature Aggregation:** Pair local Git evidence mirrors with redundant Pinata/Web3.Storage pinning and off-chain EIP-712 quorum signature aggregation.
+The following are evidence limits and possible research or deployment extensions. They have no completion deadline or implementation commitment in the current LNCS version; an AITI/conference rewrite is also outside this work.
+
+| Evidence limit | Possible extension outside the current version |
+|---|---|
+| Creation-block coverage is 0/7,446; S3 was not run | Recover creation timestamps/blocks, creator/factory provenance, or reconcile Etherscan–BigQuery–Blockscout; conduct P4/P4a, rolling-origin, temporal, or PA2 leave-cluster-out evaluation |
+| Grouping uses one recorded Jaccard setting and approximate LSH retrieval | Sweep 0.80/0.85/0.90/0.95, measure residual similarity, construct a common test set T*, or perform cluster bootstrap for a stronger attribution analysis |
+| P2 baseline coverage is LightGBM-only | Add exact-grouped XGBoost/Random Forest/MLP runs or expand/retrain the model matrix |
+| Mixed-label groups have no independent label audit; E6 has 10 Ponzi and remains sanity-only | Audit labels independently, estimate Cohen's kappa, or collect a broader external corpus |
+| Manual UI is 1/5; historical batch checks cover heterogeneous environments; D3 accumulation/full-pipeline latency is unmeasured | Complete additional interactive flows, independent batches, live E2E, gas, or D3 batch-latency measurements |
+| Testnet governance uses `eoa_demo_limit`; static CFG recovery has unresolved jumps; evidence availability depends on pinning/mirrors | Evaluate Safe multisig/timelock governance, symbolic IR lifting, managed redundant pinning, or EIP-712 signature aggregation |
+
+The recorded algorithms, hyperparameters, prediction/clone thresholds, contracts, and governance configuration remain fixed during completion. Missing experiments and failed acceptance criteria remain visible in the report and do not become new prerequisites for completing the artifacts.
 
 ---
 

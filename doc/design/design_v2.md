@@ -5,6 +5,12 @@
 **Version:** v2.0 (Phase 0 Baseline Specification, 2026-11-13)  
 **Research protocol:** [Pre-registration](../research/preregistration.md)
 
+**Completion-scope update, 7 December 2026.** The v2.0 date and development-phase numbering below describe the original study design. The current [completion plan](../plans/implementation_plan_existing_results.md) uses the existing datasets, frozen splits/models, measurements, and evidence to finish the LNCS course artifacts. Its three contributions are clone-aware evaluation, representation comparisons on recorded configurations, and verifiable risk attestation. The [report scope and verdicts](../reports/final_report.md#version-scope-contributions-and-completion) separate artifact completion from the five registered hypothesis outcomes: RQ1/RQ2b inconclusive, RQ2a/RQ3a supported, RQ3b rejected.
+
+The [protocol-by-model coverage table](../reports/final_report.md#completed-protocol-and-model-coverage) is the inventory of recorded baseline comparisons: random and near-grouped runs cover four families; exact-grouped E1 baseline results cover LightGBM only. P1/P2/P3 are comparison aliases, retaining the E1-S0/E1-S1/E1 locators and their original CSV IDs. E4b/E4c remain representation variants, not new registered hypotheses.
+
+Data/provenance collection, temporal or leave-cluster-out protocols, residual-similarity/Jaccard sweeps, common-test/cluster-bootstrap analyses, missing P2 families, label audits, external-corpus expansion, additional gas/latency/UI measurements, symbolic CFG, and governance changes are possible extensions outside this version. The recovery procedures and conditional experiments described below document the study design; they do not schedule new execution. Artifact completion requires consistent claims, traceability, preservation, logged checks, and synchronized deliverables, including negative and inconclusive findings.
+
 > **Core Scientific & Engineering Principles**
 > 1. **Empirical integrity:** No experimental result, metric improvement, or on-chain receipt is reported without an executed script, fixed seed, and verifiable commit/transaction hash.
 > 2. **Negative results are valid:** If opcode bigrams, transition statistics, or CFG semantic features fail to surpass the pre-registered threshold over the 99-feature baseline, that negative finding is reported transparently alongside clone-leakage and error analyses.
@@ -29,7 +35,7 @@
 
 ## 2. End-to-End Architecture
 
-Execution proceeds along two parallel tracks after Phase 0:
+The original development plan organized execution into two tracks after its Phase 0; these historical phases are separate from the current completion phases:
 - **Track A (ML & Data):** Phase 1 → Phase 2 → Phase 3 → Phase 4
 - **Track B (Blockchain & DApp):** Phase 5 → Phase 6 → Phase 7
 - **Convergence:** Phase 6 integrates the frozen Phase 2/4 model and canonical evidence pipeline with the Phase 5 contract; Phase 8 consolidates final deliverables.
@@ -79,7 +85,7 @@ Outputs in `doc/reports/data_audit.md` must report per-class coverage (`recovere
 - **`S_full`:** All audited X-SPIDE contracts (`E0`, `E1-full`).
 - **`S_code`:** Subset with valid recovered runtime bytecode (`E1`–`E4d`, primary comparison set).
 - **Primary CV Splits:** `StratifiedGroupKFold(n_splits=5)` [12] with `groups = group_near`, repeated across 5 fixed seeds (`[42, 43, 44, 45, 46]`) yielding **25 paired folds**, frozen under `splits/S_code_group_near_seed{s}_fold{k}.json`. Unit tests verify zero `group_near` overlap between train and test in every fold.
-- **Sensitivity Splits:** `group_exact` splits (`S1`) and chronological deployment holdout (`20%` latest `block_number` as test, `S3`) when `block_number` coverage is reliable.
+- **Sensitivity Splits:** `group_exact` splits (`S1`) are recorded. The planned chronological deployment holdout (`20%` latest `block_number` as test, `S3`) was not run because creation-block coverage is 0/7,446. Timestamp recovery and temporal evaluation remain outside the current completion version.
 
 ---
 
@@ -126,7 +132,7 @@ All documents use the following canonical definitions (detailed acceptance & sta
 | `E4b` | Baseline + `F-BIGRAM` | `S_code` | `99 + F-BIGRAM` | `group_near` 5×5 CV | $\Delta\text{PR-AUC}$ vs `E1` | RQ2 |
 | `E4c` | Baseline + `F-GSEM` | `S_code` | `99 + F-GSEM` | `group_near` 5×5 CV | $\Delta\text{PR-AUC}$ vs `E1` & `E4b` | RQ2 |
 | `E4d` | Combined structural test | `S_code` | `99 + F-BIGRAM + F-GSEM` | `group_near` 5×5 CV | $\Delta\text{PR-AUC}$ vs `E4b` | RQ2 |
-| `S1`–`S4` | Sensitivity analyses | `S_code` | `E1`, `E4c` | `group_exact`, ±CBOR, time holdout, ±norm | $\Delta\text{PR-AUC}$, $\Delta\text{F1}$ | RQ2 |
+| `S1`–`S4` | Sensitivity analyses | `S_code` | `E1`, `E4c` | `group_exact`, ±CBOR, ±norm recorded; S3 time holdout not run | $\Delta\text{PR-AUC}$, $\Delta\text{F1}$ | RQ2 |
 | `E5` | On-chain evaluation | — | — | `D1`/`D2`/`D3` × Anvil/Sepolia/L2 | Gas, USD, latency, T1–T12 | RQ3 |
 | `E6` | External transfer (cond.) | Dataset 2 deduped | Code-only (`op_freq + BIGRAM + GSEM`) | Train `S_code`, test Dataset 2 | PR-AUC + 1,000-bootstrap CI | RQ2 |
 
