@@ -1,0 +1,79 @@
+{
+  "checked_at": "2026-12-07T19:53:25.241720+07:00",
+  "status": "PASS for response/source scope; P7.6b pending Phase 8",
+  "preservation": {
+    "original_baseline_files_unchanged": 3342,
+    "results_configs_snapshot_files_accounted_for": 148,
+    "tracked_results_configs_unchanged": 147,
+    "prior_completion_files_unchanged": 47,
+    "all_non_allowlisted_tracked_files_unchanged": 820,
+    "immutable_historical_file_sets_unchanged": true,
+    "three_feedback_pdfs_unchanged": true,
+    "algorithms_models_contracts_tests_generators_web_and_existing_results_unchanged": true
+  },
+  "coverage": {
+    "feedback_rows": 24,
+    "status_counts": {
+      "Đã xử lý": 8,
+      "Ngoài phạm vi phiên bản": 5,
+      "Đã có một phần/đã làm rõ": 9,
+      "Chưa xác minh": 2
+    },
+    "pdf_sources": 3,
+    "source_pdf_pages": 22,
+    "required_topic_groups": 18,
+    "final_handoff_links_pending_phase8": true
+  },
+  "source_sha256": {
+    "build/completion/check_phase7.py": "02dfb7cb7c0b7b4f8863effda7807e69044d63a90e756a326f15b5a47dd36b0e",
+    "build/completion/read_phase7_feedback.py": "58ce63f19917498ebda91d759f2029bc66f8fe925e71d253c8c2a94a2595d165",
+    "doc/README.md": "fb9829839442c226b2d24967f0e343b03d8da7b72a6a67e0aff51ad9fce148a1",
+    "doc/plans/implementation_plan_existing_results.md": "33d1d8bb1e4a4f41fd229cf127558e15891e26ebf6ffd478dfdb83a5526718bb",
+    "doc/plans/phase7_execution.md": "8eccf30db3b6766356dd606d6689baedf9731be27083a1923d8edcd353249fc1",
+    "doc/reports/feedback_response.md": "e8716338d8fb9418879a2e7a621ce9b1bc63b803c2ed0dd337bff677d0d57753",
+    "doc/research/DEVIATIONS.md": "aa1665df3019b155ccee2a86e27ec92ae1e5c029a5a143e3760f3883af9bc073",
+    "doc/research/evidence_status.md": "a41b4cccdaa03cf4de7305002f8b1427c4a6f9b0d36868c9f1faff8d21e6ef4f"
+  },
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/check_documentation.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/reproduce_all.py",
+        "--validate-only"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "pytest",
+        "tests/test_phase8_deliverables.py::test_phase8_traceability_matrix_complete",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--disable-warnings"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "scope": "Phase 7 documentation response only; no new research, experiment, web build, PDF compilation or final package validation"
+}

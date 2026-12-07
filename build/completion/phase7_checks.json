@@ -1,0 +1,61 @@
+[
+  {
+    "started_at": "2026-12-07T19:53:19.188249+07:00",
+    "completed_at": "2026-12-07T19:53:19.451022+07:00",
+    "command": [
+      "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+      "-B",
+      "scripts/check_documentation.py"
+    ],
+    "exit_code": 0,
+    "stdout": "PASS: local documentation links and LaTeX assets exist.\n",
+    "stderr": "",
+    "scope": "Canonical links and LaTeX asset existence"
+  },
+  {
+    "started_at": "2026-12-07T19:53:19.452022+07:00",
+    "completed_at": "2026-12-07T19:53:20.486613+07:00",
+    "command": [
+      "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+      "-B",
+      "scripts/reproduce_all.py",
+      "--validate-only"
+    ],
+    "exit_code": 0,
+    "stdout": "Validated 31 manifest entries (0 missing, 0 example files).\n",
+    "stderr": "",
+    "scope": "Manifest-only; no regeneration"
+  },
+  {
+    "started_at": "2026-12-07T19:53:20.488131+07:00",
+    "completed_at": "2026-12-07T19:53:21.553621+07:00",
+    "command": [
+      "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-m",
+      "pytest",
+      "tests/test_phase8_deliverables.py::test_phase8_traceability_matrix_complete",
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "--disable-warnings"
+    ],
+    "exit_code": 0,
+    "stdout": ".                                                                        [100%]\n1 passed in 0.45s\n",
+    "stderr": "",
+    "scope": "Read-only traceability locator test; not full Phase 8 or research execution"
+  },
+  {
+    "started_at": "2026-12-07T19:53:21.554621+07:00",
+    "completed_at": "2026-12-07T19:53:21.681118+07:00",
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "warning: in the working copy of 'doc/README.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'doc/research/DEVIATIONS.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'doc/research/evidence_status.md', LF will be replaced by CRLF the next time Git touches it\n",
+    "scope": "Whitespace check for changed canonical sources"
+  }
+]

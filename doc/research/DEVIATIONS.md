@@ -41,7 +41,7 @@ Every change after the Week 4 registered test plan (`4_DICTATOR_IS355_Week4.docx
 - T1-02 contains 425 method-seed-fold records; T2-01 contains 275 including reused reference configurations. Counts do not count each metric as an independent run.
 - No separate lecturer feedback document was supplied. Internal audit items are not represented as responses to unseen lecturer feedback.
 
-**Dated clarification, 7 December 2026:** The preceding feedback statement describes the 3 December record. The repository now contains [detailed feedback](../archive/week5/DICTATOR_gop_y.pdf), [project summary](../archive/week5/DICTATOR_tom_tat_de_tai.pdf), and [data survey](../archive/week5/DICTATOR_khao_sat_du_lieu.pdf). Those PDFs remain unchanged. The seven internal audit actions retain their historical meaning; the formal response matrix is completion Phase 7 work.
+**Dated clarification, 7 December 2026:** The preceding feedback statement describes the 3 December record. The repository now contains [detailed feedback](../archive/week5/DICTATOR_gop_y.pdf), [project summary](../archive/week5/DICTATOR_tom_tat_de_tai.pdf), and [data survey](../archive/week5/DICTATOR_khao_sat_du_lieu.pdf). Those PDFs remain unchanged. The seven internal audit actions retain their historical meaning; the [formal response matrix](../reports/feedback_response.md) is recorded separately in completion Phase 7, with final output locators pending Phase 8.
 
 ## 4. Historical follow-up targets (excluded from current results)
 

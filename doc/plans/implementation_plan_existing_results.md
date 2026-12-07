@@ -22,6 +22,8 @@ File này là kế hoạch thực hiện. Các checkbox là công việc dự ki
 
 **Hoàn tất Phase 6, 07/12/2026:** Người dùng yêu cầu triển khai và commit Phase 6 từ `0bde983`. P6.1–P6.8 đạt: tách ba luồng artifact/regeneration/research; sửa mô tả side effects và hướng dẫn React/build; rà test/verifier, khôi phục giới hạn fork attribution ở nguồn slide 10 để giữ kiểm tra C02. Kiểm tra mới: 23 test data/model/stats + 4 E5 artifact + 6 deliverable đạt (**33 passed**), manifest đủ 31 entries, React production build thành công và giữ nguyên bytes ba file dist. Preview 23 slides, 20 đối chiếu nguồn/OOXML đạt. Bảo toàn 3.342 file baseline, snapshot 148 results/configs và 42 hồ sơ completion trước; không tái chạy nghiên cứu hoặc ghi quan sát mới. Xem [hồ sơ và Gate P6](phase6_execution.md). Phase 7–8 chưa triển khai; PDF/render/package và UI tương tác vẫn chưa nghiệm thu.
 
+**Triển khai Phase 7, 07/12/2026:** Người dùng yêu cầu thực hiện và commit từ `884b66e`. Đã tạo [ma trận phản hồi](../reports/feedback_response.md) gồm 24 nhóm FB-01–FB-24, đối chiếu đủ 22 trang của ba PDF, code/tài liệu và kết quả sau Phase 6. P7.1–P7.5 và P7.6a hoàn tất; P7.6/P7.6b còn mở vì liên kết/hash sản phẩm cuối chỉ bổ sung khi Phase 8 xong. Ghi rõ thiếu ba script thu thập “đi kèm” và gói e0/, không triển khai ngoài phạm vi. Link/asset check, 31 manifest entries và một test traceability đạt; 3.342 file baseline, snapshot 148 results/configs và 47 hồ sơ completion trước giữ nguyên. Xem [hồ sơ Phase 7](phase7_execution.md). Không gọi đây là hoàn tất nghiệm thu toàn bộ Phase 7 hoặc Phase 8.
+
 ## 1. Quyết định phạm vi
 
 ### 1.1. Phạm vi đã được người dùng xác định
@@ -293,18 +295,20 @@ Tạo `doc/reports/feedback_response.md` và liên kết từ documentation inde
 
 ### Đầu việc
 
-- [ ] P7.1. Gán ID FB-01… cho các nhóm góp ý; ghi PDF, trang/mục, cách hiểu, hiện trạng, xử lý và evidence locator.
-- [ ] P7.2. Dùng trạng thái nhất quán: đã xử lý; đã có một phần/đã làm rõ; ngoài phạm vi phiên bản; chưa xác minh.
-- [ ] P7.3. Phân biệt xử lý bằng sửa diễn giải với bổ sung thực nghiệm. Không ghi “đã khắc phục clone leakage” khi chỉ đổi thuật ngữ.
-- [ ] P7.4. Ghi lại các nhận xét cần hiệu chỉnh theo repo: P2 chưa đủ bốn họ; có giải thích lịch sử ngưỡng; đã khảo sát một phần lệch F1; đã có threat model; đã có near-clone dedup dữ liệu ngoài.
-- [ ] P7.5. Ghi thiếu script thu thập “đi kèm” như hiện trạng bàn giao, không tự triển khai script ngoài phạm vi.
+- [x] P7.1. Gán ID FB-01… cho các nhóm góp ý; ghi PDF, trang/mục, cách hiểu, hiện trạng, xử lý và evidence locator.
+- [x] P7.2. Dùng trạng thái nhất quán: đã xử lý; đã có một phần/đã làm rõ; ngoài phạm vi phiên bản; chưa xác minh.
+- [x] P7.3. Phân biệt xử lý bằng sửa diễn giải với bổ sung thực nghiệm. Không ghi “đã khắc phục clone leakage” khi chỉ đổi thuật ngữ.
+- [x] P7.4. Ghi lại các nhận xét cần hiệu chỉnh theo repo: P2 chưa đủ bốn họ; có giải thích lịch sử ngưỡng; đã khảo sát một phần lệch F1; đã có threat model; đã có near-clone dedup dữ liệu ngoài.
+- [x] P7.5. Ghi thiếu script thu thập “đi kèm” như hiện trạng bàn giao, không tự triển khai script ngoài phạm vi.
 - [ ] P7.6. Đối chiếu toàn bộ ma trận với code/tài liệu sau Phase 6 và bổ sung liên kết đến sản phẩm cuối khi Phase 8 xong.
+- [x] P7.6a. Đã đối chiếu ma trận với nguồn sau Phase 6; bảng bàn giao liên kết nguồn canonical và chỉ rõ trạng thái chờ của binary/kit/ZIP.
+- [ ] P7.6b. Sau Phase 8, bổ sung locator/hash sản phẩm cuối đã render/verify, cập nhật FB-24 và đóng P7.6. Không dùng release cũ hoặc đường dẫn dự kiến để đánh dấu hoàn tất.
 
 ### Mẫu một dòng
 
 | ID | Góp ý | Hiện trạng | Xử lý trong phiên bản này | Bằng chứng | Trạng thái |
 |---|---|---|---|---|---|
-| FB-01 | Không đủ cơ sở gọi clone-leakage-free | Có grouped splits và LSH, chưa đo residual similarity | Sửa claim ở report, slides và generator; giữ giới hạn | Locator cụ thể bổ sung sau khi sửa | Chưa triển khai |
+| FB-01 | Không đủ cơ sở gọi clone-leakage-free | Có grouped splits và LSH, chưa đo residual similarity | Đã sửa thuật ngữ/claim ở nguồn, không khẳng định exhaustive clone removal | Xem FB-01 trong [ma trận hiện hành](../reports/feedback_response.md) | Đã xử lý ở phạm vi thuật ngữ |
 
 ### Bao phủ tối thiểu
 

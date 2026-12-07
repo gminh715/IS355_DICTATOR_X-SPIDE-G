@@ -34,6 +34,7 @@ This directory is the home for maintained project documentation, research manusc
 - [Contract coverage](reports/contract_coverage.md)
 - [Traceability matrix](reports/traceability_matrix.md)
 - [Defense Q&A](reports/defense_qa.md)
+- [Feedback response and evidence/scope decisions](reports/feedback_response.md)
 
 ## Manuscripts and archives
 
