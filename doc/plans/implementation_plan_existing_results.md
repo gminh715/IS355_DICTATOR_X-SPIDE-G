@@ -12,6 +12,8 @@ File này là kế hoạch thực hiện. Các checkbox là công việc dự ki
 
 **Cập nhật Phase 2, 07/12/2026:** người dùng yêu cầu triển khai và commit Phase 2. Đã hiệu chỉnh C1–C5 và nguồn sinh theo bằng chứng, giữ số liệu/IDs/kết luận thống kê; xem [hồ sơ Phase 2 và Gate P2](phase2_execution.md). P2.1–P2.7 hoàn tất; 23 test artifact/thống kê đạt, preview nguồn sinh được đối chiếu số, checksum quan sát gốc giữ nguyên. Các phase 3–8 chưa triển khai; chưa xác nhận build/render hoặc gói cuối.
 
+**Cập nhật Phase 3, 07/12/2026:** Đã bắt đầu đồng bộ tiêu đề, abstract, kết luận và nguồn slides; bảo toàn 3.342 file theo baseline. P3.5 và nghiệm thu tổng thể còn mở để rà soát toàn bộ narrative; PDF và bố cục chưa được xác minh do lỗi MiKTeX. Chi tiết tại [hồ sơ Phase 3](phase3_execution.md). Các phase 4–8 chưa triển khai.
+
 ## 1. Quyết định phạm vi
 
 ### 1.1. Phạm vi đã được người dùng xác định
@@ -171,14 +173,14 @@ Không còn claim tuyệt đối không được hỗ trợ trong nội dung đa
 
 ### Đầu việc
 
-- [ ] P3.1. Đồng bộ tiêu đề giữa report, README, slides và metadata đang được duy trì. Tiêu đề làm việc đề xuất: **X-SPIDE-G: Clone-Aware Evaluation of Smart Ponzi Detection and On-Chain Risk Attestation**.
-- [ ] P3.2. Viết lại abstract theo thứ tự: vấn đề → cách đánh giá đã làm → kết quả biểu diễn → attestation → phạm vi kết luận.
-- [ ] P3.3. Giảm mật độ mã E4b/D3/T13 trong abstract; chỉ giữ số và ký hiệu cần thiết để hiểu kết quả.
-- [ ] P3.4. Tách câu gas D3 khỏi câu latency D1.attest. Nêu môi trường và quy mô mẫu khi trình bày các phép đo.
+- [x] P3.1. Đồng bộ tiêu đề giữa report, README, slides và metadata đang được duy trì. Tiêu đề làm việc đề xuất: **X-SPIDE-G: Clone-Aware Evaluation of Smart Ponzi Detection and On-Chain Risk Attestation**.
+- [x] P3.2. Viết lại abstract theo thứ tự: vấn đề → cách đánh giá đã làm → kết quả biểu diễn → attestation → phạm vi kết luận.
+- [x] P3.3. Giảm mật độ mã E4b/D3/T13 trong abstract; chỉ giữ số và ký hiệu cần thiết để hiểu kết quả.
+- [x] P3.4. Tách câu gas D3 khỏi câu latency D1.attest. Nêu môi trường và quy mô mẫu khi trình bày các phép đo.
 - [ ] P3.5. Đồng bộ introduction/contributions, methodology, results, discussion và conclusion với claim đã hiệu chỉnh ở Phase 2.
-- [ ] P3.6. Giữ nguyên kết quả âm và sự khác nhau giữa giá trị giải thích của GSEM với khả năng cải thiện chỉ số dự đoán.
-- [ ] P3.7. Giữ tên model/feature/config nhất quán. Phân biệt thời gian trích feature, local E2E diagnostic, thời gian receipt và quy trình có người ký ví.
-- [ ] P3.8. Kiểm tra nội dung slides qua nguồn editable và script dựng; không sửa riêng PPTX trong `build/`.
+- [x] P3.6. Giữ nguyên kết quả âm và sự khác nhau giữa giá trị giải thích của GSEM với khả năng cải thiện chỉ số dự đoán.
+- [x] P3.7. Giữ tên model/feature/config nhất quán. Phân biệt thời gian trích feature, local E2E diagnostic, thời gian receipt và quy trình có người ký ví.
+- [x] P3.8. Kiểm tra nội dung slides qua nguồn editable và script dựng; không sửa riêng PPTX trong `build/`.
 
 ### File dự kiến
 

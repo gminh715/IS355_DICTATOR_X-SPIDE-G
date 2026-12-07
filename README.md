@@ -1,6 +1,4 @@
-# X-SPIDE-G
-
-**Graph-Enhanced Explainable Ponzi Detection and On-Chain Risk Attestation for Ethereum Smart Contracts**
+# X-SPIDE-G: Clone-Aware Evaluation of Smart Ponzi Detection and On-Chain Risk Attestation
 
 IS355 – Blockchain Technology · Group 4 – DICTATOR · UIT, VNU-HCM.
 
