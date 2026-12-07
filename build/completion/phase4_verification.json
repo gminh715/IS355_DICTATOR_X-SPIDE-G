@@ -1,0 +1,136 @@
+{
+  "checked_at": "2026-12-07T19:28:25.441631+07:00",
+  "status": "PASS",
+  "preservation": {
+    "original_baseline_files_unchanged": 3342,
+    "other_results_and_configs_unchanged": 145,
+    "derived_exceptions": [
+      "results/tables/Tab_Claim_Evidence.csv",
+      "results/tables/Tab_Claim_Evidence.tex",
+      "results/traceability_matrix.csv"
+    ],
+    "prior_completion_records_unchanged": 32,
+    "immutable_and_historical_file_sets_unchanged": true
+  },
+  "derived_comparison": {
+    "traceability_rows": 44,
+    "traceability_numeric_values_ids_sources_configs_and_commits_preserved": true,
+    "claim_rows": 5,
+    "claim_primary_numbers_and_evidence_ids_preserved": true,
+    "report_tables_with_unchanged_quoted_measurement_literals": [
+      "data_audit.md",
+      "rq1_reproduction.md",
+      "rq2_results.md",
+      "rq3_onchain.md",
+      "final_report.md",
+      "contract_coverage.md"
+    ],
+    "missing_evidence_prose": "Manually reviewed against evidence_status.md and C1-C5; additions describe existing evidence/limits, not new measurements.",
+    "canonical_csv_tex_markdown_match_generators": true
+  },
+  "slide_preview": {
+    "slides": 23,
+    "paragraphs": 956,
+    "forbidden_active_status_hits": 0,
+    "visual_review": "not run; source/notes preview only"
+  },
+  "source_and_output_sha256": {
+    "README.md": "2d242f10fe230c93205cdd0b581d54a0aed727b2504275aa1b470536da48cf2f",
+    "doc/README.md": "db7bb42b80ace323849c0ae359c37b194630c4829eca15931e6fb98128fe28cb",
+    "doc/design/design_v2.md": "7fb8c2801c3c5788ecb1f4783b3e7547e6f0a5be881eb0afa75b978e8efd8a58",
+    "doc/design/security_review.md": "553c6b4ad7a98a1d6b5c5e28eab0c2c2c38c7ae520241203964125b86a3ecdba",
+    "doc/design/threat_model.md": "6ab8e4615cc75cc312b18de63af871dac117f8fe5fd3ea60547ec5396313c4ae",
+    "doc/plans/implementation_plan_existing_results.md": "a53c7f991903dba8f8319842686c4840ef4082662f9d0f717742e3573cef0faf",
+    "doc/plans/phase4_execution.md": "5911ac0194dcc49ad959879b347586f5ed47e1267514c3c2f591878531cb1d9e",
+    "doc/reports/contract_coverage.md": "7da7a23ea6f4222e3d0f5771ec076855ccd590be9dca6d5fa3e1bcbdd6483519",
+    "doc/reports/data_audit.md": "a71b9872a235b27990bdab719a1f1d5e1de9a8a400f50f176f68848e4dc74125",
+    "doc/reports/defense_qa.md": "098bee1d0656ce91141f2387acfcd5f31562abb58a2ea06074422c9d6b446ac0",
+    "doc/reports/final_report.md": "c4f06403e58f0f36e1ccf28e4f5bfd627eb558e7dc383aa0ee098167e999c88f",
+    "doc/reports/rq1_reproduction.md": "3ce3ee6b9727e4f70b67962c768806bd2a316e9cd2defa3551de226c27fce7c7",
+    "doc/reports/rq2_results.md": "e4fdebc88dd40140656464222e076af23fac9ec6fe1aceb4ba5d34d7b3289a3c",
+    "doc/reports/rq3_onchain.md": "e350c67f3da395b8c8269435e7879f706011fda4bcf7421f278fb1ce8ea4b564",
+    "doc/reports/traceability_matrix.md": "0e2fe9ea8e5839da6491a2d68e18c58500c5f91f7987806bd5f10624517f108d",
+    "doc/research/CLAIM_EVIDENCE.md": "e7411397fd78a0b25a6140cb0d6ebc07f4107521446db3d99cf5ca8a3bd37ec1",
+    "doc/research/DEVIATIONS.md": "e41ffbfe3de689bbe2bf154919d8c9059cbb6c1f9002f03349ecfe315078abfa",
+    "doc/research/evidence_status.md": "d0ad318922a47fac381f8d5ee0b7673d751daf033646ec6da805d0ed34657d91",
+    "results/tables/Tab_Claim_Evidence.csv": "3dd141561c6eda573a47894aec4c5811b04545b0e7395dd9d9b2eb4fd9c37082",
+    "results/tables/Tab_Claim_Evidence.tex": "d9736095b3aa3f92e61d4def16054098c2d64315086d337e756ec55854c094c0",
+    "results/traceability_matrix.csv": "1ae7adc27c138bdeda4b4bb78334048d8620eac8341be209a7edb3015d77aed5",
+    "scripts/aggregate.py": "7d62e91452e0a78c3505c661f0f8d059a56173c15cf1afebb800ed063e1f25d2",
+    "scripts/build_phase8_traceability.py": "2f07bfb174cd319445e2057db232075010796522bba06e3378c9ba2c419a352e",
+    "scripts/update_week5_slides.py": "5fa391f6c7dc1007c8779299241593f59a8f1dac9375945b256a5fb9e76b7cb6"
+  },
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/aggregate.py",
+        "claim-evidence"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/build_phase8_traceability.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/check_documentation.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/reproduce_all.py",
+        "--validate-only"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "pytest",
+        "tests/stats",
+        "tests/models/test_phase2_outputs.py",
+        "tests/models/test_phase4_outputs.py",
+        "tests/models/test_multi_baseline_outputs.py",
+        "tests/data/test_phase1_outputs.py",
+        "tests/contracts/test_phase7_outputs.py",
+        "tests/test_phase8_deliverables.py::test_phase8_traceability_matrix_complete",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--disable-warnings"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/check_documentation.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "scope": "Phase 4 source/provenance and artifact verification only; no training, experiments, transactions or final package/render checks."
+}

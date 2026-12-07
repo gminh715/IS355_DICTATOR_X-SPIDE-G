@@ -41,6 +41,8 @@ Every change after the Week 4 registered test plan (`4_DICTATOR_IS355_Week4.docx
 - T1-02 contains 425 method-seed-fold records; T2-01 contains 275 including reused reference configurations. Counts do not count each metric as an independent run.
 - No separate lecturer feedback document was supplied. Internal audit items are not represented as responses to unseen lecturer feedback.
 
+**Dated clarification, 7 December 2026:** The preceding feedback statement describes the 3 December record. The repository now contains [detailed feedback](../archive/week5/DICTATOR_gop_y.pdf), [project summary](../archive/week5/DICTATOR_tom_tat_de_tai.pdf), and [data survey](../archive/week5/DICTATOR_khao_sat_du_lieu.pdf). Those PDFs remain unchanged. The seven internal audit actions retain their historical meaning; the formal response matrix is completion Phase 7 work.
+
 ## 4. Historical follow-up targets (excluded from current results)
 
 The dates below preserve the earlier follow-up plan. As of the 7 December 2026 completion-scope decision, these measurements and extensions are outside the current version and carry no active deadline. They are not scheduled by the completion phases; section 7 records the current scope.
@@ -72,3 +74,9 @@ The five registered verdicts remain **RQ1 inconclusive, RQ2a supported, RQ2b inc
 Additional timestamp/creation-block or creator/factory collection, cross-source reconciliation, P4/P4a/rolling-origin/PA2 protocols, Jaccard/residual-similarity sweeps, a common test set T*, cluster bootstrap, missing exact-grouped families, independent label audits/Cohen's kappa, external-data expansion, and new gas/latency/live E2E/UI repetitions remain limitations or possible extensions. Algorithms, hyperparameters, prediction/clone thresholds, contracts, and governance stay fixed. An AITI/conference rewrite, new deployment, and research expansion are outside this completion version. No new dates or commitments replace the historical follow-up targets in section 4.
 
 This decision changes documentation scope; it introduces no research experiment and does not rewrite the original preregistration, fold CSVs, measurements, models, evidence, deployment records, archive PDFs, or historical validation logs. Full claim/generator correction and report/slide/package synchronization remain completion phases 2–8 under the [implementation plan](../plans/implementation_plan_existing_results.md).
+
+## 8. Completion Phase 4 interpretation and provenance update (7 December 2026)
+
+[Evidence status and historical annotations](evidence_status.md) is the current cross-document interpretation of S3, F1 discrepancy, the separate fuzz runs, UI/batch coverage, gas/receipt latency and fees. The `configs/T5-01.yaml` EIP-8037 annotation and matching raw/log/figure labels remain frozen bytes; measured Sepolia gas is retained while fork attribution and any activation date remain unverified. No new external activation claim is introduced.
+
+Completion Phase 4 regenerates only the claim CSV/TeX and traceability CSV/Markdown from their maintained generators. IDs, numerical results and original run provenance are checked against the Phase 0 snapshot; current generator/output hashes are recorded under `build/completion/phase4_verification.json`. `results/RESULTS_MANIFEST.csv` retains the earlier publication snapshot and execution locators, not the revised prose's source snapshot. The original checksum files are not replaced. Remaining historical dates have no active deadline; new measurements are outside this version. Build/render/package provenance and the Phase 3 MiKTeX limitation remain open for Phase 8.

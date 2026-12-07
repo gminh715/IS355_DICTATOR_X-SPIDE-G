@@ -1,6 +1,6 @@
 # Part 4g · Claim–Evidence Matrix (X-SPIDE-G · Group 4 – DICTATOR)
 
-Result IDs (`R*`) retain their locators in `results/RESULTS_MANIFEST.csv`. The wording and `scripts/aggregate.py claim-evidence` generator were calibrated on 7 December 2026; generated canonical tables await Phase 4 synchronization. Original observations and numerical outputs remain unchanged.
+Result IDs (`R*`) retain their locators in `results/RESULTS_MANIFEST.csv`. Completion Phase 4 synchronizes the generated [claim table](../../results/tables/Tab_Claim_Evidence.csv) and its LaTeX counterpart from `scripts/aggregate.py claim-evidence`, with numerical values and IDs checked against the original snapshot. [Evidence status](evidence_status.md) explains frozen annotations and historical run provenance; current source/output hashes are recorded under `build/completion/phase4_verification.json`. Original observations remain unchanged; no final package is certified by this prose synchronization.
 
 | # | Claim | Evidence (Result IDs) | Strength (Sec. 3c) | What is still missing to convince reviewers |
 |---|---|---|---|---|

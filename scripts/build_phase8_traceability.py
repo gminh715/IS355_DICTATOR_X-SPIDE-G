@@ -15,7 +15,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 def _git_phase_commits(repo_root: Path) -> dict[str, str]:
     """Return short commit hash for each Phase 0..7 and v1.1 Phase 1..4 commit if present."""
     out = subprocess.check_output(
-        ["git", "-C", str(repo_root), "log", "--oneline", "-n", "40"],
+        ["git", "-C", str(repo_root), "log", "--oneline"],
         text=True,
     )
     mapping: dict[str, str] = {}
@@ -242,9 +242,9 @@ def render_traceability_md(rows: list[dict[str, Any]]) -> str:
     lines = [
         "# X-SPIDE-G Traceability Matrix",
         "",
-        "Protocol differences use the same corpus with different folds/training contexts; they are descriptive, without common-test causal isolation. Historical metric IDs and source CSV/log wording are retained. Canonical CSV wording will be synchronized in completion Phase 4; numbers and IDs remain unchanged.",
+        "Completion Phase 4 synchronizes CSV and Markdown wording from this generator. Protocol differences use the same corpus with different folds/training contexts; they are descriptive, without common-test causal isolation. Numbers, metric IDs and original run locators are retained. Git commits below identify historical sources, not the revised prose snapshot; see [evidence status](../research/evidence_status.md) and build/completion/phase4_verification.json for interpretation and current hashes.",
         "",
-        "Every quantitative claim reported in `4_DICTATOR_IS355_Final_Report.{docx,pdf}`, `doc/reports/final_report.md`, presentation slides, and `doc/reports/defense_qa.md` maps deterministically to source artifacts, generating scripts, split/seed configurations, and Git commits below.",
+        "These entries map quantitative claims in the maintained report and Q&A to source artifacts, generating scripts, split/seed configurations and historical Git locators. They verify source traceability; final report/slide rendering and package synchronization remain open in completion Phase 8.",
         "",
         "| Section | ID | Metric / Claim | Reported Value | Source File(s) | Generating Script | Seed / Config | Commit |",
         "|---|---|---|---|---|---|---|---|",

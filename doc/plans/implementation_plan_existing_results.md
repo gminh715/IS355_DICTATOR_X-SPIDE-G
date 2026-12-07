@@ -16,6 +16,8 @@ File này là kế hoạch thực hiện. Các checkbox là công việc dự ki
 
 **Hoàn tất nội dung Phase 3, 07/12/2026:** Tiếp tục từ commit `2db703e`, đã rà soát P3.5 và đồng bộ introduction/contributions, methodology, results, discussion, conclusion cùng nội dung/notes do generator slides tạo ra. P3.1–P3.8 đã hoàn tất ở mức nguồn nội dung; metadata `CITATION.cff` dùng cùng tiêu đề. Kiểm tra mới: 23 test đạt, 31 manifest entries hợp lệ, preview 23 slides; 3.342 file baseline và 148 file results/configs không đổi. Compile mới vẫn bị chặn bởi quyền truy cập MiKTeX; chưa xác nhận PDF, bố cục hoặc giới hạn 15 trang. Các gate build/render/package của Phase 8 vẫn mở, các phase 4–8 chưa triển khai. Xem hồ sơ Phase 3 để phân biệt nghiệm thu nội dung với phần trình bày chưa xác minh.
 
+**Hoàn tất Phase 4, 07/12/2026:** Người dùng yêu cầu triển khai và commit Phase 4 từ `794b7cb`. P4.1–P4.10 đạt: đồng bộ trạng thái/giới hạn và annotation lịch sử; tái sinh claim/traceability bằng lệnh hẹp, giữ số/IDs/locators. Kiểm tra mới: 28 test đạt, 31 manifest entries hợp lệ, preview 23 slides. SHA-256 giữ nguyên 3.342 file baseline, 145 file results/configs ngoài ba file dẫn xuất sửa prose, và 32 hồ sơ completion trước. Hai baseline gốc không đổi. Xem [hồ sơ và Gate P4](phase4_execution.md), [trạng thái evidence hiện hành](../research/evidence_status.md). Phase 5–8 chưa triển khai; PDF/render/package và giới hạn MiKTeX vẫn mở.
+
 ## 1. Quyết định phạm vi
 
 ### 1.1. Phạm vi đã được người dùng xác định
@@ -200,16 +202,16 @@ Tiêu đề–abstract–contributions–conclusion thống nhất về phạm v
 
 ### Đầu việc
 
-- [ ] P4.1. Rà soát toàn bộ `doc/reports/`, `doc/design/`, `doc/research/`, README và các metadata/caption đang dùng để xuất bản.
-- [ ] P4.2. Ghi rõ S3 chưa chạy và 0% block coverage; bỏ cách diễn đạt tuyệt đối rằng dữ liệu thời gian không thể thu thập.
-- [ ] P4.3. Với lệch F1, giữ các phép so sánh đã có; đổi phần nguyên nhân chưa được chứng minh thành giả thuyết giải thích/chưa xác định.
-- [ ] P4.4. Giữ lịch sử khác nhau giữa 25 fuzz traces ngày 21/11 và confirmation 250 traces ngày 03/12. Không gộp hai lần chạy hoặc thay metadata cũ.
-- [ ] P4.5. Giữ manual UI 1/5 và giới hạn các batch E2E; năm timing local không được dùng để bù lượt UI còn thiếu.
-- [ ] P4.6. Thống nhất gas: D1 không đạt 250k; D3 N=100 đạt trên Cancun/L2, không đạt 10k trên Sepolia L1. Phân biệt testnet fee tham khảo với mainnet cost.
-- [ ] P4.7. Thay diễn giải khẳng định EIP-8037 đã kích hoạt bằng kết quả gas Sepolia quan sát được và nguyên nhân chưa xác minh. Với frozen configs/logs, giữ bytes và thêm locator giải thích; chỉ sửa metadata đang được duy trì khi đã xác định nó không phải quan sát bất biến.
-- [ ] P4.8. Thêm cập nhật có ngày cho câu lịch sử “chưa được cung cấp góp ý giảng viên”, trỏ tới ba PDF đã có; bảo toàn ý nghĩa lịch sử tại thời điểm ghi.
-- [ ] P4.9. Đổi các follow-up đã quá hạn thành trạng thái lịch sử/chưa thực hiện hoặc ngoài phạm vi phiên bản. Không đặt lại hạn tương lai khi chưa có quyết định thực hiện.
-- [ ] P4.10. Tái sinh traceability/claim tables sau khi sửa generator, rồi so sánh trường số với baseline. Không đổi ID chỉ vì đổi wording.
+- [x] P4.1. Rà soát toàn bộ `doc/reports/`, `doc/design/`, `doc/research/`, README và các metadata/caption đang dùng để xuất bản.
+- [x] P4.2. Ghi rõ S3 chưa chạy và 0% block coverage; bỏ cách diễn đạt tuyệt đối rằng dữ liệu thời gian không thể thu thập.
+- [x] P4.3. Với lệch F1, giữ các phép so sánh đã có; đổi phần nguyên nhân chưa được chứng minh thành giả thuyết giải thích/chưa xác định.
+- [x] P4.4. Giữ lịch sử khác nhau giữa 25 fuzz traces ngày 21/11 và confirmation 250 traces ngày 03/12. Không gộp hai lần chạy hoặc thay metadata cũ.
+- [x] P4.5. Giữ manual UI 1/5 và giới hạn các batch E2E; năm timing local không được dùng để bù lượt UI còn thiếu.
+- [x] P4.6. Thống nhất gas: D1 không đạt 250k; D3 N=100 đạt trên Cancun/L2, không đạt 10k trên Sepolia L1. Phân biệt testnet fee tham khảo với mainnet cost.
+- [x] P4.7. Thay diễn giải khẳng định EIP-8037 đã kích hoạt bằng kết quả gas Sepolia quan sát được và nguyên nhân chưa xác minh. Với frozen configs/logs, giữ bytes và thêm locator giải thích; chỉ sửa metadata đang được duy trì khi đã xác định nó không phải quan sát bất biến.
+- [x] P4.8. Thêm cập nhật có ngày cho câu lịch sử “chưa được cung cấp góp ý giảng viên”, trỏ tới ba PDF đã có; bảo toàn ý nghĩa lịch sử tại thời điểm ghi.
+- [x] P4.9. Đổi các follow-up đã quá hạn thành trạng thái lịch sử/chưa thực hiện hoặc ngoài phạm vi phiên bản. Không đặt lại hạn tương lai khi chưa có quyết định thực hiện.
+- [x] P4.10. Tái sinh traceability/claim tables sau khi sửa generator, rồi so sánh trường số với baseline. Không đổi ID chỉ vì đổi wording.
 
 ### File trọng tâm
 

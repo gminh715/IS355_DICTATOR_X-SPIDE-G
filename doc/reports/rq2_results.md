@@ -88,7 +88,7 @@ Statistical inference uses the **Nadeau–Bengio (1999/2003) corrected resampled
 | `S2_cbor_metadata` | `E1_S2_cbor_stripped` | `E1` | `True` | `0.8792 ± 0.0258` | `0.8767` | `+0.0024` | `0.8096` | `-0.0022` | `0.5360` | 76 opcodes recomputed from stripped bytecode match raw CSV baseline |
 | `S2_cbor_metadata` | `E4c_S2_raw_cbor` | `E4c` | `True` | `0.8811 ± 0.0251` | `0.8842` | `-0.0032` | `0.8180` | `+0.0036` | `0.5414` | `F-GSEM` on raw vs stripped bytecode shows negligible difference |
 | `S2_cbor_metadata` | `E4c_S2_cbor_stripped` | `E4c` | `True` | `0.8851 ± 0.0266` | `0.8842` | `+0.0009` | `0.8189` | `+0.0045` | `0.8375` | Full CBOR-stripped pipeline preserves `E4c` performance |
-| `S3_temporal_holdout` | `N/A` | `E1/E4c` | `False` | `—` | `—` | `—` | `—` | `—` | `—` | **Not feasible:** `block_number` is 100% `<NA>` in X-SPIDE archives and `bq_available=False` locally |
+| `S3_temporal_holdout` | `N/A` | `E1/E4c` | `False` | `—` | `—` | `—` | `—` | `—` | `—` | **Not run:** `block_number` is 100% `<NA>` in X-SPIDE archives and the recorded local audit has `bq_available=False` |
 | `S4_mnemonic_norm` | `E4b_S4_raw_opcodes` | `E4b` | `True` | `0.8969 ± 0.0217` | `0.8995` | `-0.0025` | `0.8226` | `-0.0037` | `0.5906` | Normalized opcodes slightly outperform raw (`+0.0025`, n.s.) |
 | `S4_mnemonic_norm` | `E4c_S4_raw_opcodes` | `E4c` | `True` | `0.8843 ± 0.0247` | `0.8842` | `+0.0000` | `0.8216` | `+0.0072` | `0.9920` | Opcode PageRank in `F-GSEM` is insensitive to family normalization |
 

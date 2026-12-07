@@ -597,7 +597,7 @@ def cmd_t3_t4(_a: argparse.Namespace) -> None:
         new = pd.read_csv(confirmation).iloc[0]
         t4 = pd.concat([t4, pd.DataFrame([{
             "scenario_id": "T4-05", "test_id": new["test_id"],
-            "category": "Current 250-trace confirmation", "contracts": "D1",
+            "category": "Historical 3 December 250-trace confirmation", "contracts": "D1",
             "expected": new["expected"], "observed": new["observed"],
             "passed": bool(new["passed"]), "environment": "PyEVM; 3 December 2026",
             "tx_hash_or_proof": new["source_ref"],
@@ -779,7 +779,7 @@ def cmd_claim_evidence(_a: argparse.Namespace) -> None:
         },
         {
             "claim_id": "C5",
-            "claim": "Merkle batching (D3, N=100) cuts finalized gas by 99.1% vs D1 on Cancun/Arbitrum Sepolia (4,148.1 vs 484,818 gas/case). Separately, D1.attest receipt inclusion is 10.56 s median (1 block) on Sepolia and 1.21 s on Arbitrum Sepolia.",
+            "claim": "Merkle batching (D3, N=100) cuts finalized Cancun gas by 99.1% vs D1 (4,148.1 vs 484,818 gas/case); the D3 spot-check agrees on Arbitrum Sepolia. Separately, D1.attest receipt inclusion is 10.56 s median (1 block) on Sepolia and 1.21 s on Arbitrum Sepolia.",
             "evidence_result_ids": "R12, R13, R14, R22, R23, R29, R30",
             "strength": "Conditional (measured Sepolia gas & manual UI count)",
             "missing_for_reviewers": "Measured Sepolia D3 N=100 costs 15,474.7 gas/case (>10k target); fork attribution is unverified. D3 accumulation/full-pipeline latency is unmeasured. D1.attest latency n=30/network (<100) makes p95 indicative; manual MetaMask UI remains 1/5, distinct from RPC/local diagnostics. Testnet fees do not establish mainnet cost.",

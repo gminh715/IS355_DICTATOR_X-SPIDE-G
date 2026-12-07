@@ -22,6 +22,7 @@ This directory is the home for maintained project documentation, research manusc
 - [Pre-registration](research/preregistration.md)
 - [Claim–evidence matrix](research/CLAIM_EVIDENCE.md)
 - [Deviations and evidence boundaries](research/DEVIATIONS.md)
+- [Current evidence status and frozen annotations](research/evidence_status.md)
 - [Historical Windows environment note](research/wdac_environment_note.txt)
 
 ## Detailed reports

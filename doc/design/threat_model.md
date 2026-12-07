@@ -21,7 +21,7 @@ X-SPIDE-G separates **probabilistic ML risk scoring** (off-chain) from **cryptog
 |---|---|---|
 | **Model Operator** | Runs data/feature pipeline, LightGBM + SHAP, packages canonical JSON, pins to IPFS/Git. | Alters risk scores, thresholds, or SHAP explanations retroactively after a controversial prediction; serves forged JSON to third-party verifiers. |
 | **Auditor** ($n$ authorized wallets, default $n=3$) | Reviews off-chain evidence in Streamlit, registers cases (`register_case`), and signs `Approve` / `Reject` / `NeedsReview` via own EVM wallet. | Individual auditor key compromise, bribery, bias, or post-hoc repudiation ("I never signed that approval"). |
-| **Owner / Admin** (Safe multisig on Sepolia; documented if EOA in demo) | Manages auditor membership (`add_auditor`, `remove_auditor`) and quorum parameter (`set_threshold`). Cannot be an auditor (`a != owner`). | Compromised or malicious admin tries to delete an embarrassing case, overwrite `evidence_hash`, forge/revoke an auditor's attestation, or remove auditors to bypass quorum. |
+| **Owner / Admin** (recorded testnet EOA, `eoa_demo_limit`; Safe multisig is a possible deployment extension) | Manages auditor membership (`add_auditor`, `remove_auditor`) and quorum parameter (`set_threshold`). Cannot be an auditor (`a != owner`). | Compromised or malicious admin tries to delete an embarrassing case, overwrite `evidence_hash`, forge/revoke an auditor's attestation, or remove auditors to bypass quorum. |
 | **Public Verifier** | Any third party inspecting contract risk provenance via RPC/block explorer and `evidenceURI`. | Unprivileged external observer; has no write access and refuses to blindly trust the group's backend server. |
 
 ---

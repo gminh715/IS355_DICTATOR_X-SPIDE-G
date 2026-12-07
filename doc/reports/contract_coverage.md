@@ -5,6 +5,8 @@
 - **Test Command:** `.\.venv\Scripts\python.exe -m pytest -v --cov=src/contracts --cov-report=term-missing tests/contracts/ tests/evidence/ tests/test_phase8_deliverables.py`
 - **Verification Date (UTC):** `2026-11-21`
 
+**Status update, 7 December 2026:** Sections below preserve the 21 November run (25 fuzz traces, 61 tests in 286.28 s). A separate [3 December confirmation](../../results/raw/T4-05_fuzz_rerun.csv) records 250 traces, 61 tests in 605.77 s and zero counterexamples; see [validation log](../../results/logs/week5_validation.json) and [JUnit](../../results/raw/T3_T4_tests.xml). These are distinct historical runs. The [2 December WDAC note](../research/wdac_environment_note.txt) remains a dated restriction; it does not override the later confirmation. Explicit-assert coverage is bounded test evidence, not proof of absolute system safety. Completion-phase artifact checks are logged separately under `build/completion/`.
+
 ## 1. Test Suite Results (`T1`–`T13`)
 
 - **Total Tests Executed:** `61 passed in 286.28s (0:04:46)` (`46` contract tests in `tests/contracts/`, `9` evidence & E2E tests in `tests/evidence/`, and `6` deliverable/secret-hygiene checks in `tests/test_phase8_deliverables.py`; `0` failed, `0` skipped)

@@ -5,6 +5,8 @@
 **Scope:** `contracts/RiskAttestationRegistry.vy` (`D1`), `contracts/variants/D2_EventOnly.vy` (`D2`), `contracts/variants/D3_MerkleBatch.vy` (`D3`)  
 **Compiler:** Vyper `0.4.3+commit.bff19ea2` (`# pragma version ^0.4.0`)
 
+**Evidence-status update, 7 December 2026:** Pass labels below refer to the recorded audit/tests, not a new completion-phase contract run. The 21 November 25-trace record and 3 December 250-trace confirmation are separate; [coverage history](../reports/contract_coverage.md) and [current evidence boundaries](../research/evidence_status.md) provide the locators. Testnet ownership remains `eoa_demo_limit`; multisig/timelock deployment is outside this version.
+
 ---
 
 ## 1. Security Checklist Verification

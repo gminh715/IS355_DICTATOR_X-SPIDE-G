@@ -96,7 +96,7 @@
 - `S_code_group_exact_seed{42..46}_fold{0..4}.json`: **25** files (for sensitivity analysis `S1`).
 - `S_code_random_seed{42..46}_fold{0..4}.json`: **25** files (added in `v1.1` Phase 3 using `StratifiedKFold(5)` across seeds `42..46` for the matched-budget `E1_S0_random_5x5` protocol comparison).
 - `S_full_E0_random_seed42_fold{0..4}.json`: **5** files (for `E0` paper-style random baseline reference only, `|S_full|=7446`).
-- `S_code_temporal_holdout.json` (`S3`): **not generated** — `block_number` is absent in X-SPIDE CSV/archives and Google BigQuery credentials (`bq_available=False`) are not configured locally.
+- `S_code_temporal_holdout.json` (`S3`): **not generated / not run** — creation-block coverage is **0/7,446 (0%)**; `block_number` is absent in X-SPIDE CSV/archives and the recorded local audit has `bq_available=False`. This triggered the registered gate. It does not establish that timestamps cannot be recovered; collection and temporal evaluation are outside the current completion version.
 
 ## 6. Real Contract Samples (5 Ponzi + 5 non-Ponzi, Phase 1.2)
 

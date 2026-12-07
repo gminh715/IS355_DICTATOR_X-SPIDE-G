@@ -12,18 +12,20 @@
 
 ---
 
+**Status clarification, 7 December 2026:** The measurements below retain the 21 November E5 timestamp. [Evidence status](../research/evidence_status.md) distinguishes the 25-trace November tests from the separate 250-trace December confirmation. Manual UI remains **1/5**; heterogeneous batch checks and five-case local timings do not fill missing interactive or independent Sepolia repetitions. Registered **RQ3b remains rejected** at Sepolia D3 N=100; Cancun/L2 success and D1.attest receipt timing are separate conditional sub-results. D3 accumulation/full-pipeline latency is unmeasured. No new transaction, deployment or benchmark was run in completion Phase 4.
+
 ## 1. Executive Verdict Against Pre-Registered E5 Thresholds
 
 Every pre-registered acceptance threshold defined in [`doc/research/preregistration.md`](../research/preregistration.md) (§5) is evaluated honestly below on **v1.1 contracts** (enforcing per-case `required_threshold` snapshotting, `created_roster_nonce` Sybil isolation, tie-safe `STATUS_DISPUTED`, and permissionless `revoke_removed_auditor_vote`) across deterministic Cancun-equivalent `Anvil` (`PyEVMBackend`), live Ethereum Sepolia (`11155111`), and live Arbitrum Sepolia (`421614`).
 
 | Pre-Registered Criterion | Target | Measured Result (`v1.1`) | Verdict |
 | --- | --- | --- | --- |
-| **D1 Finalized Case Gas** (`register_case + 2 attest`, $k=2$) | $\le 250{,}000$ gas/case | **Anvil (Cancun):** `484,818` gas (`+93.93%` over ceiling)<br>**Arbitrum Sepolia (live):** `484,830` gas<br>**Sepolia (live EIP-8037):** `1,881,226` gas | **FAIL** |
-| **D3 Amortized Case Gas** ($N \ge 100$, Merkle batch finalized) | $\le 10{,}000$ gas/case | **Anvil $N=100$:** `4,148.10` gas/case (`-58.52%` below ceiling)<br>**Anvil $N=1000$:** `414.82` gas/case (`-95.85%`)<br>**Arbitrum Sepolia $N=100$:** `4,148.10` gas/case<br>**Sepolia (live EIP-8037) $N=100$:** `15,474.70` gas/case *(passes ceiling at $N \ge 155$, e.g., $N=1000 \approx 1{,}547$)* | **PASS** *(Cancun / Arbitrum Sepolia)*;<br>**Conditional** *(Sepolia EIP-8037 requires $N \ge 155$)* |
+| **D1 Finalized Case Gas** (`register_case + 2 attest`, $k=2$) | $\le 250{,}000$ gas/case | **Anvil (Cancun):** `484,818` gas (`+93.93%` over ceiling)<br>**Arbitrum Sepolia (live):** `484,830` gas<br>**Sepolia (measured live):** `1,881,226` gas | **FAIL** |
+| **D3 Amortized Case Gas** ($N \ge 100$, Merkle batch finalized) | $\le 10{,}000$ gas/case | **Anvil $N=100$:** `4,148.10` gas/case (`-58.52%` below ceiling)<br>**Anvil $N=1000$:** `414.82` gas/case (`-95.85%`)<br>**Arbitrum Sepolia $N=100$:** `4,148.10` gas/case<br>**Sepolia (measured live) $N=100$:** `15,474.70` gas/case *(derived crossover $N \ge 155$; extrapolated $N=1000 \approx 1{,}547$, not a live measurement)* | **PASS** *(Cancun / Arbitrum Sepolia)*;<br>**FAIL** *(Sepolia at registered $N=100$; $N \ge 155$ is a derived crossover)* |
 | **Sepolia Receipt Confirmation Latency** (`D1.attest`, $n=30$ sequential txs) | Median $\le 2$ blocks | **Sepolia ($n=30$):** Median `1.00` block (`p95 = 1.00`, `min = 1`, `max = 1`); Median `10.560 s` (`p95 = 11.699 s`) | **PASS** |
 | **Mainnet Baseline USD Reference Anchoring** | Logged fixed-date calculation | `0.971057 gwei` median gas price (Mainnet blocks `26463858..26463957`), `ETH = $1,704.05` (`2026-11-21T14:04:49Z`) | **PASS** *(Logged & Verified)* |
 
-**Core RQ3 Finding (`v1.1`):** Hardening the on-chain state machine with per-case threshold snapshotting and roster-nonce Sybil isolation (`T13`) adds `+57,357` Cancun gas per finalized lifecycle (`+48,424` on registration for two extra cold storage words plus `+4,415`/`+4,518` on the two cold attestations). Single-case full-storage governance (`D1`) consumes `484,818` Cancun gas (`1,881,226` gas on Sepolia EIP-8037), remaining above the `250,000` ceiling. Event-only storage (`D2`) trims Cancun finalized case gas by **27.38%** (`352,063` gas) and EIP-8037 gas by **35.11%** (`1,220,763` gas), still above `250,000`. Only Merkle batch anchoring (`D3`) satisfies the $\le 10{,}000$ gas/case budget on Cancun/Arbitrum (`4,148.10` gas/case at $N=100$, a **116.88×** / **99.14%** reduction vs `D1`; `414.82` gas/case at $N=1000$, a **1,168.74×** / **99.91%** reduction). Separate single-transaction receipt-inclusion benchmarks on `D1.attest` ($n=30$) confirm `1.00` block median on Sepolia (`10.560 s` median) and `1.212 s` median on Arbitrum Sepolia (`4.0` L2 blocks).
+**Core RQ3 Finding (`v1.1`):** Hardening the on-chain state machine with per-case threshold snapshotting and roster-nonce Sybil isolation (`T13`) adds `+57,357` Cancun gas per finalized lifecycle (`+48,424` on registration for two extra cold storage words plus `+4,415`/`+4,518` on the two cold attestations). Single-case full-storage governance (`D1`) consumes `484,818` Cancun gas (`1,881,226` gas on measured Sepolia), remaining above the `250,000` ceiling. Event-only storage (`D2`) trims Cancun finalized case gas by **27.38%** (`352,063` gas) and measured Sepolia gas by **35.11%** (`1,220,763` gas), still above `250,000`. Only Merkle batch anchoring (`D3`) satisfies the $\le 10{,}000$ gas/case budget on Cancun/Arbitrum (`4,148.10` gas/case at $N=100$, a **116.88×** / **99.14%** reduction vs `D1`; `414.82` gas/case at $N=1000$, a **1,168.74×** / **99.91%** reduction). Separate single-transaction receipt-inclusion benchmarks on `D1.attest` ($n=30$) confirm `1.00` block median on Sepolia (`10.560 s` median) and `1.212 s` median on Arbitrum Sepolia (`4.0` L2 blocks).
 
 ---
 
@@ -31,9 +33,9 @@ Every pre-registered acceptance threshold defined in [`doc/research/preregistrat
 
 Local Windows App Control restricts native `anvil.exe`, so deterministic EVM execution used `eth-tester` `PyEVMBackend` (Cancun hardfork rules) seeded identically across `D1` (`RiskAttestationRegistry.vy`), `D2` (`D2_EventOnly.vy`), and `D3` (`D3_MerkleBatch.vy`). Cold first-write calls and warm replacement updates are strictly separated.
 
-### 2.1 Deployment & Governance Setup Gas (Cancun vs. Arbitrum Sepolia vs. Sepolia EIP-8037)
+### 2.1 Deployment & Governance Setup Gas (Cancun vs. Arbitrum Sepolia vs. measured Sepolia)
 
-| Operation | Storage Mode | Anvil (Cancun) | Arbitrum Sepolia | Sepolia (EIP-8037) |
+| Operation | Storage Mode | Anvil (Cancun) | Arbitrum Sepolia | Sepolia (measured) |
 | --- | --- | ---: | ---: | ---: |
 | `D1 deploy` | Contract creation | `1,400,866` | `1,400,866` | `9,751,010` |
 | `D2 deploy` | Contract creation | `1,393,682` | — | `9,699,930` |
@@ -45,11 +47,11 @@ Local Windows App Control restricts native `anvil.exe`, so deterministic EVM exe
 | `revoke_removed_auditor_vote` (`v1.1`) | `warm_update` | `46,864` (`D1/D3`), `41,821` (`D2`) | — | `63,402` (`D1` live T13) |
 
 > [!NOTE]
-> **Glamsterdam / EIP-8037 State-Creation Repricing on Sepolia:** Ethereum Sepolia activated the Glamsterdam upgrade (including EIP-8037 state-creation gas repricing) on October 6, 2026. Creating new contract bytecode or allocating zero-to-non-zero storage slots incurs **~3.47×–6.97×** higher gas on Sepolia than on Cancun (`PyEVMBackend`) or Arbitrum Sepolia Nitro, whereas warm non-zero storage overwrites such as `set_threshold(2)` are slightly cheaper (`23,165` vs `29,165`). This strengthens the architectural motivation for `D2` and `D3` under future L1 state-gas repricing.
+> **Measured Sepolia Gas; Fork Attribution Unverified (7 December 2026):** The recorded deployment and state-creation operations use **~3.47×–6.97×** higher gas on Sepolia than on Cancun (`PyEVMBackend`) or Arbitrum Sepolia, whereas `set_threshold(2)` uses `23,165` vs `29,165`. The records do not establish the cause or an activation date. The EIP-8037 annotation in frozen `configs/T5-01.yaml` and raw/log/figure labels is historical metadata; see [annotation locators](../research/evidence_status.md#frozen-annotations-and-provenance). Use the measured gas counts without attributing them to an activated fork.
 
 ### 2.2 Per-Case Lifecycle Gas Breakdown (`D1` vs. `D2` vs. `D3`, $k = 2$ of $3$, `v1.1`)
 
-| Variant | Operation | Mode | Anvil (Cancun) | Arbitrum Sepolia | Sepolia (EIP-8037) |
+| Variant | Operation | Mode | Anvil (Cancun) | Arbitrum Sepolia | Sepolia (measured) |
 | --- | --- | --- | ---: | ---: | ---: |
 | **D1** | `register_case` | `cold_first_write` | `220,978` | `220,990` | `918,026` |
 | **D1** | `attest` #1 (`Open -> Open`) | `cold_first_write` | `129,627` | `129,627` | `475,707` |
@@ -105,7 +107,7 @@ Using deterministic Cancun `PyEVMBackend` gas counts per finalized case ($k=2$),
 | **D3 ($N=100$)** | `4,148.10` | **$0.006864** | `$0.007069` | `$0.035343` | `$0.106029` | `$0.212057` |
 | **D3 ($N=1000$)** | `414.82` | **$0.000686** | `$0.000707` | `$0.003534` | `$0.010603` | `$0.021206` |
 
-*(If EIP-8037 state-gas repricing applies equally on L1 in the future, Sepolia spot-check ratios imply L1 USD figures would scale by **3.88×** for `D1`, **3.47×** for `D2`, and **3.73×** for `D3`, making `D1` at `30 gwei` cost ~`$96.17`/case vs. `D3 (N=1000)` at ~`$0.079`/case.)*
+*A hypothetical sensitivity calculation using the recorded Sepolia/Cancun gas ratios (**3.88×** for `D1`, **3.47×** for `D2`, **3.73×** for `D3`) gives `D1` at `30 gwei` ~`$96.17`/case vs `D3 (N=1000)` ~`$0.079`/case. This is an extrapolation under assumed gas/price conditions, not a mainnet measurement, fork forecast or verified EIP-8037 activation.*
 
 ### 3.3 Actual Arbitrum Sepolia Fee Receipts (Testnet Reference-Only)
 
@@ -115,7 +117,7 @@ Using deterministic Cancun `PyEVMBackend` gas counts per finalized case ($k=2$),
 | **D3 ($N=100$)** | Finalized batch (`reg + 2 att`) | `414,810` | `0.020000–0.020236 gwei` | `0.000008343278 ETH` | `$0.014217` | **`$0.000142`** |
 
 > [!WARNING]
-> **Testnet Fee Caveat:** Arbitrum Sepolia receipt inspection (`gasUsedForL1 = 0x0`, `effectiveGasPrice ≈ 0.020 gwei`) confirms that testnet Nitro receipts currently charge negligible L1 data-posting fees due to minimal Sepolia blob/basefee pricing and subsidized testnet conditions. These USD numbers are **strictly reference-only** and must not be extrapolated directly to Arbitrum One mainnet under active L1 blob contention.
+> **Testnet Fee Caveat:** Arbitrum Sepolia historical receipt inspection records `gasUsedForL1 = 0x0` and `effectiveGasPrice ≈ 0.020 gwei`. The recorded L1 fee component is zero; its pricing cause has not been established here. These USD numbers are **strictly reference-only** and must not be extrapolated directly to Arbitrum One mainnet under active L1 blob contention.
 
 ---
 
@@ -141,7 +143,7 @@ Thirty sequential `D1.attest(...)` transactions (`15` `cold_first_write` calls a
 | **Arbitrum Sepolia (`421614`)** | `cold_first_write` | `15` | `112,441 .. 134,213` *(med `129,627`)* | `1.171` | `4.0` |
 | **Arbitrum Sepolia (`421614`)** | `warm_update` | `15` | `61,540 .. 83,381` *(med `66,215`)* | `1.271` | `5.0` |
 
-*Gas pattern note:* On `warm_update` (`decision = 1 -> 3`, i.e., `Approve -> NeedsReview`), the first auditor's replacement on each case increments `review_count` from `0 -> 1` (a zero-to-nonzero storage write), creating a higher gas tier (`194,201` on Sepolia EIP-8037; `83,369–83,381` on Arbitrum Sepolia) than the 2nd (`review_count: 1 -> 2`, `96,599` / `66,203–66,215`) and 3rd (`approve_count: 1 -> 0` refund + `review_count: 2 -> 3`, `84,736` / `61,540–61,552`) warm overrides.
+*Gas pattern note:* On `warm_update` (`decision = 1 -> 3`, i.e., `Approve -> NeedsReview`), the first auditor's replacement on each case increments `review_count` from `0 -> 1` (a zero-to-nonzero storage write), creating a higher gas tier (`194,201` on measured Sepolia; `83,369–83,381` on Arbitrum Sepolia) than the 2nd (`review_count: 1 -> 2`, `96,599` / `66,203–66,215`) and 3rd (`approve_count: 1 -> 0` refund + `review_count: 2 -> 3`, `84,736` / `61,540–61,552`) warm overrides.
 
 ---
 
@@ -177,13 +179,13 @@ In addition to the offline automated contract suite (`T1–T13`, 100% revert bra
 | Dimension | `D1` (`RiskAttestationRegistry.vy`) | `D2` (`D2_EventOnly.vy`) | `D3` (`D3_MerkleBatch.vy`) |
 | --- | --- | --- | --- |
 | **Storage Strategy** | Full per-case & per-auditor structs in storage (`cases`, `attestations`) + snapshotted `required_threshold` / `created_roster_nonce` | Compact counter/status + threshold/roster snapshot struct in storage; metadata emitted in events only | Batch root + compact consensus + threshold/roster snapshot struct (`batches`, `attestations`) |
-| **Gas / Finalized Case (Cancun / L2)** | `484,818` (`deploy: 1,400,866`) | `352,063` (`-27.38%`, `deploy: 1,393,682`) | `414,810 / N` -> **`4,148.10`** at `N=100`, **`414.82`** at `N=1000` |
-| **Gas / Finalized Case (Sepolia EIP-8037)** | `1,881,226` (`deploy: 9,751,010`) | `1,220,763` (`-35.11%`, `deploy: 9,699,930`) | `1,547,470 / N` -> **`15,474.70`** at `N=100`, `~1,547` at `N=1000` |
+| **Gas / Finalized Case (Cancun; L2 spot-checks where recorded)** | `484,818` (`deploy: 1,400,866`) | `352,063` (`-27.38%`, `deploy: 1,393,682`) | `414,810 / N` -> **`4,148.10`** at `N=100`, **`414.82`** at `N=1000` |
+| **Gas / Finalized Case (measured Sepolia)** | `1,881,226` (`deploy: 9,751,010`) | `1,220,763` (`-35.11%`, `deploy: 9,699,930`) | `1,547,470 / N` -> **`15,474.70`** at `N=100`, `~1,547` at `N=1000` |
 | **Direct On-Chain Queryability** | **Complete** (`get_case`, `get_attestation`, `verify_evidence`) | **Partial** (`get_case`, `verify_evidence` via hash match; history requires event log indexer) | **Batch + Proof-Based** (`verify_inclusion`, `verify_case_inclusion` require off-chain Merkle tree proofs) |
-| **Receipt Inclusion Latency** | Per-tx 1-block receipt confirmation (`1.212 s` L2 / `10.560 s` L1 per `D1.attest` tx; not L1 economic finality) | Per-tx 1-block receipt confirmation | Delayed by off-chain batch collection window + batch-level `k`-of-`m` sign-off |
+| **Receipt Inclusion Latency** | Recorded `D1.attest` benchmark: `1.212 s` Arbitrum Sepolia / `10.560 s` Sepolia, n=30/network; not L1 economic finality | No separate receipt-latency benchmark | Batch accumulation and full-pipeline latency unmeasured; D1 receipt timing cannot substitute |
 | **Best Deployment Fit** | High-value / disputed Tier-1 credit or fraud escalations needing direct on-chain state | Moderate-volume deployments with dedicated Subgraph / log indexer | High-throughput daily institutional batch auditing (`10^2–10^3+` cases/day) |
 
-**Recommended Hybrid Production Pattern:** Anchor routine scored transactions nightly/hourly in **`D3` Merkle batches** (`$0.006864`/case on L1 `@ 0.9711 gwei`, `$0.000142`/case on L2 testnet), while escalating contested or regulator-flagged cases directly into **`D1`** for granular per-case smart-contract inspection.
+**Possible Hybrid Design Outside This Version:** Anchor routine scored transactions nightly/hourly in **`D3` Merkle batches** (`$0.006864`/case from Cancun gas at the frozen L1 price anchor `@ 0.9711 gwei`; `$0.000142`/case is a historical L2 testnet fee reference), while escalating contested or regulator-flagged cases directly into **`D1`** for granular per-case smart-contract inspection.
 
 ---
 
@@ -209,4 +211,4 @@ In published prior art, **`ProvAuditChain` [4]** reports **`~173,000` gas per au
 4. **Governance & Environment Scope:**
    - **On-Chain Quorum Invariants Enforced (`v1.1` / `T13`):** Threshold snapshotting (`required_threshold`), Sybil roster isolation (`created_roster_nonce`), symmetric tie handling (`STATUS_DISPUTED`), and permissionless vote revocation on non-finalized cases (`revoke_removed_auditor_vote`) are all enforced directly in Vyper bytecode across `D1`, `D2`, and `D3`.
    - **Residual Operational Limit (`eoa_demo_limit`):** The testnet owner remains a single deployer EOA for reproducibility; production deployment should replace the EOA owner with a multisig + timelock governance contract.
-   - **Testnet Divergence:** Sepolia runs EIP-8037 state-gas repricing ahead of Mainnet/Arbitrum, and Arbitrum Sepolia charges near-zero `gasUsedForL1`. On-chain USD feasibility should therefore be judged from the anchored L1 sensitivity matrix (§3.2) rather than raw testnet ETH expenditure alone.
+   - **Testnet Divergence:** Measured Sepolia gas differs from Cancun; fork attribution is unverified. Arbitrum Sepolia receipts record `gasUsedForL1 = 0x0`. The frozen mainnet price-anchor calculations (§3.2) and testnet fee references have different scopes; neither constitutes a measured mainnet deployment cost.
