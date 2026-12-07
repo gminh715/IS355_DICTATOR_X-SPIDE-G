@@ -1,0 +1,111 @@
+{
+  "checked_at": "2026-12-07T19:15:29.980350+07:00",
+  "content_gate": "PASS",
+  "pdf_build": "BLOCKED",
+  "source_checks": {
+    "protected": {
+      "raw_baseline.json": 3342,
+      "results_snapshot.json": 148
+    },
+    "immutable_and_historical_file_sets_unchanged": true,
+    "prior_completion_records_unchanged": 28,
+    "lncs_numeric_tables_unchanged": 9,
+    "report_table_numbers_unchanged": true,
+    "citations_references_labels_equations_unchanged": true,
+    "existing_files_changed": [
+      "CITATION.cff",
+      "doc/plans/implementation_plan_existing_results.md",
+      "doc/plans/phase3_execution.md",
+      "doc/reports/final_report.md",
+      "doc/week5/report/main.tex",
+      "scripts/sync_week5_content.py"
+    ],
+    "final_source_sha256": {
+      "CITATION.cff": "626edf7a6822dc8535077c0c0f9a34ce6dd5d4b13d5c820ebd5cf3b23a71d6d7",
+      "doc/plans/implementation_plan_existing_results.md": "79a0cd5a0bc931e60403d20433d08d1c74882b284a363d8c20c5f231a39dbe48",
+      "doc/plans/phase3_execution.md": "9414fd093df25389930f618ae1265a712b3fa511f6ff0f793ad295b0cc26158a",
+      "doc/reports/final_report.md": "46556a5a7cecbbefb556761778d18d3bc89f5533265e408aa39ba25b73bf42ab",
+      "doc/week5/report/main.tex": "52cc8d4fe1e2afcf4bc2d5c6576f55c6e642f4b16ee5c1292c1e731072ca742b",
+      "scripts/sync_week5_content.py": "35b89e127af7237139a5dc99eadd69299a8ddafef0ae8cd30771516e4f100531"
+    }
+  },
+  "slide_preview": {
+    "slides": 23,
+    "paragraphs": 956,
+    "unsupported_phrase_hits": [],
+    "preview_only": true,
+    "rendered_or_visually_reviewed": false
+  },
+  "commands": [
+    {
+      "command": [
+        "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/check_documentation.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/reproduce_all.py",
+        "--validate-only"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "pytest",
+        "tests/stats",
+        "tests/models/test_phase2_outputs.py",
+        "tests/models/test_phase4_outputs.py",
+        "tests/models/test_multi_baseline_outputs.py",
+        "tests/data/test_phase1_outputs.py",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--disable-warnings"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+        "-B",
+        ".agents/skills/latex-paper-en/scripts/analyze_logic.py",
+        "doc/week5/report/main.tex",
+        "--motivation-thread"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+        "-B",
+        ".agents/skills/latex-paper-en/scripts/analyze_experiment.py",
+        "doc/week5/report/main.tex",
+        "--section",
+        "results"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+        "-B",
+        ".agents/skills/latex-paper-en/scripts/compile.py",
+        "doc/week5/report/main.tex",
+        "--recipe",
+        "pdflatex",
+        "--outdir",
+        "C:\\Users\\minhg\\Desktop\\Blockchain\\build\\completion\\phase3_preview\\latex"
+      ],
+      "exit_code": 4294967295
+    }
+  ],
+  "scope": "Source narrative and artifact checks; compile is recorded separately from content gate. No new experiments. Final render/package gate belongs to Phase 8."
+}

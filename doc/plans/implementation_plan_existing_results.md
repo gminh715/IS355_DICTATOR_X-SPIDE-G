@@ -14,6 +14,8 @@ File này là kế hoạch thực hiện. Các checkbox là công việc dự ki
 
 **Cập nhật Phase 3, 07/12/2026:** Đã bắt đầu đồng bộ tiêu đề, abstract, kết luận và nguồn slides; bảo toàn 3.342 file theo baseline. P3.5 và nghiệm thu tổng thể còn mở để rà soát toàn bộ narrative; PDF và bố cục chưa được xác minh do lỗi MiKTeX. Chi tiết tại [hồ sơ Phase 3](phase3_execution.md). Các phase 4–8 chưa triển khai.
 
+**Hoàn tất nội dung Phase 3, 07/12/2026:** Tiếp tục từ commit `2db703e`, đã rà soát P3.5 và đồng bộ introduction/contributions, methodology, results, discussion, conclusion cùng nội dung/notes do generator slides tạo ra. P3.1–P3.8 đã hoàn tất ở mức nguồn nội dung; metadata `CITATION.cff` dùng cùng tiêu đề. Kiểm tra mới: 23 test đạt, 31 manifest entries hợp lệ, preview 23 slides; 3.342 file baseline và 148 file results/configs không đổi. Compile mới vẫn bị chặn bởi quyền truy cập MiKTeX; chưa xác nhận PDF, bố cục hoặc giới hạn 15 trang. Các gate build/render/package của Phase 8 vẫn mở, các phase 4–8 chưa triển khai. Xem hồ sơ Phase 3 để phân biệt nghiệm thu nội dung với phần trình bày chưa xác minh.
+
 ## 1. Quyết định phạm vi
 
 ### 1.1. Phạm vi đã được người dùng xác định
@@ -177,7 +179,7 @@ Không còn claim tuyệt đối không được hỗ trợ trong nội dung đa
 - [x] P3.2. Viết lại abstract theo thứ tự: vấn đề → cách đánh giá đã làm → kết quả biểu diễn → attestation → phạm vi kết luận.
 - [x] P3.3. Giảm mật độ mã E4b/D3/T13 trong abstract; chỉ giữ số và ký hiệu cần thiết để hiểu kết quả.
 - [x] P3.4. Tách câu gas D3 khỏi câu latency D1.attest. Nêu môi trường và quy mô mẫu khi trình bày các phép đo.
-- [ ] P3.5. Đồng bộ introduction/contributions, methodology, results, discussion và conclusion với claim đã hiệu chỉnh ở Phase 2.
+- [x] P3.5. Đồng bộ introduction/contributions, methodology, results, discussion và conclusion với claim đã hiệu chỉnh ở Phase 2.
 - [x] P3.6. Giữ nguyên kết quả âm và sự khác nhau giữa giá trị giải thích của GSEM với khả năng cải thiện chỉ số dự đoán.
 - [x] P3.7. Giữ tên model/feature/config nhất quán. Phân biệt thời gian trích feature, local E2E diagnostic, thời gian receipt và quy trình có người ký ví.
 - [x] P3.8. Kiểm tra nội dung slides qua nguồn editable và script dựng; không sửa riêng PPTX trong `build/`.
@@ -191,6 +193,8 @@ Không đưa thêm nghiên cứu liên quan chưa được kiểm tra chỉ đ�
 ### Nghiệm thu
 
 Tiêu đề–abstract–contributions–conclusion thống nhất về phạm vi. Abstract không gán 10,56 s cho D3; không coi sanity check là formal external validation. Giữ template LNCS và giới hạn 15 trang hiện có.
+
+**Trạng thái Gate P3:** Đạt phần nội dung nguồn và preview chữ của slides; giữ template LNCS. Chưa nghiệm thu phần PDF/bố cục/15 trang vì compile MiKTeX thất bại. Đây là phần còn mở của build/render Phase 8, không phải một kết quả PASS được kế thừa từ bản PDF cũ.
 
 ## 8. Phase 4 — Đồng bộ trạng thái, giới hạn và provenance
 

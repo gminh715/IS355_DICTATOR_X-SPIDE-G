@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software or reproducible results package, please cite it as below."
 type: software
-title: "X-SPIDE-G: Clone-Leakage-Free Smart Ponzi Detection and Auditable On-Chain Risk Attestation"
+title: "X-SPIDE-G: Clone-Aware Evaluation of Smart Ponzi Detection and On-Chain Risk Attestation"
 version: "v1.0-report"
 date-released: "2026-12-03"
 license: MIT
