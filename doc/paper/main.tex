@@ -202,7 +202,7 @@ Random/exact/near comparisons use different partitions and are reported separate
 Evaluation uses Vyper \texttt{0.4.3}, local PyEVM Cancun (native \texttt{anvil.exe} blocked), Sepolia (\texttt{11155111}) and Arbitrum Sepolia (\texttt{421614}), with 1-block receipts. Mainnet USD estimates use blocks \texttt{26463858..26463957} (21 November 2026; median $0.971057\text{ gwei}$, Ether $\$1{,}704.05$) and a $20\text{ gwei}$ reference. Full hardware/software versions accompany the frozen environment record. \texttt{make results} regenerates derived presentation files; manifest-only validation uses \texttt{reproduce\_\allowbreak all.py} with \texttt{--validate-only}. \texttt{make verify} executes refit/gas/tests and is separate from saved-artifact verification.
 
 \label{tab:hyp}
-The five registered hypotheses retain their Week~4 IDs (\texttt{RQ1}, \texttt{RQ2a}, \texttt{RQ2b}, \texttt{RQ3a}, \texttt{RQ3b}); \Cref{tab:verdict} states the original criteria and verdicts. Component-specific bigram/CFG outcomes are analyses of \texttt{RQ2a}, rather than additional registered hypotheses. Full scenario counts, deviations, and follow-up dates accompany the repository.
+The five registered hypotheses retain their Week~4 IDs (\texttt{RQ1}, \texttt{RQ2a}, \texttt{RQ2b}, \texttt{RQ3a}, \texttt{RQ3b}); \Cref{tab:verdict} states the original criteria and verdicts. Component-specific bigram/CFG outcomes are analyses of \texttt{RQ2a}, rather than additional registered hypotheses. Full scenario counts, deviations, and measurement scopes accompany the repository.
 
 
 % =====================================================================
@@ -323,25 +323,25 @@ Tabular MLP & 0.883$\pm$.013 & 0.839$\pm$.032 & $-$.044 & \textbf{0.872$\pm$.028
 
 \subsection{On-Chain Gas Scaling and Live Testnet Latency (T5-01, T5-02)}\label{sec:res-chain}
 
-\Cref{tab:gas} and \Cref{fig:gas} quantify gas across slot states and networks. Under Cancun rules, \texttt{D1} finalized cases ($k=2$) consume $484{,}818$ gas ($+13.5\%$ above Week~4's $427\text{k}$ due to $+57{,}357$ gas for \texttt{T13} snapshotting), exceeding $250{,}000$ gas. \texttt{D2} saves $27.38\%$ ($352{,}063$, $+19.3\%$ vs.\ $295\text{k}$). \texttt{D3} holds batch finalization flat near $414{,}810$ gas ($+16.2\%$ vs.\ Week~4 $357\text{k}$), cutting per-case cost by $99.14\%$ to $4{,}148.10$ gas at $N=100$ ($\$0.0069$ at $0.9711\text{ gwei}$; $\$0.141$ at $20\text{ gwei}$) and $414.82$ at $N=1000$ ($-99.91\%$). Local PyEVM/Cancun \texttt{verify\_inclusion} estimates are $36{,}993$--$42{,}110$ gas per call across $N=1,10,100,1000$ (proof lengths $0,4,7,10$); at $N=100$, $40{,}551$ gas, or $41{,}563$ including leaf hashing via \texttt{verify\_\allowbreak case\_\allowbreak inclusion}. An \texttt{eth\_call} pays no transaction fee but uses EVM/RPC resources; verification inside a transaction consumes gas. Measured Sepolia finalizations cost $\approx 3.47\times$--$3.88\times$ the Cancun gas (\texttt{D1} $1{,}881{,}226$; \texttt{D3} $15{,}474.70$/case at $N=100$, requiring $N \ge 155$ for $\le 10\text{k}$), while Arbitrum Sepolia matches Cancun ($484{,}830$ \texttt{D1}; $4{,}148.10$/case \texttt{D3}).
+\Cref{tab:gas} and \Cref{fig:gas} quantify gas across slot states and networks. Under Cancun rules, \texttt{D1} finalized cases ($k=2$) consume $484{,}818$ gas, exceeding $250{,}000$ gas. \texttt{D2} saves $27.38\%$ ($352{,}063$). \texttt{D3} holds batch finalization flat near $414{,}810$ gas, cutting per-case cost by $99.14\%$ to $4{,}148.10$ gas at $N=100$ ($\$0.0069$ at $0.9711\text{ gwei}$; $\$0.141$ at $20\text{ gwei}$) and $414.82$ at $N=1000$ ($-99.91\%$). Local PyEVM/Cancun \texttt{verify\_inclusion} estimates are $36{,}993$--$42{,}110$ gas per call across $N=1,10,100,1000$ (proof lengths $0,4,7,10$); at $N=100$, $40{,}551$ gas, or $41{,}563$ including leaf hashing via \texttt{verify\_\allowbreak case\_\allowbreak inclusion}. An \texttt{eth\_call} pays no transaction fee but uses EVM/RPC resources; verification inside a transaction consumes gas. Measured Sepolia finalizations cost $\approx 3.47\times$--$3.88\times$ the Cancun gas (\texttt{D1} $1{,}881{,}226$; \texttt{D3} $15{,}474.70$/case at $N=100$, requiring $N \ge 155$ for $\le 10\text{k}$), while Arbitrum Sepolia matches Cancun ($484{,}830$ \texttt{D1}; $4{,}148.10$/case \texttt{D3}).
 
 \begin{table}[t]
-\caption{Gas per operation, slot state, Week~4 estimate comparison (\texttt{T5-01}), Sepolia, and Mainnet cost ($0.9711\text{ gwei}$; $20\text{ gwei}$ ref.; ETH $=\$1{,}704.05$).}\label{tab:gas}
+\caption{Gas per operation, slot state, measured Cancun/Sepolia gas (\texttt{T5-01}), and Mainnet cost ($0.9711\text{ gwei}$; $20\text{ gwei}$ ref.; ETH $=\$1{,}704.05$).}\label{tab:gas}
 \centering\scriptsize
 \setlength{\tabcolsep}{1.6pt}
-\begin{tabular}{@{}llrrrrrr@{}}
+\begin{tabular}{@{}llrrrr@{}}
 \toprule
-Var. & Operation (State, $N$) & Est. & Cancun & $\Delta\%$ & Sepolia & $10^{-4}$ETH & USD (Ref/20g)\\
+Var. & Operation (State, $N$) & Cancun & Sepolia & $10^{-4}$ETH & USD (Ref/20g)\\
 \midrule
-\texttt{D1} & \texttt{deploy} (new) & 1.07M & 1,400,866 & $+$30.9 & 9,751,010 & 13.60 & 2.32 / 47.74\\
-\texttt{D1} & \texttt{register\_case} (new) & 173k & 220,978 & $+$27.7 & 918,026 & 2.15 & 0.37 / 7.53\\
-\texttt{D1} & \texttt{attest} 1/2 (new) & 125k & 129.6/134.2k & $+$3.7/7.4 & 475.7/487.5k & 1.26 & 0.21 / 4.42\\
-\texttt{D1} & \texttt{finalized} ($k{=}2$) & 427k & 484,818 & $+$13.5 & 1,881,226 & 4.71 & 0.80 / 16.52\\
-\texttt{D1} & \texttt{attest\_repl.} (overwr.) & -- & 68,974 & -- & 204,154 & 0.67 & 0.11 / 2.35\\
-\texttt{D1} & \texttt{revoke\_vote} (overwr.) & -- & 46,864 & -- & 63,402 & 0.46 & 0.08 / 1.60\\
-\texttt{D2} & \texttt{finalized} ($k{=}2$) & 295k & 352,063 & $+$19.3 & 1,220,763 & 3.42 & 0.58 / 12.00\\
-\texttt{D3} & \texttt{batch} ($N{=}100$, /c) & 3.57k & 4,148.10 & $+$16.2 & 15,474.70 & 0.04 & 0.007 / 0.14\\
-\texttt{D3} & \texttt{batch} ($N{=}1000$, /c) & -- & 414.82 & -- & -- & 0.004 & 0.0007 / 0.014\\
+\texttt{D1} & \texttt{deploy} (new) & 1,400,866 & 9,751,010 & 13.60 & 2.32 / 47.74\\
+\texttt{D1} & \texttt{register\_case} (new) & 220,978 & 918,026 & 2.15 & 0.37 / 7.53\\
+\texttt{D1} & \texttt{attest} 1/2 (new) & 129.6/134.2k & 475.7/487.5k & 1.26 & 0.21 / 4.42\\
+\texttt{D1} & \texttt{finalized} ($k{=}2$) & 484,818 & 1,881,226 & 4.71 & 0.80 / 16.52\\
+\texttt{D1} & \texttt{attest\_repl.} (overwr.) & 68,974 & 204,154 & 0.67 & 0.11 / 2.35\\
+\texttt{D1} & \texttt{revoke\_vote} (overwr.) & 46,864 & 63,402 & 0.46 & 0.08 / 1.60\\
+\texttt{D2} & \texttt{finalized} ($k{=}2$) & 352,063 & 1,220,763 & 3.42 & 0.58 / 12.00\\
+\texttt{D3} & \texttt{batch} ($N{=}100$, /c) & 4,148.10 & 15,474.70 & 0.04 & 0.007 / 0.14\\
+\texttt{D3} & \texttt{batch} ($N{=}1000$, /c) & 414.82 & -- & 0.004 & 0.0007 / 0.014\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -397,10 +397,10 @@ End-to-end checks (\texttt{T6-01}, \texttt{T6-02}) pass $9/9$ evidence/E2E tests
 
 \subsection{Hypotheses, Benchmarks, Self-Rating, and Sanity Checks}
 
-\Cref{tab:verdict} retains the five Week~4 hypotheses. RQ1 is inconclusive: primary 47-feature F1 crosses the $0.03$ rejection bound, but alternative reproductions meet $0.02$ tolerance. RQ2b fails top-5 acceptance without meeting top-10/parse-failure rejection. Incomplete measurements remain preliminary.
+\Cref{tab:verdict} retains the five registered hypotheses. RQ1 is inconclusive: primary 47-feature F1 crosses the $0.03$ rejection bound, but alternative reproductions meet $0.02$ tolerance. RQ2b fails top-5 acceptance without meeting top-10/parse-failure rejection. Incomplete measurements remain preliminary.
 
 \begin{table}[t]
-\caption{Five original Week~4 hypotheses: registered acceptance criteria, observed evidence, and verdict. ML uses $n=25$ folds from five seeds; receipt latency uses $n=30$ transactions per network.}\label{tab:verdict}
+\caption{Five registered hypotheses: registered acceptance criteria, observed evidence, and verdict. ML uses $n=25$ folds from five seeds; receipt latency uses $n=30$ transactions per network.}\label{tab:verdict}
 \centering\small
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{4.9cm}l@{}}
@@ -416,7 +416,7 @@ ID & Registered criterion & Observed result & Verdict\\
 \end{tabular}
 \end{table}
 
-We use six benchmark contexts: grouped baselines, published reproduction, Week~4 gates (\Cref{tab:verdict}), prevalence and transaction bounds, stability, and deployment trade-offs. X-SPIDE~\cite{pennella2025xspide} supplies the reproduction reference; ProvAuditChain \cite{akor2025provauditchain} differs in quorum and fee scope. D3 trades direct queries and batch delay for $116.9\times$ Cancun gas savings. E4b training rises from $167.6\text{ s}$ to $856.5\text{ s}$; full extraction median is $13.88\text{ ms}$. D1.attest receipts do not measure D3 throughput or finality.
+We use six benchmark contexts: grouped baselines, published reproduction, registered gates (\Cref{tab:verdict}), prevalence and transaction bounds, stability, and deployment trade-offs. X-SPIDE~\cite{pennella2025xspide} supplies the reproduction reference; ProvAuditChain \cite{akor2025provauditchain} differs in quorum and fee scope. D3 trades direct queries and batch delay for $116.9\times$ Cancun gas savings. E4b training rises from $167.6\text{ s}$ to $856.5\text{ s}$; full extraction median is $13.88\text{ ms}$. D1.attest receipts do not measure D3 throughput or finality.
 
 \emph{Scope and Checks.} Protocol differences, bigram gains and recorded T13 checks are Strong within scope; D3 gas depends on environment (Sepolia $N\ge155$ is derived), E6 is sanity-only, and CFG incremental gain and D1 cost are Negative. In-fold fitting, equal 30-trial budgets, S2/S4 sensitivity checks and cold/warm separation support the recorded procedure.
 
