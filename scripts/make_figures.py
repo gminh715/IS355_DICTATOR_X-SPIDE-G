@@ -49,7 +49,10 @@ def _nb_ci95_unpaired(a: np.ndarray, b: np.ndarray, rho: float = 0.25) -> tuple[
 
 
 def fig_clone_leakage(_a: argparse.Namespace) -> None:
-    """Fig_T1-01_clone_leakage_by_family: Random 5x5 vs group_near 5x5 across 4 model families."""
+    """Random/near PR-AUC across 4 tested families; descriptive, different folds on the same corpus.
+
+    The historical Fig_T1-01_clone_leakage_by_family ID is retained.
+    """
     df = pd.read_csv(RAW_DIR / "T1-01_runs.csv")
     df = df[df["metric"] == "pr_auc"].copy()
     fams = [("lgbm", "LightGBM"), ("xgb", "XGBoost"), ("rf", "Random Forest"), ("mlp", "Tabular MLP")]

@@ -400,14 +400,14 @@ def compute_phase4_summaries(repo_root: Path, results_dir: Path) -> None:
         "E1_S0_random_5x5",
         "E1",
         paired=False,
-        notes="random 5x5 nested vs group_near 5x5 nested under identical Optuna+tau* protocol (total pure clone leakage)",
+        notes="random 5x5 nested vs group_near 5x5 nested under identical Optuna+tau* protocol (observed random-to-near difference; same corpus, different fold/training contexts; no common-test causal isolation)",
     )
     _add_sens_row(
         "S0_exact_clone_control",
         "E1_S0_random_5x5",
         "E1_S1_group_exact",
         paired=False,
-        notes="random 5x5 nested vs group_exact 5x5 nested under identical Optuna+tau* protocol (pure exact-clone leakage)",
+        notes="random 5x5 nested vs group_exact 5x5 nested under identical Optuna+tau* protocol (observed random-to-exact difference; different fold/training contexts)",
     )
     _add_sens_row("S1_split_granularity", "E1_S1_group_exact", "E1", paired=False, notes="group_exact vs group_near (unpaired split partitions)")
     _add_sens_row("S1_split_granularity", "E4c_S1_group_exact", "E4c", paired=False, notes="group_exact vs group_near (unpaired split partitions)")

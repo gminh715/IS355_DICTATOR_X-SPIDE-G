@@ -80,6 +80,8 @@
 
 ## 4. Cross-Dataset Overlap & Dataset 2 Decision (Phase 1.6)
 
+**Interpretation update, 7 December 2026:** LSH candidate retrieval is approximate; exact Jaccard checks only those candidates before connected-component grouping. Zero group-ID overlap checks the recorded partitions, not exhaustive near-clone discovery. Residual similarity/LSH recall and threshold optimality were not measured. The 0.90 setting (historical text: 0.85) is recorded in deviations. Mixed-label groups require independent auditing; neither label error nor deployment behavior is established as their cause.
+
 - **Blockchain@Unica [6], [11]:** `184` rows (`182` unique addresses). **`161` / `182`** addresses already appear in X-SPIDE (all labeled `1` Ponzi: `{1: 161}`). Among the `21` address-disjoint entries, `13` had live RPC code, of which `3` matched X-SPIDE by `code_hash` and `4` by `group_near`.
 - **PonziGuard / XBlock (`Ponzi.zip` + `non-Ponzi.zip`) [2], [10]:**
   - `Ponzi/Ponzi contracts/*.sol`: `139` address-named Solidity files → **`122` / `139`** (`87.8%`) are already present in X-SPIDE, leaving only **`17`** non-overlapping addresses.
@@ -92,7 +94,7 @@
 
 - `S_code_group_near_seed{42..46}_fold{0..4}.json`: **25** files (`StratifiedGroupKFold(5)` × 5 repeats on `group_near`, `|S_code|=7446`).
 - `S_code_group_exact_seed{42..46}_fold{0..4}.json`: **25** files (for sensitivity analysis `S1`).
-- `S_code_random_seed{42..46}_fold{0..4}.json`: **25** files (added in `v1.1` Phase 3 using `StratifiedKFold(5)` across seeds `42..46` for the controlled `E1_S0_random_5x5` protocol-vs-clone decomposition).
+- `S_code_random_seed{42..46}_fold{0..4}.json`: **25** files (added in `v1.1` Phase 3 using `StratifiedKFold(5)` across seeds `42..46` for the matched-budget `E1_S0_random_5x5` protocol comparison).
 - `S_full_E0_random_seed42_fold{0..4}.json`: **5** files (for `E0` paper-style random baseline reference only, `|S_full|=7446`).
 - `S_code_temporal_holdout.json` (`S3`): **not generated** — `block_number` is absent in X-SPIDE CSV/archives and Google BigQuery credentials (`bq_available=False`) are not configured locally.
 

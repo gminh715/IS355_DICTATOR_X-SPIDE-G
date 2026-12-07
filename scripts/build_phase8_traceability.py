@@ -98,9 +98,9 @@ def build_traceability_rows(repo_root: Path) -> list[dict[str, Any]]:
     near_drop = float(mc.loc["E1", "PR_AUC_mean"]) - float(s1_e1_row["variant_PR_AUC_mean"])
     total_clone_drop = float(mc.loc["E1", "PR_AUC_mean"]) - s0_pr_mean
     total_f1_drop = float(mc.loc["E1", "F1_mean"]) - s0_f1_mean
-    add("Sec 6.1 (RQ1)", "RQ1-S0", "E1_S0 random 5x5 control & pure clone leakage", f"PR-AUC={s0_pr_mean:.4f} +/- {s0_pr_std:.4f}, F1={s0_f1_mean:.4f} +/- {s0_f1_std:.4f}; pure clone leakage vs E1: Delta PR-AUC={total_clone_drop:+.4f} ({exact_drop:+.4f} exact, {near_drop:+.4f} near), Delta F1={total_f1_drop:+.4f}", "results/E1_S0_random_5x5_folds.csv; results/sensitivity_summary.csv", "src/models/run_phase4_experiments.py", "25 folds S_code_random (identical 5x5 Nested Optuna + tau*)", "v11_p3")
+    add("Sec 6.1 (RQ1)", "RQ1-S0", "E1_S0 random 5x5 control & observed protocol differences", f"PR-AUC={s0_pr_mean:.4f} +/- {s0_pr_std:.4f}, F1={s0_f1_mean:.4f} +/- {s0_f1_std:.4f}; random-to-near difference vs E1: Delta PR-AUC={total_clone_drop:+.4f} ({exact_drop:+.4f} random-to-exact, {near_drop:+.4f} exact-to-near), Delta F1={total_f1_drop:+.4f}", "results/E1_S0_random_5x5_folds.csv; results/sensitivity_summary.csv", "src/models/run_phase4_experiments.py", "25 folds S_code_random (identical 5x5 Nested Optuna + tau*)", "v11_p3")
     add("Sec 6.1 (RQ1)", "RQ1-02", "E1 5x5 group_near baseline (99 feats)", f"PR-AUC={mc.loc['E1','PR_AUC_mean']:.4f} +/- {mc.loc['E1','PR_AUC_std']:.4f}, F1={mc.loc['E1','F1_mean']:.4f} +/- {mc.loc['E1','F1_std']:.4f}", "results/model_comparison.csv", "src/models/run_phase2.py", "25 folds (seeds 42..46 x 5)", "phase2")
-    add("Sec 6.1 (RQ1)", "RQ1-03", "E0 -> E1 combined protocol & clone-grouping shift", f"Delta PR-AUC={mc.loc['E1','PR_AUC_mean']-e0_grid['PR-AUC']:+.4f} (protocol {s0_pr_mean-e0_grid['PR-AUC']:+.4f} + clone {total_clone_drop:+.4f}), Delta F1={mc.loc['E1','F1_mean']-e0_grid['F1']:+.4f}", "results/E0_reproduction.csv; results/model_comparison.csv", "src/models/run_phase2.py", "E1 vs E0_random5fold_99feats_gridbest_mean", "v11_p3")
+    add("Sec 6.1 (RQ1)", "RQ1-03", "E0 -> E1 combined protocol & clone-grouping shift", f"Delta PR-AUC={mc.loc['E1','PR_AUC_mean']-e0_grid['PR-AUC']:+.4f} (random-protocol {s0_pr_mean-e0_grid['PR-AUC']:+.4f} + grouping {total_clone_drop:+.4f}), Delta F1={mc.loc['E1','F1_mean']-e0_grid['F1']:+.4f}", "results/E0_reproduction.csv; results/model_comparison.csv", "src/models/run_phase2.py", "E1 vs E0_random5fold_99feats_gridbest_mean", "v11_p3")
     add("Sec 6.1 (RQ1)", "RQ1-04", "E2 in-fold RFE over 99 features", f"PR-AUC={mc.loc['E2','PR_AUC_mean']:.4f} +/- {mc.loc['E2','PR_AUC_std']:.4f}, feats={mc.loc['E2','n_features']}", "results/model_comparison.csv", "src/models/run_phase2.py", "RFECV(step=0.1) inside fold", "phase2")
     dm = card["demo_fold_metrics"]
     add("Sec 5/6 (Model)", "MOD-01", "Frozen models/baseline_v1 demo fold", f"PR-AUC={dm['pr_auc']:.4f}, F1={dm['f1']:.4f}, tau*={dm['threshold']:.6f}, hash={card['artifacts']['model_version_hash'][:18]}...", "models/baseline_v1/model_card.json", "src/models/run_phase2.py", "S_code_group_near_seed42_fold0", "phase2")
@@ -122,7 +122,7 @@ def build_traceability_rows(repo_root: Path) -> list[dict[str, Any]]:
 
     s1_e1 = sens[sens["variant"] == "E1_S1_group_exact"].iloc[0]
     s1_e4c = sens[sens["variant"] == "E4c_S1_group_exact"].iloc[0]
-    add("Sec 6.2 (Sens)", "SENS-S1", "S1 group_exact vs group_near leakage", f"E1: {s1_e1['variant_PR_AUC_mean']:.4f} vs {s1_e1['ref_PR_AUC_mean']:.4f} ({s1_e1['Delta_PR_AUC']:+.4f}); E4c: {s1_e4c['variant_PR_AUC_mean']:.4f} vs {s1_e4c['ref_PR_AUC_mean']:.4f} ({s1_e4c['Delta_PR_AUC']:+.4f})", "results/sensitivity_summary.csv", "src/models/run_phase4_experiments.py", "S_code_group_exact (25 folds)", "v11_p3")
+    add("Sec 6.2 (Sens)", "SENS-S1", "S1 group_exact vs group_near protocol difference", f"E1: {s1_e1['variant_PR_AUC_mean']:.4f} vs {s1_e1['ref_PR_AUC_mean']:.4f} ({s1_e1['Delta_PR_AUC']:+.4f}); E4c: {s1_e4c['variant_PR_AUC_mean']:.4f} vs {s1_e4c['ref_PR_AUC_mean']:.4f} ({s1_e4c['Delta_PR_AUC']:+.4f})", "results/sensitivity_summary.csv", "src/models/run_phase4_experiments.py", "S_code_group_exact (25 folds)", "v11_p3")
     s2_max = max(abs(sens[sens["study"] == "S2_cbor_metadata"]["Delta_PR_AUC"].astype(float)))
     s4_max = max(abs(sens[sens["study"] == "S4_mnemonic_norm"]["Delta_PR_AUC"].astype(float)))
     add("Sec 6.2 (Sens)", "SENS-S2-S4", "S2 (CBOR) & S4 (opcode norm) max |Delta PR-AUC|", f"S2 max |Delta|={s2_max:.4f} (n.s.); S4 max |Delta|={s4_max:.4f} (n.s.); S3=N/A (no block_number)", "results/sensitivity_summary.csv", "src/models/run_phase4_experiments.py", "25 paired folds (df=24)", "v11_p3")
@@ -170,7 +170,7 @@ def build_traceability_rows(repo_root: Path) -> list[dict[str, Any]]:
     add(
         "Sec 6.1 (Multi-Baseline)",
         "MBL-01",
-        "Cross-family RQ1 clone leakage (E1_S0 vs E1, 25 folds, 99 feats)",
+        "Cross-family RQ1 random-to-near differences (E1_S0 vs E1, 25 folds, 99 feats)",
         "; ".join(rq1_parts),
         "results/multi_baseline_rq1_leakage.csv",
         "src/models/run_multi_baselines.py",
@@ -241,6 +241,8 @@ def build_traceability_rows(repo_root: Path) -> list[dict[str, Any]]:
 def render_traceability_md(rows: list[dict[str, Any]]) -> str:
     lines = [
         "# X-SPIDE-G Traceability Matrix",
+        "",
+        "Protocol differences use the same corpus with different folds/training contexts; they are descriptive, without common-test causal isolation. Historical metric IDs and source CSV/log wording are retained. Canonical CSV wording will be synchronized in completion Phase 4; numbers and IDs remain unchanged.",
         "",
         "Every quantitative claim reported in `4_DICTATOR_IS355_Final_Report.{docx,pdf}`, `doc/reports/final_report.md`, presentation slides, and `doc/reports/defense_qa.md` maps deterministically to source artifacts, generating scripts, split/seed configurations, and Git commits below.",
         "",

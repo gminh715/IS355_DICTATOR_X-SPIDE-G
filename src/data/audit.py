@@ -352,6 +352,7 @@ def render_data_audit_md(audit: dict[str, Any], df_s_code: pd.DataFrame) -> str:
     lines.append("")
 
     lines.append("### 3.2. Clone Cluster Summary (`group_exact` vs `group_near`)")
+    lines.append("LSH candidate retrieval is approximate; exact Jaccard checks apply to retrieved candidates before connected-component grouping. Group-ID separation is not exhaustive near-clone discovery; residual similarity/LSH recall and threshold optimality remain unmeasured. Mixed-label groups require independent auditing, not automatic relabeling.")
     lines.append("")
     lines.append("| Grouping | Total Groups | Singletons | Size 2–5 | Size 6+ | Max Size | Mixed-Label Groups | Ponzi in Multi-Clone Groups | non-Ponzi in Multi-Clone Groups |")
     lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|")

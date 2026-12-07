@@ -238,7 +238,7 @@ def run_phase1(repo_root: Path, *, skip_rpc: bool = False) -> None:
     splits_summary = [
         f"`S_code_group_near_seed{{42..46}}_fold{{0..4}}.json`: **{len(near_files)}** files (`StratifiedGroupKFold(5)` × 5 repeats on `group_near`, `|S_code|={len(df_code)}`).",
         f"`S_code_group_exact_seed{{42..46}}_fold{{0..4}}.json`: **{len(exact_files)}** files (for sensitivity analysis `S1`).",
-        f"`S_code_random_seed{{42..46}}_fold{{0..4}}.json`: **{len(random_5x5_files)}** files (`StratifiedKFold(5)` × 5 repeats for controlled causal baseline `E1_S0_random_5x5`).",
+        f"`S_code_random_seed{{42..46}}_fold{{0..4}}.json`: **{len(random_5x5_files)}** files (`StratifiedKFold(5)` × 5 repeats for matched-budget random baseline `E1_S0_random_5x5`).",
         f"`S_full_E0_random_seed42_fold{{0..4}}.json`: **{len(e0_files)}** files (for `E0` paper-style random baseline reference only, `|S_full|={len(df)}`).",
         (
             f"`{temporal_fp.name}` generated for `S3`."

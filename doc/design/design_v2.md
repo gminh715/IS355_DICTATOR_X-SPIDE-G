@@ -79,7 +79,9 @@ Outputs in `doc/reports/data_audit.md` must report per-class coverage (`recovere
 ### 3.3. CBOR Metadata Stripping & Two-Level Clone Grouping
 1. **CBOR Metadata Stripping [13]:** Inspect the final 2 bytes as big-endian payload length $L$; attempt strict CBOR decoding of the trailing $L$ bytes (preceding the 2-byte length marker). Strip only when valid Solidity/Vyper CBOR metadata decodes cleanly; handle pre-Solidity `0.4.7` contracts lacking metadata safely. Record `metadata_stripped` $\in \{\text{true}, \text{false}, \text{none}\}$.
 2. **Exact Clone ID (`group_exact`):** `code_hash = keccak256(runtime_bytecode_stripped)`.
-3. **Near-Duplicate Family (`group_near`):** Disassemble and normalize opcodes, extract 5-gram opcode shingles, compute MinHash signatures via `datasketch` (`128` permutations), query LSH for pairs with Jaccard $\ge 0.90$, and merge connected components via union-find. Report cluster sizes, mixed-label clusters (label conflict audit), and fraction of Ponzi rows inside clusters of size $> 1$.
+3. **Near-Duplicate Family (`group_near`):** Disassemble and normalize opcodes, extract 5-gram opcode shingles, compute MinHash signatures via `datasketch` (`128` permutations), query LSH for candidates, verify exact Jaccard $\ge 0.90$ on those candidates, and merge connected components via union-find. Report cluster sizes, groups with differing labels and fraction of Ponzi rows inside clusters of size $> 1$.
+
+The LSH candidate search is approximate. Zero overlap of recorded group IDs verifies those partitions, while missed near-clone pairs and residual similarity remain unmeasured. Connected components can join pairs transitively, so the threshold is not a bound on all within-cluster pairs or bytecode edits. The recorded 0.90 setting, and its historical difference from the 0.85 text, do not establish an optimal threshold. Mixed-label groups are candidates for independent label auditing, not confirmed label errors.
 
 ### 3.4. Frozen Splits
 - **`S_full`:** All audited X-SPIDE contracts (`E0`, `E1-full`).

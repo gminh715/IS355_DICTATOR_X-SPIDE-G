@@ -81,9 +81,9 @@ Statistical inference uses the **Nadeau–Bengio (1999/2003) corrected resampled
 
 | Study | Variant | Reference | Paired Splits | Variant `PR-AUC` | Ref `PR-AUC` | `ΔPR-AUC` | Variant `F1` | `ΔF1` | `NB p` (`PR-AUC`) | Interpretation |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---|
-| `S0_clone_leakage_control` | `E1_S0_random_5x5` | `E1` | `False` | `0.9251 ± 0.0110` | `0.8767` | `+0.0484` | `0.8679` | `+0.0561` | unpaired | Random vs `group_near` under identical 5×5 nested protocol (total pure clone leakage) |
-| `S0_exact_clone_control` | `E1_S0_random_5x5` | `E1_S1_group_exact` | `False` | `0.9251 ± 0.0110` | `0.9051` | `+0.0201` | `0.8679` | `+0.0300` | unpaired | Random vs `group_exact` under identical 5×5 nested protocol (pure exact-clone leakage) |
-| `S1_split_granularity` | `E1_S1_group_exact` | `E1` | `False` | `0.9051 ± 0.0197` | `0.8767` | `+0.0283` | `0.8379` | `+0.0261` | unpaired | Exact-hash deduplication leaves near-clones across folds (`+0.0283` leakage bias) |
+| `S0_clone_leakage_control` | `E1_S0_random_5x5` | `E1` | `False` | `0.9251 ± 0.0110` | `0.8767` | `+0.0484` | `0.8679` | `+0.0561` | unpaired | Random vs `group_near` under identical 5×5 nested protocol (observed random-to-near difference; same corpus, different folds) |
+| `S0_exact_clone_control` | `E1_S0_random_5x5` | `E1_S1_group_exact` | `False` | `0.9251 ± 0.0110` | `0.9051` | `+0.0201` | `0.8679` | `+0.0300` | unpaired | Random vs `group_exact` under identical 5×5 nested protocol (observed random-to-exact difference) |
+| `S1_split_granularity` | `E1_S1_group_exact` | `E1` | `False` | `0.9051 ± 0.0197` | `0.8767` | `+0.0283` | `0.8379` | `+0.0261` | unpaired | Observed exact-to-near difference (`+0.0283`); different fold partitions |
 | `S1_split_granularity` | `E4c_S1_group_exact` | `E4c` | `False` | `0.9104 ± 0.0193` | `0.8842` | `+0.0261` | `0.8449` | `+0.0305` | unpaired | Identical near-clone inflation pattern (`+0.0261`) |
 | `S2_cbor_metadata` | `E1_S2_cbor_stripped` | `E1` | `True` | `0.8792 ± 0.0258` | `0.8767` | `+0.0024` | `0.8096` | `-0.0022` | `0.5360` | 76 opcodes recomputed from stripped bytecode match raw CSV baseline |
 | `S2_cbor_metadata` | `E4c_S2_raw_cbor` | `E4c` | `True` | `0.8811 ± 0.0251` | `0.8842` | `-0.0032` | `0.8180` | `+0.0036` | `0.5414` | `F-GSEM` on raw vs stripped bytecode shows negligible difference |
@@ -177,16 +177,16 @@ On `seed = 42` (`E4c` OOF confusion matrix: `TP=678, FP=99, FN=202, TN=6,467`), 
 ### 7.2 Taxonomy of Audited False Negatives (`12` lowest-probability cases, `y=1`)
 
 1. **`atypical_ponzi_without_static_call_loop` (`9/12`):** `xspide_04097` (canonical `cfg_fn.png`, `0x4e18...fd06`, `p=5.46e-6`), `xspide_03775` (`7.0e-6`), `xspide_04028` (`1.3e-5`), `xspide_05023` (`1.5e-5`), `xspide_07415` (`3.9e-5`), `xspide_03739` (`4.6e-5`), `xspide_07419` (`5.7e-5`), `xspide_04235` (`7.5e-5`), `xspide_03510` (`1.09e-4`). **All 9 have `n_loops_with_call = 0, has_loop_with_call = 0`**; because queue-based, single-payout-per-deposit, or time-locked HYIP schemes pay out one address per transaction rather than iterating over an array in a loop, no intra-CFG `CALL` cycle appears, and high `ISZERO` / `SUB` / `AND` frequencies pull SHAP negative.
-2. **`mixed_label_near_clone_cluster` (`2/12`):** `xspide_04342` (`8.6e-5`, `near_00207`, `label=1` vs clone `xspide_06255` `label=0`) and `xspide_07213` (`8.8e-5`, `near_01781`). Because `group_near` clusters ($J \ge 0.90$) allow up to 10% opcode variation and X-SPIDE's labeling incorporates post-deployment transaction behavior (e.g., dormant vs active deployments of the same bytecode template), mixed-label clone clusters create friction for static bytecode features when account activity is low or ambiguous.
+2. **`mixed_label_near_clone_cluster` (`2/12`):** `xspide_04342` (`8.6e-5`, `near_00207`, `label=1` vs clone `xspide_06255` `label=0`) and `xspide_07213` (`8.8e-5`, `near_01781`). These clusters identify cases for independent label auditing. Jaccard measures opcode-shingle sets, not a percentage of opcode/bytecode edits, and connected components may join pairs transitively. Label errors and deployment-specific behavior are possible explanations; the current audit does not determine which applies.
 3. **`low_activity_or_early_ponzi_tx_signal` (`1/12`):** `xspide_01764` (`5.9e-5`, `0xaced90c4...`, `n_loops_with_call = 0`, sparse transaction history).
 
 ---
 
 ## 8. Synthesis for RQ2 & Implications for Phase 5–6
 
-1. **Pre-deployment static detection (`E3b`):** Normalized opcode bigram frequencies (top-200 fit strictly inside training folds) constitute the strongest single static addition explored (`PR-AUC = 0.9013`, surpassing even the 99-feature mixed code + account X-SPIDE baseline `0.8767`), directly addressing pre-deployment / zero-transaction Ponzi detection without relying on post-hoc transaction counts.
+1. **Code-only representation (`E3b`):** Normalized opcode bigram frequencies (top-200 fit strictly inside training folds) constitute the strongest single static addition explored (`PR-AUC = 0.9013`, surpassing even the 99-feature mixed code + account X-SPIDE baseline `0.8767`), using code-only inputs. Performance on a separately sampled day-0/pre-deployment population has not been evaluated.
 2. **Role of CFG structural features (`F-GSEM`):** While 15-dimensional static CFG descriptors strongly improve low-dimensional structural detection (`E3c = 0.7832` vs `E3 = 0.6000`) and exhibit clear domain-consistent SHAP behavior (`call_block_ratio`, `n_loops_with_call`, `has_loop_with_call`), simple loop-free queue/single-payout Ponzi schemes (`9/12` sampled FNs) and loop-bearing benign distributors (`3/12` sampled FPs) limit pure topological gains over dense opcode bigrams—even after adopting the exact multi-component McCabe formula $M_C = |E_C|-|V_C|+2P$.
-3. **Dataset integrity:** Under an identical 5×5 nested protocol, pure clone leakage inflates random splits by `+0.0484` `PR-AUC` (`+0.0201` exact + `+0.0283` near-clone), and mixed-label exact/near-clone deployments account for nearly a fifth (`18.8%`) of seed-42 false negatives.
+3. **Dataset integrity:** Under an identical 5×5 nested protocol, random scores exceed near-grouped scores by `+0.0484` `PR-AUC` (`+0.0201` random-to-exact + `+0.0283` exact-to-near; descriptive differences), and mixed-label exact/near-clone groups contain nearly a fifth (`18.8%`) of seed-42 false negatives.
 
 ---
 

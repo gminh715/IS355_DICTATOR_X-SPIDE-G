@@ -49,7 +49,7 @@ class CachedRFESelector(BaseEstimator, TransformerMixin):
 
     Because sklearn's deterministic RFE with step=5 eliminates features in an identical
     prefix sequence from 99 down to `min_features`, caching the fitted `ranking_` per
-    exact `(X_train_slice, y_train_slice)` guarantees zero leakage across folds while
+    exact `(X_train_slice, y_train_slice)` keeps feature selection fitted to that training slice while
     avoiding 30x redundant RFE recomputation inside Optuna trials.
     """
 

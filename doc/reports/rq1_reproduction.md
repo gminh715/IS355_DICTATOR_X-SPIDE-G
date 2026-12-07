@@ -1,8 +1,10 @@
 # Phase 2 Report – RQ1 Baseline Reproduction & Clone-Leakage Analysis (`doc/reports/rq1_reproduction.md`)
 
-- **Generated (UTC):** 2026-11-13T07:39:06Z *(updated `2026-11-21` in `v1.1` Phase 3 with controlled `E1_S0_random_5x5` causal decomposition)*
+- **Generated (UTC):** 2026-11-13T07:39:06Z *(updated `2026-11-21` in `v1.1` Phase 3 with matched-budget `E1_S0_random_5x5` protocol comparison)*
 - **Commits:** `1d344d2eb88c` (Phase 2 `E0`–`E2`) · `9f9a032a39f7` (`v1.1` Phase 3 `E1_S0_random_5x5`)
 - **Corpus:** `S_full` = `7,446`, `S_code` = `7,446` (`880` Ponzi / `6,566` non-Ponzi; 100% deployed bytecode coverage, so `E1-full == E1`).
+
+**Interpretation update, 7 December 2026:** Group-ID separation is checked on the recorded exact/near groups. LSH retrieves approximate candidate pairs, exact Jaccard checks apply to those candidates, and connected components may join pairs transitively. Missed near-clone pairs/residual similarity were not measured. The recorded threshold is 0.90 (the earlier 0.85 wording is logged in deviations); no threshold sweep establishes optimality. This report uses clone-aware evaluation and descriptive protocol differences; original CSV/log wording is retained as historical provenance.
 
 ## 1. E0 – Reproduction of Published X-SPIDE Paper [1]
 
@@ -19,9 +21,9 @@
 **Reproduction gap analysis ($|\Delta| > 0.02$ check):**
 - **`E0_1009_47feats_unbal`** (exact `code/1009_best_features_SHAP.ipynb` 47-feature list + `is_unbalance=True` on 85/15 stratified split): `ROC-AUC = 0.9772` matches published `0.977` ($\Delta = +0.0002$), while `Recall = 0.8182` ($\Delta = -0.0458$) and `F1 = 0.8340` ($\Delta = -0.0330$) deviate by more than `0.02`.
 - **`E0_2710_43feats`** (exact `code/2710_best_features_SHAP.ipynb` saved in the authors' repo): `ROC-AUC = 0.9806`, `Accuracy = 0.9678`, `F1 = 0.8525` ($\Delta = -0.0145$), with higher Precision (`0.9286`) and lower Recall (`0.7879`, $\Delta = -0.0761$) at the default `0.5` cutoff.
-- **Root causes of observed deviations:** (1) LightGBM library evolution (`4.7.0` vs the authors' 2024/2025 notebook environment) changes exact tree split tie-breaking and `is_unbalance` calibration at fixed `threshold=0.5`; (2) the official GitHub repository stores two slightly different post-RFE feature subsets (`47` features in `1009_best_features_SHAP.ipynb` with cleared outputs vs `43` features in `2710_best_features_SHAP.ipynb`), and the paper table likely reflects either a different random seed / RFE run or threshold/post-processing not preserved verbatim in the committed notebooks.
+- **Possible explanations of observed deviations (not causally identified):** (1) LightGBM library evolution (`4.7.0` vs the authors' 2024/2025 notebook environment) changes exact tree split tie-breaking and `is_unbalance` calibration at fixed `threshold=0.5`; (2) the official GitHub repository stores two slightly different post-RFE feature subsets (`47` features in `1009_best_features_SHAP.ipynb` with cleared outputs vs `43` features in `2710_best_features_SHAP.ipynb`), and the paper table likely reflects either a different random seed / RFE run or threshold/post-processing not preserved verbatim in the committed notebooks.
 
-## 2. RQ1 – Controlled Causal Decomposition: Random Split (`E0` / `E1_S0`) to Clone-Grouped 5×5 CV (`E1_S1` / `E1`)
+## 2. RQ1 – Matched-Budget Protocol Comparison: Random Split (`E0` / `E1_S0`) to Clone-Grouped 5×5 CV (`E1_S1` / `E1`)
 
 | Config | Split Scheme & Protocol | Folds | PR-AUC | ROC-AUC | F1 | Precision | Recall | Recall@P≥0.90 | Avg Feats |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -32,20 +34,20 @@
 | **`E1` (99 feats, nested Optuna)** | **`group_near` 5×5 CV (`S_code`, Nested Optuna + $\tau^*$)** | **25** | **0.8767 ± 0.0254** | **0.9631 ± 0.0116** | **0.8118 ± 0.0275** | **0.8374 ± 0.0397** | **0.7909 ± 0.0506** | **0.7141 ± 0.0991** | 99.0 |
 | `E2` (in-fold RFE Pipeline) | `group_near` 5×5 CV (`S_code`, Nested Optuna + $\tau^*$) | 25 | 0.8768 ± 0.0237 | 0.9638 ± 0.0115 | 0.8095 ± 0.0264 | 0.8392 ± 0.0451 | 0.7848 ± 0.0445 | 0.7148 ± 0.0815 | 71.4 ± 16.7 |
 
-### Controlled 3-Step Causal Decomposition (`v1.1`)
+### Sequential Protocol Differences (`v1.1`)
 
-Adding `E1_S0_random_5x5` (`results/E1_S0_random_5x5_folds.csv`) holds the 99-feature space, 30-trial inner Optuna TPE budget, and inner OOF F1 threshold $\tau^*$ strictly fixed across random, exact-clone, and near-clone splits, disentangling evaluation-protocol effects from pure clone leakage:
+Adding `E1_S0_random_5x5` (`results/E1_S0_random_5x5_folds.csv`) holds the 99-feature space, 30-trial inner Optuna TPE budget, and inner OOF F1 threshold-selection rule $\tau^*$ fixed across random, exact-clone, and near-clone protocols. Each seed produces OOF predictions on the same corpus, but folds, fitted training contexts, inner validation outcomes and selected thresholds differ. No common fixed test T* or residual-similarity analysis isolates a causal leakage effect:
 
-| Transition | Single Factor Varied | $\Delta$PR-AUC | $\Delta$F1 | $\Delta$Recall@P≥0.90 | Causal Interpretation |
+| Transition | Protocol Transition | $\Delta$PR-AUC | $\Delta$F1 | $\Delta$Recall@P≥0.90 | Descriptive Interpretation |
 |---|---|---:|---:|---:|---|
-| `E0 (99 random 5-fold)` → `E1_S0_random_5x5` | Tuning & cutoff (`GridSearch + 0.5` → `5×5 Nested Optuna + τ*`) | **`+0.0102`** | **`+0.0090`** | `+0.0120` | Pure evaluation-protocol uplift |
-| `E1_S0_random_5x5` → `E1_S1_group_exact` | Exact-clone quarantine (`random` → `group_exact`) | **`-0.0201`** | **`-0.0300`** | `-0.0498` | Pure exact-clone leakage |
-| `E1_S1_group_exact` → `E1 (group_near)` | Near-clone quarantine (`group_exact` → MinHash $J \ge 0.90$) | **`-0.0283`** | **`-0.0261`** | `-0.0755` | Pure near-clone leakage |
-| **`E1_S0_random_5x5` → `E1 (group_near)`** | **Full clone quarantine under identical 5×5 nested protocol** | **`-0.0484`** | **`-0.0561`** | **`-0.1252`** | **Total pure clone leakage** |
-| `E0 (99 random 5-fold)` → `E1 (group_near)` | Combined transition (protocol `+0.0102` + clone `-0.0484`) | `-0.0382` | `-0.0471` | `-0.1132` | Net paper-to-leak-free shift |
+| `E0 (99 random 5-fold)` → `E1_S0_random_5x5` | Tuning & cutoff (`GridSearch + 0.5` → `5×5 Nested Optuna + τ*`) | **`+0.0102`** | **`+0.0090`** | `+0.0120` | Observed tuning/cutoff/repetition difference |
+| `E1_S0_random_5x5` → `E1_S1_group_exact` | Exact-grouped partitioning (`random` → `group_exact`) | **`-0.0201`** | **`-0.0300`** | `-0.0498` | Observed random-to-exact difference |
+| `E1_S1_group_exact` → `E1 (group_near)` | Near-grouped partitioning (`group_exact` → MinHash $J \ge 0.90$) | **`-0.0283`** | **`-0.0261`** | `-0.0755` | Observed exact-to-near difference |
+| **`E1_S0_random_5x5` → `E1 (group_near)`** | **Random-to-near partition change under matched nested tuning budget** | **`-0.0484`** | **`-0.0561`** | **`-0.1252`** | **Observed random-to-near difference** |
+| `E0 (99 random 5-fold)` → `E1 (group_near)` | Combined transition (random-protocol `+0.0102` + grouping `-0.0484`) | `-0.0382` | `-0.0471` | `-0.1132` | Net paper-to-near-grouped difference |
 
 **Key RQ1 findings:**
-- **Pure clone leakage (`E1_S0_random_5x5` → `E1`):** Under an identical 5×5 nested Optuna + $\tau^*$ protocol, blocking exact and near-clones lowers `PR-AUC` by **`-0.0484`** (`0.9251` → `0.8767`, decomposed cleanly into **`-0.0201`** exact-clone + **`-0.0283`** near-clone leakage), `F1` by **`-0.0561`** (`0.8679` → `0.8118`), and `Recall@P>=0.90` by **`-0.1252`** (`0.8393` → `0.7141`). Notably, the net paper-style `E0` → `E1` drop (`-0.0382` PR-AUC, `-0.0471` F1) actually *underestimated* pure clone leakage by `0.0102` PR-AUC because moving from `GridSearch + 0.5` to `5×5 Nested Optuna + τ*` improved random-split performance (`+0.0102` PR-AUC).
+- **Observed protocol difference (`E1_S0_random_5x5` → `E1`):** Under the same 5×5 nested Optuna budget and inner OOF threshold-selection rule, the near-grouped evaluation has lower `PR-AUC` by **`-0.0484`** (`0.9251` → `0.8767`, with sequential differences of **`-0.0201`** random-to-exact + **`-0.0283`** exact-to-near), `F1` by **`-0.0561`** (`0.8679` → `0.8118`), and `Recall@P>=0.90` by **`-0.1252`** (`0.8393` → `0.7141`). Notably, the net paper-style `E0` → `E1` drop (`-0.0382` PR-AUC, `-0.0471` F1) is smaller than the matched-budget random-to-near difference by `0.0102` PR-AUC while the observed random-split protocol change from `GridSearch + 0.5` to `5×5 Nested Optuna + τ*` has higher performance (`+0.0102` PR-AUC).
 - **In-fold RFE (`E2`) vs Full 99 (`E1`):** Across the 25 paired `group_near` folds, `E2` selects `71.4 ± 16.7` features inside each fold with paired difference `ΔPR-AUC = +0.0000 ± 0.0064` and `ΔF1 = -0.0023 ± 0.0146` relative to `E1` (formal Nadeau–Bengio & Holm tests across all models are executed in Phase 4).
 - **`Recall@P>=0.90` fallback count:** `E1_S0`, `E1_S1`, `E1`, and `E2` all triggered `0/25` fallback folds.
 
@@ -61,7 +63,7 @@ Adding `E1_S0_random_5x5` (`results/E1_S0_random_5x5_folds.csv`) holds the 99-fe
 
 ## 4. Post-Hoc Multi-Family Robustness Audit: Cross-Family Clone Leakage (`MBL-01`)
 
-To verify that the RQ1 clone-leakage inflation (`E1_S0_random_5x5 -> E1`) is not an artifact of leaf-wise LightGBM, we executed the identical 25-fold nested Optuna TPE (`30` trials) + inner OOF $\tau^*$ protocol on `99` X-SPIDE features across three additional model families (`XGBoost`, `Random Forest`, `Tabular MLP` with in-fold `ClippedYeoJohnsonScaler`) in `results/multi_baseline_rq1_leakage.csv` (stored separately under `results/baselines/` to preserve the pre-registered LightGBM outputs):
+To examine the random/near-grouped difference (`E1_S0_random_5x5 -> E1`) beyond the LightGBM configuration, we executed the identical 25-fold nested Optuna TPE (`30` trials) + inner OOF $\tau^*$ protocol on `99` X-SPIDE features across three additional model families (`XGBoost`, `Random Forest`, `Tabular MLP` with in-fold `ClippedYeoJohnsonScaler`) in `results/multi_baseline_rq1_leakage.csv` (stored separately under `results/baselines/` to preserve the pre-registered LightGBM outputs):
 
 | Model Family | `E1_S0` PR-AUC (`random 5×5`) | `E1` PR-AUC (`group_near 5×5`) | $\Delta\text{PR-AUC}_{\text{leak}}$ | 95% Unpaired NB CI | $\Delta\text{F1}_{\text{leak}}$ | $\Delta\text{Recall@P≥0.9}_{\text{leak}}$ |
 |---|---:|---:|---:|---|---:|---:|
@@ -70,4 +72,4 @@ To verify that the RQ1 clone-leakage inflation (`E1_S0_random_5x5 -> E1`) is not
 | **Random Forest** *(bagging)* | `0.9190 ± 0.0119` | `0.8631 ± 0.0310` | **`-0.0559`** | `[-0.0923, -0.0195]` | `-0.0581` | `-0.1373` |
 | **Tabular MLP** *(Yeo-Johnson)* | `0.8829 ± 0.0131` | `0.8393 ± 0.0318` | **`-0.0436`** | `[-0.0813, -0.0059]` | `-0.0447` | `-0.0905` |
 
-Across all four distinct inductive biases, ungrouped random splitting inflates `PR-AUC` by **`+0.0436` to `+0.0559`** (`95%` Nadeau–Bengio CIs strictly negative across all four families) and `F1` by **`+0.0447` to `+0.0581`** (see [../figures/multi_baseline_rq1_rq2.png](../../figures/multi_baseline_rq1_rq2.png)).
+Across all four distinct inductive biases, the recorded random-CV scores exceed near-grouped `PR-AUC` by **`+0.0436` to `+0.0559`** (`95%` Nadeau–Bengio CIs strictly negative across all four families) and `F1` by **`+0.0447` to `+0.0581`** (see [../figures/multi_baseline_rq1_rq2.png](../../figures/multi_baseline_rq1_rq2.png)).

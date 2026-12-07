@@ -281,7 +281,7 @@ def cmd_t1_repro(_a: argparse.Namespace) -> None:
         "T1-01: Published X-SPIDE (Pennella et al., 2025) vs E0 reproductions on S_full (n=7,446, positive rate 0.1182; tolerance +/-0.02).",
     )
 
-    # 2) Clone leakage across 4 model families (unpaired 5x5 S_code_random vs S_code_group_near)
+    # 2) Random/near-grouped comparison across 4 families (different fold partitions).
     fam_labels = {"lgbm": "LightGBM", "xgb": "XGBoost", "rf": "Random Forest", "mlp": "Tabular MLP"}
     leak_rows = []
     proc_rows = []
@@ -330,7 +330,7 @@ def cmd_t1_repro(_a: argparse.Namespace) -> None:
     write(
         pd.DataFrame(leak_rows),
         "Tab_T1-01_clone_leakage",
-        "T1-01: Clone-leakage deflation (S_code_group_near E1 minus S_code_random E1_S0) across 4 model families (n=25 folds each, 99 features, random PR-AUC=0.1182, 95\\% Welch-Nadeau-Bengio CI).",
+        "T1-01: Random-to-near-grouped PR-AUC differences (S_code_group_near E1 minus S_code_random E1_S0) across 4 tested model families (n=25 folds each, 99 features, random PR-AUC=0.1182, 95\\% Welch-Nadeau-Bengio CI). Same corpus, different folds and training contexts; no common-test causal isolation.",
     )
 
 
@@ -743,7 +743,7 @@ def cmd_t7_robustness(_a: argparse.Namespace) -> None:
     write(
         pd.DataFrame(rows),
         "Tab_T7-01_robustness",
-        "T7-01: Feature extraction throughput (n=7,446 S_code contracts) and external PonziGuard E6 generalization check (n=107 disjoint contracts, 10 Ponzi / 97 non-Ponzi, Risk R6).",
+        "T7-01: Feature extraction throughput (n=7,446 S_code contracts) and code-only PonziGuard E6 sanity check (n=107 disjoint contracts, 10 Ponzi / 97 non-Ponzi, Risk R6).",
     )
 
 
@@ -751,38 +751,38 @@ def cmd_claim_evidence(_a: argparse.Namespace) -> None:
     claims = [
         {
             "claim_id": "C1",
-            "claim": "Bytecode clone leakage inflates random-CV PR-AUC by +0.0436 to +0.0559 across LightGBM, XGBoost, Random Forest, and Tabular MLP.",
+            "claim": "Random-CV PR-AUC exceeds near-grouped PR-AUC by +0.0436 to +0.0559 in the tested LightGBM, XGBoost, Random Forest, and Tabular MLP configurations under the same nested tuning budget.",
             "evidence_result_ids": "R1, R2, R17, R25",
-            "strength": "Strong",
-            "missing_for_reviewers": "Temporal block_number holdout S3 was skipped (0% block_number coverage in X-SPIDE CSVs without BigQuery).",
+            "strength": "Strong for observed protocol differences; causal attribution unverified",
+            "missing_for_reviewers": "Each seed has OOF predictions on the same corpus, with different folds and training contexts. No common test T*, residual-similarity measurement, LSH recall audit, Jaccard sweep or cluster bootstrap. P2 exact exists only for LightGBM. S3 was skipped (0% block_number coverage); 0.90 is the recorded threshold, not an optimized choice.",
         },
         {
             "claim_id": "C2",
-            "claim": "Adding in-fold top-200 opcode bigrams (E4b) yields a statistically significant +0.0227 PR-AUC gain over clone-controlled X-SPIDE (p_Holm=0.0093), consistently confirmed across XGB (+0.0237), RF (+0.0261), and MLP (+0.0331).",
+            "claim": "Adding in-fold top-200 opcode bigrams (E4b) yields a statistically significant +0.0227 PR-AUC gain over near-grouped E1 (p_Holm=0.0093); gains also meet within-family Holm criteria in the tested XGB (+0.0237), RF (+0.0261), and MLP (+0.0331) configurations.",
             "evidence_result_ids": "R3, R4, R5, R6, R15, R18, R19, R26, R27",
             "strength": "Strong (E4b); Negative for E4c MDE",
-            "missing_for_reviewers": "Adding 15-d CFG F-GSEM (E4c: +0.0075 PR-AUC, p_Holm=0.6036) does not clear the +0.020 MDE; external PonziGuard E6 has only 10 unique Ponzi contracts (Risk R6).",
+            "missing_for_reviewers": "Adding 15-d CFG F-GSEM (E4c: +0.0075 PR-AUC, p_Holm=0.6036) does not clear the +0.020 MDE in this configuration. E6 is code-only sanity evidence with 10 unique Ponzi and wide CI; broad external generalization, other architectures, and independently audited labels remain unverified.",
         },
         {
             "claim_id": "C3",
-            "claim": "F-GSEM loop/call features (call_block_ratio, n_loops_with_call, unresolved_jump_ratio) lead F-GSEM OOF TreeSHAP across 7,446 contracts on 5/5 seeds (pairwise rho=0.9885; global rank 5-8, mean 6.2) with cross-family tree agreement.",
+            "claim": "F-GSEM loop/call features (call_block_ratio, n_loops_with_call, unresolved_jump_ratio) lead the recorded F-GSEM OOF TreeSHAP rankings across 7,446 contracts on 5/5 seeds (pairwise rho=0.9885; global rank 5-8, mean 6.2), with agreement among the tested tree models.",
             "evidence_result_ids": "R8, R9, R21, R28",
             "strength": "Strong (XAI stability); Inconclusive for RQ2b global Top-5",
-            "missing_for_reviewers": "7.06% (526/7,446) of contracts exhibit >50% unresolved indirect jumps; unigrams/bigrams occupy global Top-5, and S3 lacked creation timestamps.",
+            "missing_for_reviewers": "7.06% (526/7,446) of contracts exhibit >50% unresolved indirect jumps; unigrams/bigrams occupy global Top-5, and S3 lacked creation timestamps. SHAP stability describes fitted models, not causal mechanisms or independently verified label correctness; RQ2b remains inconclusive.",
         },
         {
             "claim_id": "C4",
-            "claim": "Vyper 0.4.3 k-of-n quorum contracts (D1/D2/D3) enforce role isolation, per-case threshold snapshots, Sybil roster isolation, tie safety, and 1-byte tamper rejection: 55 contract/evidence tests plus 6 deliverable checks pass (61 total), with 58/58 revert branches and the 3 December 250-trace confirmation.",
+            "claim": "Historical checks support the specified Vyper 0.4.3 D1/D2/D3 role isolation, threshold/roster snapshots, tie safety and 1-byte hash-tamper detection: 55 contract/evidence tests plus 6 deliverable checks passed (61 total), with 58/58 explicit assert branches and the 3 December 250-trace confirmation.",
             "evidence_result_ids": "R10, R11",
-            "strength": "Strong",
-            "missing_for_reviewers": "Testnet owner uses an EOA under demo limits rather than a Safe multisig + timelock; current JUnit confirms 61 tests with 250 fuzz traces.",
+            "strength": "Strong within recorded invariants/tests and threat model",
+            "missing_for_reviewers": "Commitments and auditor agreement do not certify ML accuracy or ground truth. Residual risks include >=k colluding/compromised auditors, EOA governance for future cases, RPC trust and off-chain evidence loss. The 61 tests and 250 traces are historical evidence, not an absolute system-safety proof.",
         },
         {
             "claim_id": "C5",
-            "claim": "Merkle batching (D3, N=100) cuts finalized gas by 99.1% vs D1 on Cancun/Arbitrum Sepolia (4,148.1 vs 484,818 gas/case), while D1.attest confirms in 10.56 s median (1 block) on Sepolia and 1.21 s on Arbitrum Sepolia.",
+            "claim": "Merkle batching (D3, N=100) cuts finalized gas by 99.1% vs D1 on Cancun/Arbitrum Sepolia (4,148.1 vs 484,818 gas/case). Separately, D1.attest receipt inclusion is 10.56 s median (1 block) on Sepolia and 1.21 s on Arbitrum Sepolia.",
             "evidence_result_ids": "R12, R13, R14, R22, R23, R29, R30",
             "strength": "Conditional (measured Sepolia gas & manual UI count)",
-            "missing_for_reviewers": "Measured Sepolia D3 N=100 costs 15,474.7 gas/case (>10k target); fork attribution is unverified. Latency n=30 (<100) makes p95 indicative; T6 manual MetaMask flow verified on 1 interactive UI case + live RPC proofs.",
+            "missing_for_reviewers": "Measured Sepolia D3 N=100 costs 15,474.7 gas/case (>10k target); fork attribution is unverified. D3 accumulation/full-pipeline latency is unmeasured. D1.attest latency n=30/network (<100) makes p95 indicative; manual MetaMask UI remains 1/5, distinct from RPC/local diagnostics. Testnet fees do not establish mainnet cost.",
         },
     ]
     write(

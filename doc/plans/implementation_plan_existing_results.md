@@ -10,6 +10,8 @@ File này là kế hoạch thực hiện. Các checkbox là công việc dự ki
 
 **Cập nhật Phase 1, 07/12/2026:** người dùng tiếp tục yêu cầu triển khai và commit Phase 1. Đã chốt phạm vi, ba nhóm đóng góp, năm verdict và bảng protocol × model family có locator CSV; xem [hồ sơ Phase 1 và Gate P1](phase1_execution.md). P1.1–P1.6 hoàn tất, các phase 2–8 chưa triển khai. Baseline/kết quả thực nghiệm gốc được giữ nguyên; kiểm tra mới được lưu tách khỏi hồ sơ lịch sử.
 
+**Cập nhật Phase 2, 07/12/2026:** người dùng yêu cầu triển khai và commit Phase 2. Đã hiệu chỉnh C1–C5 và nguồn sinh theo bằng chứng, giữ số liệu/IDs/kết luận thống kê; xem [hồ sơ Phase 2 và Gate P2](phase2_execution.md). P2.1–P2.7 hoàn tất; 23 test artifact/thống kê đạt, preview nguồn sinh được đối chiếu số, checksum quan sát gốc giữ nguyên. Các phase 3–8 chưa triển khai; chưa xác nhận build/render hoặc gói cuối.
+
 ## 1. Quyết định phạm vi
 
 ### 1.1. Phạm vi đã được người dùng xác định
@@ -147,13 +149,13 @@ Người đọc nhận ra đây là nghiên cứu với kết quả hiện có; 
 
 ### Đầu việc
 
-- [ ] P2.1. Quét các cụm từ `clone-leakage-free`, `leak-free`, `pure clone leakage`, `causal decomposition`, `architecture-invariant` và các câu có nghĩa tương đương.
-- [ ] P2.2. Phân biệt phép kiểm tra không giao nhau của group ID với bảo đảm không có cặp near-clone bị bỏ sót.
-- [ ] P2.3. Sửa claim C1–C5 trong tài liệu và nguồn sinh, giữ Result ID, metric ID, công thức và giá trị thực nghiệm.
-- [ ] P2.4. Sửa phần mô tả có thể tái sinh overclaim trong `scripts/aggregate.py`, `scripts/build_phase8_traceability.py`, caption/label của figures nếu có và các script dựng slides.
-- [ ] P2.5. Kiểm tra comment/docstring hoặc summary prose trong `src/` có đưa claim sai vào đầu ra tương lai. Chỉ sửa nội dung mô tả cần thiết; không đổi thuật toán hay luồng train.
-- [ ] P2.6. Cập nhật strength/missing-evidence trong claim–evidence theo từng claim. Giữ kết luận thống kê hợp lệ trong cùng giao thức.
-- [ ] P2.7. Kiểm tra lại diễn giải random vs grouped: mỗi seed đều có OOF trên cùng corpus, nhưng các fold và train context khác nhau. Không viết thành hai corpus hoàn toàn khác nhau.
+- [x] P2.1. Quét các cụm từ `clone-leakage-free`, `leak-free`, `pure clone leakage`, `causal decomposition`, `architecture-invariant` và các câu có nghĩa tương đương.
+- [x] P2.2. Phân biệt phép kiểm tra không giao nhau của group ID với bảo đảm không có cặp near-clone bị bỏ sót.
+- [x] P2.3. Sửa claim C1–C5 trong tài liệu và nguồn sinh, giữ Result ID, metric ID, công thức và giá trị thực nghiệm.
+- [x] P2.4. Sửa phần mô tả có thể tái sinh overclaim trong `scripts/aggregate.py`, `scripts/build_phase8_traceability.py`, caption/label của figures nếu có và các script dựng slides.
+- [x] P2.5. Kiểm tra comment/docstring hoặc summary prose trong `src/` có đưa claim sai vào đầu ra tương lai. Chỉ sửa nội dung mô tả cần thiết; không đổi thuật toán hay luồng train.
+- [x] P2.6. Cập nhật strength/missing-evidence trong claim–evidence theo từng claim. Giữ kết luận thống kê hợp lệ trong cùng giao thức.
+- [x] P2.7. Kiểm tra lại diễn giải random vs grouped: mỗi seed đều có OOF trên cùng corpus, nhưng các fold và train context khác nhau. Không viết thành hai corpus hoàn toàn khác nhau.
 
 ### Nguồn cần đọc/sửa có chọn lọc
 

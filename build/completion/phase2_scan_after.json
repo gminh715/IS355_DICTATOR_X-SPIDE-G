@@ -1,0 +1,139 @@
+{
+  "checked_at": "2026-12-07T19:04:17.199538+07:00",
+  "keyword_hits": [
+    {
+      "path": "doc/reports/defense_qa.md",
+      "line": 46,
+      "text": "  1. Holding the 5×5 nested Optuna budget and $\\tau^*$ selection rule constant (`RQ1-S0`), moving from random splits (`E1_S0_random_5x5 = 0.9251 ± 0.0110`) to exact-clone grouping (`E1_S1_group_exact = 0.9051`) records a **`-0.0201` PR-AUC** (`-0.0300` F1) difference, and moving further to MinHash near-clone grouping (`E1 = 0.8767`) records another **`-0.0283` PR-AUC** difference (`-0.0261` F1; `E4c_S1`: `0.9104` vs `0.8842`, `+0.0261`, `SENS-S1`)—totaling **`-0.0484` PR-AUC / `-0.0561` F1** as an observed random-to-near difference. Each seed covers the same corpus OOF, but folds and training contexts differ; no common-test causal isolation was performed.",
+      "disposition": "Reviewed boundary/negative statement: causal effect is unverified or not isolated"
+    },
+    {
+      "path": "doc/reports/final_report.md",
+      "line": 57,
+      "text": "The broader LightGBM matrix also includes E0/E2/E3/E3b/E3c/E4/E4d and sensitivity configurations, including [E4c exact-grouped](../../results/E4c_S1_group_exact_folds.csv). Those additional runs do not fill the three missing P2 baseline cells. P3 uses the recorded near-clone grouping at 0.90; candidate retrieval by LSH is approximate. Group-ID separation does not establish exhaustive near-clone discovery or isolate a causal leakage effect.",
+      "disposition": "Reviewed boundary/negative statement: causal effect is unverified or not isolated"
+    },
+    {
+      "path": "doc/reports/final_report.md",
+      "line": 140,
+      "text": "Random/exact/near protocol comparisons each cover the same corpus OOF per seed but use different fold partitions and fitted training contexts; their sequential differences are descriptive. LSH finds approximate candidates, verifies exact Jaccard only for those candidates and forms connected components. Group-ID separation therefore does not establish exhaustive near-clone detection or a causal leakage effect. The recorded 0.90 threshold, historically differing from 0.85 text, has not been shown optimal. These limits do not change the paired statistical conclusions for feature variants sharing the same near-grouped folds.",
+      "disposition": "Reviewed boundary/negative statement: causal effect is unverified or not isolated"
+    },
+    {
+      "path": "doc/reports/rq1_reproduction.md",
+      "line": 24,
+      "text": "- **Possible explanations of observed deviations (not causally identified):** (1) LightGBM library evolution (`4.7.0` vs the authors' 2024/2025 notebook environment) changes exact tree split tie-breaking and `is_unbalance` calibration at fixed `threshold=0.5`; (2) the official GitHub repository stores two slightly different post-RFE feature subsets (`47` features in `1009_best_features_SHAP.ipynb` with cleared outputs vs `43` features in `2710_best_features_SHAP.ipynb`), and the paper table likely reflects either a different random seed / RFE run or threshold/post-processing not preserved verbatim in the committed notebooks.",
+      "disposition": "Reviewed boundary/negative statement: causal effect is unverified or not isolated"
+    },
+    {
+      "path": "doc/reports/rq1_reproduction.md",
+      "line": 39,
+      "text": "Adding `E1_S0_random_5x5` (`results/E1_S0_random_5x5_folds.csv`) holds the 99-feature space, 30-trial inner Optuna TPE budget, and inner OOF F1 threshold-selection rule $\\tau^*$ fixed across random, exact-clone, and near-clone protocols. Each seed produces OOF predictions on the same corpus, but folds, fitted training contexts, inner validation outcomes and selected thresholds differ. No common fixed test T* or residual-similarity analysis isolates a causal leakage effect:",
+      "disposition": "Reviewed boundary/negative statement: causal effect is unverified or not isolated"
+    },
+    {
+      "path": "doc/reports/traceability_matrix.md",
+      "line": 3,
+      "text": "Protocol differences use the same corpus with different folds/training contexts; they are descriptive, without common-test causal isolation. Historical metric IDs and source CSV/log wording are retained. Canonical CSV wording will be synchronized in completion Phase 4; numbers and IDs remain unchanged.",
+      "disposition": "Reviewed boundary/negative statement: causal effect is unverified or not isolated"
+    },
+    {
+      "path": "doc/research/CLAIM_EVIDENCE.md",
+      "line": 7,
+      "text": "| **C1** | **Random-to-near-grouped protocol comparison:** Moving to recorded MinHash grouping (`group_near`) changes PR-AUC by `-0.0484` on LightGBM (`0.9251 -> 0.8767`, 95% Welch-NB CI `[-0.0787, -0.0180]`), with differences in the same direction in the tested XGBoost (`-0.0485`), Random Forest (`-0.0559`), and Tabular MLP (`-0.0436`). | `R1` (`Tab_T1-01_published_vs_reproduced`), `R2` (`Tab_T1-01_clone_leakage`), `R17` (`Fig_T1-01_clone_leakage_by_family`), `R25` | **Strong** for observed protocol differences; causal attribution unverified | Each seed has OOF predictions on the same corpus, with different folds/training contexts. No common test T*, residual-similarity measurement, LSH recall audit, Jaccard sweep or cluster bootstrap. Group-ID separation verifies recorded groups, not exhaustive near-clone discovery. P2 exact exists only for LightGBM. S3 was not run (`0%` block coverage). The recorded `0.90` threshold, historically differing from the `0.85` text, is not an optimized choice. |",
+      "disposition": "Reviewed boundary/negative statement: causal effect is unverified or not isolated"
+    },
+    {
+      "path": "doc/research/CLAIM_EVIDENCE.md",
+      "line": 9,
+      "text": "| **C3** | **Recorded CFG attribution rankings are stable across seeds and agree among tested tree models:** Across `n = 7,446` contracts and 5 outer seeds (`42..46`), `call_block_ratio` (`0.3259 ± 0.0313`, `r_s = +0.85`), `n_loops_with_call` (`0.2411 ± 0.0313`, `r_s = +0.52`), and `unresolved_jump_ratio` (`0.1731 ± 0.0136`) rank in Top-3 `F-GSEM` on `5/5` seeds with pairwise rank stability `rho = 0.9885` (`9.6/10` Top-10 overlap across seeds) and `rho = 0.9301` (`10/10` `F-GSEM` overlap, XGB vs LGBM). | `R8` (`Tab_T2-02_shap_ranking`), `R9` (`Tab_T2-02_error_breakdown`), `R21` (`Fig_T2-02_shap_top10_gsem`), `R28` | **Strong** for observed XAI stability; **Inconclusive** for registered RQ2b | Static lookback jump resolution leaves `526/7,446` (`7.06%`) contracts with `unresolved_jump_ratio > 0.50`; the audit records `202` seed-42 false negatives without identifying unresolved jumps as their cause. Best CFG global rank is 5–8 (mean 6.2). SHAP describes fitted-model attribution, not verified causal mechanisms or label correctness. Mixed-label groups require independent auditing; S3 remains unrun. |",
+      "disposition": "Reviewed boundary/negative statement: causal effect is unverified or not isolated"
+    },
+    {
+      "path": "doc/research/CLAIM_EVIDENCE.md",
+      "line": 13,
+      "text": "Historical notes in raw/logs, `results/sensitivity_summary.csv`, `results/multi_baseline_rq1_leakage.csv` and old generated tables retain their bytes and IDs. Their causal leakage wording is interpreted as the observed protocol differences above. Sequential LightGBM differences `-0.0201` and `-0.0283` sum to `-0.0484` arithmetically; separate causal effects have not been identified.",
+      "disposition": "Reviewed boundary/negative statement: causal effect is unverified or not isolated"
+    },
+    {
+      "path": "doc/research/DEVIATIONS.md",
+      "line": 21,
+      "text": "| 2 | 2026-11-21 | `T1-01` (`E1_S0_random_5x5`) | Compared `E0` (85/15 + 5-fold GridSearchCV on `S_full`) against `E1` (5×5 nested Optuna on `group_near`). | Added `E1_S0_random_5x5` using the *exact same* 5×5 nested Optuna + OOF `tau*` protocol on random splits (`S_code_random`). | Matches the tuning budget and threshold-selection rule across different split protocols. | Records random-to-near differences (`-0.0484` PR-AUC, `-0.0561` F1 for LightGBM) with the same direction in 4 tested families; no common-test causal isolation. |",
+      "disposition": "Reviewed boundary/negative statement: causal effect is unverified or not isolated"
+    },
+    {
+      "path": "doc/week5/report/main.tex",
+      "line": 157,
+      "text": "LSH retrieves approximate candidate pairs; exact Jaccard checks apply to those candidates before connected-component grouping. Recorded group-ID separation does not measure missed near-clone pairs or residual similarity, and connected components can join pairs transitively. The recorded 0.90 setting (historical text: 0.85) has not been optimized by a threshold sweep. Each protocol produces OOF predictions on the same corpus per seed, with different folds and fitted training contexts; sequential score differences do not isolate separate causal effects.",
+      "disposition": "Reviewed boundary/negative statement: causal effect is unverified or not isolated"
+    },
+    {
+      "path": "scripts/aggregate.py",
+      "line": 333,
+      "text": "        \"T1-01: Random-to-near-grouped PR-AUC differences (S_code_group_near E1 minus S_code_random E1_S0) across 4 tested model families (n=25 folds each, 99 features, random PR-AUC=0.1182, 95\\\\% Welch-Nadeau-Bengio CI). Same corpus, different folds and training contexts; no common-test causal isolation.\",",
+      "disposition": "Reviewed boundary/negative statement: causal effect is unverified or not isolated"
+    },
+    {
+      "path": "scripts/aggregate.py",
+      "line": 756,
+      "text": "            \"strength\": \"Strong for observed protocol differences; causal attribution unverified\",",
+      "disposition": "Reviewed boundary/negative statement: causal effect is unverified or not isolated"
+    },
+    {
+      "path": "scripts/aggregate.py",
+      "line": 771,
+      "text": "            \"missing_for_reviewers\": \"7.06% (526/7,446) of contracts exhibit >50% unresolved indirect jumps; unigrams/bigrams occupy global Top-5, and S3 lacked creation timestamps. SHAP stability describes fitted models, not causal mechanisms or independently verified label correctness; RQ2b remains inconclusive.\",",
+      "disposition": "Reviewed boundary/negative statement: causal effect is unverified or not isolated"
+    },
+    {
+      "path": "scripts/build_phase8_traceability.py",
+      "line": 245,
+      "text": "        \"Protocol differences use the same corpus with different folds/training contexts; they are descriptive, without common-test causal isolation. Historical metric IDs and source CSV/log wording are retained. Canonical CSV wording will be synchronized in completion Phase 4; numbers and IDs remain unchanged.\",",
+      "disposition": "Reviewed boundary/negative statement: causal effect is unverified or not isolated"
+    },
+    {
+      "path": "scripts/sync_week5_content.py",
+      "line": 16,
+      "text": "    (\"Clone-Leakage-Free\", \"Clone-Aware\"),",
+      "disposition": "Legacy input match key; replacement output calibrated and exercised in preview"
+    },
+    {
+      "path": "scripts/sync_week5_content.py",
+      "line": 17,
+      "text": "    (\"clone-leakage-free\", \"clone-aware\"),",
+      "disposition": "Legacy input match key; replacement output calibrated and exercised in preview"
+    },
+    {
+      "path": "scripts/sync_week5_content.py",
+      "line": 22,
+      "text": "    (\"Isolate pure clone leakage\", \"Compare clone-aware protocols\"),",
+      "disposition": "Legacy input match key; replacement output calibrated and exercised in preview"
+    },
+    {
+      "path": "scripts/sync_week5_content.py",
+      "line": 23,
+      "text": "    (\"Pure clone leakage isolated\", \"Observed random/near difference\"),",
+      "disposition": "Legacy input match key; replacement output calibrated and exercised in preview"
+    },
+    {
+      "path": "scripts/sync_week5_content.py",
+      "line": 24,
+      "text": "    (\"pure clone leakage\", \"observed random/near difference\"),",
+      "disposition": "Legacy input match key; replacement output calibrated and exercised in preview"
+    },
+    {
+      "path": "src/models/run_phase2.py",
+      "line": 259,
+      "text": "        f\"Because `E0` and `E1` differ in tuning protocol, fold count (5 vs 25), and thresholding alongside split grouping, this `{pr_drop:+.4f}` shift reflects the combined transition to nested grouped evaluation; sensitivity `S1` (`E1_S1_group_exact` vs `E1`) records the exact-to-near difference (`-0.0283` PR-AUC, `-0.0261` F1) under matched 5×5 nested tuning budgets. Each seed covers the same corpus OOF, but folds/training contexts differ; no common-test causal isolation is established.\"",
+      "disposition": "Reviewed boundary/negative statement: causal effect is unverified or not isolated"
+    },
+    {
+      "path": "src/models/run_phase4_experiments.py",
+      "line": 403,
+      "text": "        notes=\"random 5x5 nested vs group_near 5x5 nested under identical Optuna+tau* protocol (observed random-to-near difference; same corpus, different fold/training contexts; no common-test causal isolation)\",",
+      "disposition": "Reviewed boundary/negative statement: causal effect is unverified or not isolated"
+    }
+  ],
+  "unsupported_active_assertions_after_review": 0,
+  "scope": "Semantic review of maintained prose and used generators. Historical archives/raw/logs, exact IDs and old generated result snapshots are preserved; see CLAIM_EVIDENCE annotation. Original editable PPTX is interpreted through the checked updater/sync pipeline; Phase 3 owns its overall synchronization."
+}

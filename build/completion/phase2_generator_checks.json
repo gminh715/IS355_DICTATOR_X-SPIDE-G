@@ -1,0 +1,20 @@
+{
+  "checked_at": "2026-12-07T19:03:44.980767+07:00",
+  "status": "PASS",
+  "claim_ids_and_evidence_locators_preserved": 5,
+  "claim_numeric_tokens_preserved": true,
+  "t1_numeric_tables_unchanged": 2,
+  "t1_processed_bytes_unchanged_in_preview": true,
+  "traceability_rows_numeric_values_ids_and_provenance_unchanged": 44,
+  "research_python_sources_with_unchanged_computational_ast": [
+    "src/data/audit.py",
+    "src/data/pipeline.py",
+    "src/features/bigram.py",
+    "src/models/tuning.py",
+    "src/models/run_phase2.py",
+    "src/models/run_phase4_experiments.py"
+  ],
+  "slide_preview_count": 23,
+  "slide_preview_forbidden_claim_hits": 0,
+  "scope": "Preview generations only under build/completion/phase2_preview; source PPTX, canonical results/builds and original observations untouched. No experiments or visual/render review."
+}

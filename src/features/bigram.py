@@ -1,4 +1,4 @@
-"""Consecutive opcode bigram extraction and leak-free top-k vectorization (F-BIGRAM)."""
+"""Consecutive opcode bigram extraction and training-fold top-k vectorization (F-BIGRAM)."""
 
 from __future__ import annotations
 
