@@ -1,6 +1,6 @@
 """Focused Open XML edits preserving the original editable PowerPoint package.
 
-The final deck is rendered and reviewed with Artifact Tool. Native tables,
+The final deck is exported with PowerPoint and reviewed as PNGs. Native tables,
 speaker notes, theme resources, and all original image placements are retained.
 """
 from __future__ import annotations
@@ -64,7 +64,7 @@ def main():
         "R1–R30":"R1–R31",
         "30 traceable artifacts linking slide numbers to raw CSVs and commits":"31 manifest entries; R31 adds five-case local stage timing (see repository)",
         "30 MANIFEST ENTRIES":"31 MANIFEST ENTRIES",
-        "No inline comments in returned 4_DICTATOR_IS355_Week4.docx; 7 pre-M2/M3 internal audit upgrades tracked below.":"7 Dec update: three feedback PDFs are archived. The seven items below are earlier internal audits; formal response remains pending.",
+        "No inline comments in returned 4_DICTATOR_IS355_Week4.docx; 7 pre-M2/M3 internal audit upgrades tracked below.":"7 Dec: FB-01..FB-24 response is in doc/reports/feedback_response.md. The seven items below are earlier internal audits.",
         "7 internal audit upgrades resolved pre-M2/M3 · Milestones M1–M4":"Internal audit actions and milestone evidence",
         "25 Hypothesis traces":"250 Hypothesis traces" if args.fuzz_complete else "25 Hypothesis traces",
         "250 / 25 traces":"250 / 250 traces" if args.fuzz_complete else "250 / 25 traces",

@@ -1,0 +1,125 @@
+[
+  {
+    "checked_at": "2026-12-07T20:12:18.320199+07:00",
+    "command": [
+      "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+      "-B",
+      "scripts/prepare_week5_release.py",
+      "--kit-only"
+    ],
+    "cwd": "C:\\Users\\minhg\\Desktop\\Blockchain",
+    "scope": "Stage final kit, preserve reviewed PDF",
+    "exit_code": 0,
+    "stdout": "Staged portable results kit under build/week5/.\n",
+    "stderr": ""
+  },
+  {
+    "checked_at": "2026-12-07T20:12:19.396132+07:00",
+    "command": [
+      "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+      "-B",
+      "scripts/reproduce_all.py",
+      "--validate-only"
+    ],
+    "cwd": "C:\\Users\\minhg\\Desktop\\Blockchain\\build\\week5\\is355-week5-results",
+    "scope": "Manifest-only from inside the portable kit",
+    "exit_code": 0,
+    "stdout": "Validated 31 manifest entries (0 missing, 0 example files).\n",
+    "stderr": ""
+  },
+  {
+    "checked_at": "2026-12-07T20:12:20.370705+07:00",
+    "command": [
+      "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+      "-B",
+      "scripts/build_week5_submission.py",
+      "--package-only"
+    ],
+    "cwd": "C:\\Users\\minhg\\Desktop\\Blockchain",
+    "scope": "Package reviewed bytes with actual-source provenance",
+    "exit_code": 0,
+    "stdout": "Created C:\\Users\\minhg\\Desktop\\Blockchain\\build\\week5\\4_DICTATOR_IS355_Week5.zip (5,508,989 bytes)\n",
+    "stderr": ""
+  },
+  {
+    "checked_at": "2026-12-07T20:12:20.743290+07:00",
+    "command": [
+      "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+      "-B",
+      "scripts/check_documentation.py"
+    ],
+    "cwd": "C:\\Users\\minhg\\Desktop\\Blockchain",
+    "scope": "Canonical documentation links and LaTeX assets",
+    "exit_code": 0,
+    "stdout": "PASS: local documentation links and LaTeX assets exist.\n",
+    "stderr": ""
+  },
+  {
+    "checked_at": "2026-12-07T20:12:21.819756+07:00",
+    "command": [
+      "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+      "-B",
+      "scripts/reproduce_all.py",
+      "--validate-only"
+    ],
+    "cwd": "C:\\Users\\minhg\\Desktop\\Blockchain",
+    "scope": "Canonical manifest-only validation",
+    "exit_code": 0,
+    "stdout": "Validated 31 manifest entries (0 missing, 0 example files).\n",
+    "stderr": ""
+  },
+  {
+    "checked_at": "2026-12-07T20:12:33.900799+07:00",
+    "command": [
+      "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-m",
+      "pytest",
+      "tests/stats",
+      "tests/models/test_phase2_outputs.py",
+      "tests/models/test_phase4_outputs.py",
+      "tests/models/test_multi_baseline_outputs.py",
+      "tests/data/test_phase1_outputs.py",
+      "tests/contracts/test_phase7_outputs.py",
+      "tests/test_phase8_deliverables.py",
+      "tests/test_submission_provenance.py",
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "--disable-warnings"
+    ],
+    "cwd": "C:\\Users\\minhg\\Desktop\\Blockchain",
+    "scope": "38 selected statistics/saved-output/source/provenance tests; no research fixtures",
+    "exit_code": 0,
+    "stdout": "......................................                                   [100%]\n38 passed in 8.78s\n",
+    "stderr": ""
+  },
+  {
+    "checked_at": "2026-12-07T20:12:35.520552+07:00",
+    "command": [
+      "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+      "-B",
+      "scripts/verify_week5_consistency.py",
+      "--raw-baseline",
+      "build/completion/raw_baseline.json"
+    ],
+    "cwd": "C:\\Users\\minhg\\Desktop\\Blockchain",
+    "scope": "Final PDF/PPTX/kit/ZIP/provenance and original baseline consistency",
+    "exit_code": 0,
+    "stdout": "PASS: 51 cross-artifact consistency checks; C01-C09 resolved.\n",
+    "stderr": ""
+  },
+  {
+    "checked_at": "2026-12-07T20:12:35.738313+07:00",
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "cwd": "C:\\Users\\minhg\\Desktop\\Blockchain",
+    "scope": "Whitespace check",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "warning: in the working copy of 'doc/week5/report/main.tex', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'scripts/build_week5_submission.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'scripts/prepare_week5_release.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'scripts/update_week5_slides.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'scripts/verify_week5_consistency.py', LF will be replaced by CRLF the next time Git touches it\n"
+  }
+]

@@ -15,6 +15,11 @@ import zipfile
 from pathlib import Path
 import xml.etree.ElementTree as E
 
+try:
+    from .submission_provenance import validate_source, validate_paper, validate_slide_export, validate_visual_review
+except ImportError:
+    from submission_provenance import validate_source, validate_paper, validate_slide_export, validate_visual_review
+
 ROOT = Path(__file__).resolve().parents[1]
 PAPER = ROOT / "build/week5/report"
 FINAL = ROOT / "build/week5"
@@ -99,8 +104,21 @@ def main():
             check(all(source.read(n) == (PAPER / n).read_bytes() for n in source.namelist()), "Packaged LaTeX sources match current paper")
         tag = re.search(r"\\newcommand\{\\repotag\}\{([^}]+)\}", tex).group(1)
         check(receipt["release_tag"] == tag, "Submission tag agrees with paper source metadata")
-        head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-        check(receipt["source_commit"] == head, "Packaged source commit matches repository HEAD")
+        provenance = json.loads(z.read("SOURCE_PROVENANCE.json"))
+        snapshot = provenance["source_snapshot"]
+        validate_source(ROOT, snapshot)
+        check(receipt["source_commit"] == snapshot["base_commit"] and receipt["source_snapshot_sha256"] == snapshot["sha256"], "Commit base and actual source snapshot are explicit and consistent")
+        check(receipt["source_tree_dirty"] == snapshot["dirty"], "Build-time dirty state retained, independent of later commit status")
+        validate_paper(PAPER, provenance["report_build"])
+        check(provenance["visual_review"]["report_pages"] == provenance["report_build"]["pages"], "Visual review covers the compiled report page count")
+        validate_slide_export(FINAL / "4_DICTATOR_IS355_Week5_Slides.pptx", FINAL / "4_DICTATOR_IS355_Week5_Slides.pdf", provenance["slide_export"])
+        validate_visual_review(PAPER / "main.pdf", FINAL / "4_DICTATOR_IS355_Week5_Slides.pptx", FINAL / "4_DICTATOR_IS355_Week5_Slides.pdf", provenance["visual_review"])
+        check(True, "Compiled report, current PPTX/PDF export and full visual review match packaged bytes")
+        with zipfile.ZipFile(io.BytesIO(z.read("4_DICTATOR_IS355_Week5_Results_Kit.zip"))) as kit:
+            kit_root = FINAL / "is355-week5-results"
+            expected = {p.relative_to(kit_root).as_posix() for p in kit_root.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
+            check(kit.testzip() is None and set(kit.namelist()) == expected and all(kit.read(n) == (kit_root / n).read_bytes() for n in kit.namelist()), "Portable kit ZIP matches complete current staged kit")
+            check(all(p.read_bytes() == (kit_root / p.relative_to(ROOT)).read_bytes() for sub in ("doc/design", "doc/research", "doc/reports", "doc/plans", "doc/guides") for p in (ROOT / sub).rglob("*") if p.is_file()), "Portable kit documentation matches canonical sources")
     if args.raw_baseline:
         check(all(hashlib.sha256((ROOT / p).read_bytes()).hexdigest() == digest for p, digest in json.loads(args.raw_baseline.read_text()).items()), "All original raw observations remain byte-for-byte unchanged")
     print(f"PASS: {len(checks)} cross-artifact consistency checks; C01-C09 resolved.")

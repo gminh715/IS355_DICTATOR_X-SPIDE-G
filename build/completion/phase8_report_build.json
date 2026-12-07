@@ -1,0 +1,28 @@
+{
+  "inputs": {
+    "figures/Fig_T1-01_clone_leakage_by_family.pdf": "03b327db439ee26b6e1142e1622d96fc9dffaca52ae9d329b1ce1a9e192c76eb",
+    "figures/Fig_T1-02_pr_auc_by_method.pdf": "35c482dd21255e4aa859ae2381042b43d35b4083af0e9d3e311af1803d5d6b13",
+    "figures/Fig_T2-02_shap_top10_gsem.pdf": "8b10e9bd6467d0f15a040afd38ca6b9637ecce6fff04907bd89586507411ce0f",
+    "figures/Fig_T5-01_gas_per_record.pdf": "c5a013a7de969eeb9e57a28d7d6a036529809dcc0be7728e09c267d8daaa9f05",
+    "llncs.cls": "e9894c92191fcd195eef3120a36d2f75b52030eadcbdc3ce1463179746526e6a",
+    "main.tex": "5fec5095715ad99042ed0b9a37ed3910989cef724acdfca82a6f31efcb81c622",
+    "references.bib": "47b8873d4be4fd3b46df81bc0890d366fe807abc0cc6d09fb39e5798eb1d03d5",
+    "release-info.tex": "04c22672ceb73a96560e9971b7a24da11be81c0e663593fdcb86d5d2b79b7072",
+    "splncs04.bst": "f36c3a17e5304a692706359aafa9de709395a085e579eb47c027095aeaa35174"
+  },
+  "pdf_sha256": "0b7590a20793352cdeae8d4b71ae2b87e1b20e660fd283a20120d3378cef1102",
+  "pages": 15,
+  "references_resolved": true,
+  "driver": ".agents/skills/latex-paper-en/scripts/compile.py",
+  "driver_sha256": "69f04e61cd961af582d948bc8cfea7279539d6aeab7e18a273c6eb297e892b78",
+  "command": [
+    "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+    "-B",
+    "C:\\Users\\minhg\\Desktop\\Blockchain\\.agents\\skills\\latex-paper-en\\scripts\\compile.py",
+    "C:\\Users\\minhg\\Desktop\\Blockchain\\build\\week5\\report\\main.tex",
+    "--recipe",
+    "pdflatex-bibtex"
+  ],
+  "exit_code": 0,
+  "shell_escape": false
+}

@@ -1,0 +1,49 @@
+{
+  "checked_at": "2026-12-07T20:12:20.398303+07:00",
+  "status": "PASS",
+  "files": {
+    "build/week5/4_DICTATOR_IS355_Week5_Report.pdf": {
+      "sha256": "0b7590a20793352cdeae8d4b71ae2b87e1b20e660fd283a20120d3378cef1102",
+      "bytes": 651978
+    },
+    "build/week5/4_DICTATOR_IS355_Week5_Slides.pptx": {
+      "sha256": "c6d9c4d96656b9fbe1b20281746801b59dfb7e8d1247c74c517af2e2870eb4da",
+      "bytes": 735399
+    },
+    "build/week5/4_DICTATOR_IS355_Week5_Slides.pdf": {
+      "sha256": "0061660ccc09fb128ed3d5cab44a4e54aa5d2aa7387c78049047a9537c7a4ddd",
+      "bytes": 955547
+    },
+    "build/week5/4_DICTATOR_IS355_Week5_Report_LaTeX.zip": {
+      "sha256": "d2063614eaf011b6f77ec256f1129a4fbed75b6c321376f8cf1d73b4b84fbfc4",
+      "bytes": 208610
+    },
+    "build/week5/4_DICTATOR_IS355_Week5_Results_Kit.zip": {
+      "sha256": "438c2d85175077a069dc7bc4be9bc094c7314e8b52e75346623b215022066aa2",
+      "bytes": 2103211
+    },
+    "build/week5/4_DICTATOR_IS355_Week5.zip": {
+      "sha256": "bfec0b84134a9b3bb93b3aa38c5ee6f8c70acceb08457665d35b572846ac6861",
+      "bytes": 5508989
+    },
+    "build/week5/SOURCE_PROVENANCE.json": {
+      "sha256": "2bb8dcd401b8cf6d3678aa5a83751ebf9e5c14d4927cbb7eed934ab792c74185",
+      "bytes": 58822
+    },
+    "build/week5/FEEDBACK_RESPONSE.md": {
+      "sha256": "d4dae22fac9b67315f7526d42cbfcc5865a8c958a631ac04976a4a5b4c3f3c15",
+      "bytes": 26397
+    },
+    "build/week5/BUILD_RECEIPT.json": {
+      "sha256": "c9fce9b6da22e2a6ad91b191834204fc915a054f6b2e771c26fb5c732a2cfe07",
+      "bytes": 1561
+    }
+  },
+  "source_base_commit": "b0120bf6927ee993021cfb79e09833435f91455d",
+  "source_snapshot_sha256": "d503b6ad5cf15ed72bc925cdff98d7d63cb84473b2193a9af12d0dc69a5667d5",
+  "source_tree_dirty_at_package": true,
+  "submission_manifest_sha256": "23553d681cdddc3561743ab32aec41cf4f7ff7ea7cc1cf847e044c1e5f5823b5",
+  "report_pages": 15,
+  "slides": 23,
+  "role": "External final-file receipt to avoid self-referential ZIP hashes; generated binaries remain local ignored outputs."
+}

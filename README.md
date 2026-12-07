@@ -12,7 +12,7 @@ The current version completes the LNCS course report and its supporting artifact
 
 Artifact completion is assessed through traceability, numerical consistency, preservation, verification, and synchronized deliverables. The historical hypothesis verdicts remain RQ1/RQ2b **inconclusive**, RQ2a/RQ3a **supported**, and RQ3b **rejected** under their registered criteria. See the report's [scope and verdicts](doc/reports/final_report.md#version-scope-contributions-and-completion) and [protocol-by-model coverage](doc/reports/final_report.md#completed-protocol-and-model-coverage); P2 exact has recorded baseline results for LightGBM only.
 
-The [current evidence status](doc/research/evidence_status.md) distinguishes historical checks from completion checks: S3 was not run (0% creation-block coverage), manual UI remains 1/5, and the 25-trace and 250-trace fuzz records are separate runs. Frozen EIP-8037 annotations do not verify the cause of measured Sepolia gas. Claim/traceability prose is regenerated with unchanged numerical results; final PDF/render/package verification remains open.
+The [current evidence status](doc/research/evidence_status.md) distinguishes historical checks from completion checks: S3 was not run (0% creation-block coverage), manual UI remains 1/5, and the 25-trace and 250-trace fuzz records are separate runs. Frozen EIP-8037 annotations do not verify the cause of measured Sepolia gas. Claim/traceability prose is regenerated with unchanged numerical results; final PDF/render/package verification passed in [completion Phase 8](doc/plans/phase8_execution.md) (15 LNCS pages, 23 slides). The [handoff and SHA-256 receipt](build/completion/phase8_artifacts.json) identifies the current local submission bytes.
 
 ## Quick start
 

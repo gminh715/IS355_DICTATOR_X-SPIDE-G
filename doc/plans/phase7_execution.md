@@ -69,3 +69,7 @@ Chỉ thêm ma trận/hồ sơ và cập nhật documentation index, plan, phầ
 **Đạt cho sản phẩm ma trận và P7.1–P7.5/P7.6a**: các nhóm góp ý có phản hồi, locator và quyết định scope; thiếu bằng chứng được ghi cụ thể. **Chưa đóng nghiệm thu tổng thể Phase 7** do P7.6b phụ thuộc sản phẩm cuối Phase 8. Bảng nguồn/bàn giao trong matrix đã chuẩn bị điểm cập nhật cho report, slides, kit và ZIP; không liên kết binary cũ hoặc file chưa được xác minh.
 
 Phase 8 còn mở với build/render/page limit, provenance dirty/source hashes, portable-kit validation và ZIP consistency. Các thực nghiệm, gói e0, systematic literature audit và UI repetitions nằm ngoài phạm vi hoặc chưa xác minh như từng dòng, không tự đổi trạng thái khi đóng gói thành công. Không chạy training, gas/fuzz suite, collector, RPC, deployment, ký ví hoặc package trong lượt này.
+
+## Đóng phụ thuộc Phase 8 — 07/12/2026
+
+Các trạng thái còn mở phía trên ghi đúng thời điểm kết thúc Phase 7 và giữ nguyên như hồ sơ lịch sử. Sau đó [Phase 8](phase8_execution.md) đã dựng/render/đọc đủ report 15 trang và 23 slide, kiểm tra kit/ZIP/provenance và giữ nguyên baseline. [Ma trận hiện hành](../reports/feedback_response.md#liên-kết-nguồn-và-bàn-giao-sau-phase-8) bổ sung locator thật cùng [SHA-256 cuối](../../build/completion/phase8_artifacts.json), chuyển FB-24 thành Đã xử lý. P7.6b/P7.6 đã đóng. Các receipts Phase 7 không bị ghi lại; trạng thái thống kê cũ vẫn là snapshot lịch sử.

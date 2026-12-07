@@ -165,6 +165,9 @@ def synchronize_content(node, part):
         if ident is not None:
             shapes[ident.get("id")] = shape
 
+    if slide == 1:
+        set_text(shapes["7"], text(shapes["7"]).replace("04 Dec 2026", "07 Dec 2026"))
+
     if slide == 6:
         rows = list(csv.DictReader((ROOT / "results/raw/T1-01_runs.csv").open(encoding="utf-8-sig")))
         keys = ("scenario_id", "method", "config_id", "seed", "fold", "dataset", "split", "model_family")
@@ -181,12 +184,19 @@ def synchronize_content(node, part):
             if "~3.8x Sepolia state gas" in text(p):
                 set_text(p, "Measured Sepolia: higher gas; fork cause unverified.")
 
+    if slide == 9:
+        set_text(shapes["14"], "TOP-5 GATE NOT MET")
+
     if slide == 10:
+        set_text(shapes["3"], "RQ3b REJECTED (Sepolia)")
+        set_text(shapes["14"], "RQ3b REJECTED")
         set_text(shapes["16"], "D1 full case: 484,818 / 1,881,226 gas. D2 compact case + events: 352,063 / 1,220,763. D3 root + proofs (N=100): 4,148.10 / 15,474.70 gas/case. Order: Cancun / Sepolia; see notes for dependencies and verification.")
         set_text(shapes["17"], "D1.attest receipt: 10.560s Sepolia / 1.212s Arb (n=30/network). D3 wait-to-N and full latency unmeasured; UI 1/5. RQ3b rejected.")
         set_text(shapes["19"], "[R12,R13,R22,R23,R29,R30] Merkle view: 36,993-42,110 est. gas/call (Cancun); fork attribution unverified")
 
     if slide == 11:
+        set_text(shapes["15"], "States (k=2/3)")
+        set_text(shapes["18"], "Fuzz violations")
         table = shapes["19"].find(".//a:tbl", NS)
         for row in table.findall("a:tr", NS):
             cells = row.findall("a:tc", NS)
@@ -200,6 +210,30 @@ def synchronize_content(node, part):
         for p in shapes["21"].findall(".//a:p", NS):
             if "13.88 ms med" in text(p):
                 set_text(p, "Why: Full extraction 13.88 ms median / 50.84 ms p95 (n=7,446, 0 errors). F-GSEM alone: 5.59 ms median. E6 has 10 unseen Ponzis (Risk R6).")
+
+    if slide == 13:
+        set_text(shapes["3"], "FIVE REGISTERED VERDICTS")
+
+    if slide == 16:
+        set_text(shapes["4"], "Five claims: evidence strengths, limits and possible extensions")
+        set_text(shapes["13"], "MEASUREMENT BOUNDARIES")
+        for paragraph in shapes["14"].findall(".//a:p", NS):
+            value = text(paragraph)
+            if "Q1" in value:
+                set_text(paragraph, "D3: Sepolia N=100 fails; N>=155 is a derived crossover")
+            elif "Q2" in value:
+                set_text(paragraph, "E4c: non-significant incremental gain; retain the negative result")
+        for table in node.findall(".//a:tbl", NS):
+            for row in table.findall("a:tr", NS):
+                cells = row.findall("a:tc", NS)
+                if not cells:
+                    continue
+                if text(cells[0]) == "C1":
+                    set_text(cells[4], "Common test / residual similarity; S3 not run")
+                elif text(cells[0]) == "C4":
+                    set_text(cells[4], "Governance, key and data availability risks")
+                elif text(cells[0]) == "C5":
+                    set_text(cells[4], "D3 full latency unmeasured; N>=155 derived")
 
     if slide == 17:
         table = shapes["9"].find(".//a:tbl", NS)

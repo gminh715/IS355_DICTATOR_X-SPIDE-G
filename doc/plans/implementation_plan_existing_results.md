@@ -300,9 +300,9 @@ Tạo `doc/reports/feedback_response.md` và liên kết từ documentation inde
 - [x] P7.3. Phân biệt xử lý bằng sửa diễn giải với bổ sung thực nghiệm. Không ghi “đã khắc phục clone leakage” khi chỉ đổi thuật ngữ.
 - [x] P7.4. Ghi lại các nhận xét cần hiệu chỉnh theo repo: P2 chưa đủ bốn họ; có giải thích lịch sử ngưỡng; đã khảo sát một phần lệch F1; đã có threat model; đã có near-clone dedup dữ liệu ngoài.
 - [x] P7.5. Ghi thiếu script thu thập “đi kèm” như hiện trạng bàn giao, không tự triển khai script ngoài phạm vi.
-- [ ] P7.6. Đối chiếu toàn bộ ma trận với code/tài liệu sau Phase 6 và bổ sung liên kết đến sản phẩm cuối khi Phase 8 xong.
+- [x] P7.6. Đối chiếu toàn bộ ma trận với code/tài liệu sau Phase 6 và bổ sung liên kết đến sản phẩm cuối khi Phase 8 xong.
 - [x] P7.6a. Đã đối chiếu ma trận với nguồn sau Phase 6; bảng bàn giao liên kết nguồn canonical và chỉ rõ trạng thái chờ của binary/kit/ZIP.
-- [ ] P7.6b. Sau Phase 8, bổ sung locator/hash sản phẩm cuối đã render/verify, cập nhật FB-24 và đóng P7.6. Không dùng release cũ hoặc đường dẫn dự kiến để đánh dấu hoàn tất.
+- [x] P7.6b. Sau Phase 8, bổ sung locator/hash sản phẩm cuối đã render/verify, cập nhật FB-24 và đóng P7.6. Không dùng release cũ hoặc đường dẫn dự kiến để đánh dấu hoàn tất.
 
 ### Mẫu một dòng
 
@@ -341,7 +341,10 @@ Mỗi nhóm góp ý được trả lời và truy được về bằng chứng h
 # Stage hai thư mục generated; script có xóa/tạo lại staging do nó sở hữu.
 .\.venv\Scripts\python.exe scripts/prepare_week5_release.py
 .\.venv\Scripts\python.exe scripts/update_week5_slides.py --fuzz-complete
-.\.venv\Scripts\python.exe scripts/build_week5_submission.py
+.\.venv\Scripts\python.exe scripts/build_week5_submission.py --compile-only
+# Xuất PDF/PNG từ PPTX hiện tại và đọc đủ report/slides; tạo visual-review receipt.
+# Xem doc/week5/README.md và hồ sơ Phase 8 cho lệnh/receipt thực tế.
+.\.venv\Scripts\python.exe scripts/build_week5_submission.py --package-only
 
 # Baseline phải đã được tạo ở Phase 0, không lấy baseline sau chỉnh sửa.
 .\.venv\Scripts\python.exe scripts/verify_week5_consistency.py --raw-baseline build/completion/raw_baseline.json
@@ -351,16 +354,16 @@ Mỗi nhóm góp ý được trả lời và truy được về bằng chứng h
 
 ### Kiểm tra trực quan
 
-- [ ] P8.1. Đọc đủ các trang báo cáo sau build: không cắt chữ, tràn bảng, figure mờ hoặc caption sai phép đo.
-- [ ] P8.2. Kiểm tra abstract và conclusion bằng mắt sau xuất PDF, không chỉ đọc TeX.
-- [ ] P8.3. Đọc toàn bộ slides: cùng tiêu đề/phạm vi, bảng readable, số và nguồn khớp report.
-- [ ] P8.4. Giữ template LNCS, không vượt 15 trang; không còn citation/reference chưa resolve.
-- [ ] P8.5. Kiểm tra file build không còn sót binary cũ, ví dụ slide PDF optional từ bản trước. Chỉ đóng gói khi xác nhận cùng phiên bản; không đưa file cũ chỉ vì nó tồn tại.
-- [ ] P8.6. Kiểm tra portable kit đồng bộ với nguồn canonical và chạy validate-only từ bên trong kit.
+- [x] P8.1. Đọc đủ các trang báo cáo sau build: không cắt chữ, tràn bảng, figure mờ hoặc caption sai phép đo.
+- [x] P8.2. Kiểm tra abstract và conclusion bằng mắt sau xuất PDF, không chỉ đọc TeX.
+- [x] P8.3. Đọc toàn bộ slides: cùng tiêu đề/phạm vi, bảng readable, số và nguồn khớp report.
+- [x] P8.4. Giữ template LNCS, không vượt 15 trang; không còn citation/reference chưa resolve.
+- [x] P8.5. Kiểm tra file build không còn sót binary cũ, ví dụ slide PDF optional từ bản trước. Chỉ đóng gói khi xác nhận cùng phiên bản; không đưa file cũ chỉ vì nó tồn tại.
+- [x] P8.6. Kiểm tra portable kit đồng bộ với nguồn canonical và chạy validate-only từ bên trong kit.
 
 ### Provenance gói bàn giao
 
-Builder hiện gắn `source_commit=HEAD`, nhưng có thể đóng gói bytes của working tree dirty. Vì vậy phải lưu thêm trạng thái dirty và SHA-256 của source thực tế; không mô tả commit là tái tạo được toàn bộ gói khi các thay đổi chưa nằm trong commit.
+Builder trước Phase 8 gắn `source_commit=HEAD`, nhưng có thể đóng gói bytes của working tree dirty. Vì vậy phải lưu thêm trạng thái dirty và SHA-256 của source thực tế; không mô tả commit là tái tạo được toàn bộ gói khi các thay đổi chưa nằm trong commit.
 
 Nếu manifest chính chưa biểu diễn được điều đó, bổ sung trường snapshot/hash hoặc một file provenance kèm gói và cập nhật verifier tương ứng. Đây là sửa metadata đóng gói, không chỉnh run provenance lịch sử. Không tự commit/tag để làm đẹp provenance.
 
@@ -371,6 +374,8 @@ Nếu manifest chính chưa biểu diễn được điều đó, bổ sung trư�
 - Báo cáo PDF, slides editable và gói LaTeX/submission trong `build/week5/` theo convention hiện có.
 - Baseline, log kiểm tra, source snapshot hashes và execution report dưới `build/completion/`.
 - Danh sách giới hạn/chưa xác minh còn lại; không có kết quả nghiên cứu mới.
+
+Hoàn tất ngày 07/12/2026: [hồ sơ Phase 8](phase8_execution.md), [hash sản phẩm](../../build/completion/phase8_artifacts.json), [verification receipt](../../build/completion/phase8_verification.json). P7.6b/P7.6 và P8.1–P8.6 đã đóng sau build/render/kit/ZIP checks.
 
 ## 13. Bảng kiểm nghiệm thu cuối
 

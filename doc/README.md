@@ -65,3 +65,5 @@ Frozen raw observations and historical logs retain their original bytes and may 
 Use [check_documentation.py](../scripts/check_documentation.py) to check local documentation links and manuscript assets after reorganizing files.
 
 The [reproduction guide](reproducibility.md) separates artifact checks, regeneration and research execution. `scripts.run_all --mode verify` / `make verify` include E1 refitting and local gas/tests; the manifest-only command is `scripts/reproduce_all.py --validate-only` / `make validate-results`. Historical commands in archived logs are provenance, not current quick-start instructions.
+
+Current local handoff: [Phase 8 execution](plans/phase8_execution.md), [feedback response and final artifact locators](reports/feedback_response.md#liên-kết-nguồn-và-bàn-giao-sau-phase-8), and [SHA-256 receipt](../build/completion/phase8_artifacts.json).
