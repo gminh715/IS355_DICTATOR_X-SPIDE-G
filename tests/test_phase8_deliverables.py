@@ -36,7 +36,7 @@ def test_phase8_reproducibility_files_exist() -> None:
 
 def test_phase8_traceability_matrix_complete() -> None:
     csv_path = REPO_ROOT / "results" / "traceability_matrix.csv"
-    md_path = REPO_ROOT / "reports" / "traceability_matrix.md"
+    md_path = REPO_ROOT / "doc" / "reports" / "traceability_matrix.md"
     assert csv_path.exists() and md_path.exists()
 
     with csv_path.open("r", encoding="utf-8", newline="") as f:
@@ -54,9 +54,9 @@ def test_phase8_traceability_matrix_complete() -> None:
 
 
 def test_phase8_final_report_outputs() -> None:
-    md = REPO_ROOT / "reports" / "final_report.md"
-    paper_pdf = REPO_ROOT / "paper" / "main.pdf"
-    for p in (md, paper_pdf):
+    md = REPO_ROOT / "doc" / "reports" / "final_report.md"
+    lncs_source = REPO_ROOT / "doc" / "week5" / "report" / "main.tex"
+    for p in (md, lncs_source):
         assert p.exists() and p.stat().st_size > 10_000, f"Final report artifact incomplete: {p}"
 
     md_text = md.read_text(encoding="utf-8")
@@ -74,14 +74,16 @@ def test_phase8_final_report_outputs() -> None:
         assert required_section in md_text, f"Missing section in final_report.md: {required_section}"
     assert "[13]" in md_text
 
-    # Non-empty IEEE paper PDF page count check (>= 8 pages)
-    pdf_bytes = paper_pdf.read_bytes()
-    pages = re.findall(rb"/Type\s*/Page(?!s)\b", pdf_bytes)
-    assert len(pages) >= 8, f"Expected multi-page IEEE paper PDF, found {len(pages)}"
+    # The LNCS PDF is generated under build/; committed sources must be complete.
+    tex = lncs_source.read_text(encoding="utf-8")
+    assert re.search(r"\\documentclass(?:\[[^\]]*\])?\{llncs\}", tex)
+    assert r"\bibliography{references}" in tex
+    assert (lncs_source.parent / "references.bib").stat().st_size > 1_000
+    assert (lncs_source.parent / "llncs.cls").is_file()
 
 
 def test_phase8_demo_web_and_guide() -> None:
-    guide_md = REPO_ROOT / "docs" / "defi_firewall_demo_guide.md"
+    guide_md = REPO_ROOT / "doc" / "guides" / "defi_firewall_demo_guide.md"
     launcher = REPO_ROOT / "scripts" / "run_firewall_demo.py"
     dist_index = REPO_ROOT / "web" / "dist" / "index.html"
     assert guide_md.exists() and guide_md.stat().st_size > 1_000
@@ -90,7 +92,7 @@ def test_phase8_demo_web_and_guide() -> None:
 
 
 def test_phase8_defense_qa_covers_all_appendix_d_questions() -> None:
-    qa = (REPO_ROOT / "reports" / "defense_qa.md").read_text(encoding="utf-8")
+    qa = (REPO_ROOT / "doc" / "reports" / "defense_qa.md").read_text(encoding="utf-8")
     for q_header in ("### Q1.", "### Q2.", "### Q3.", "### Q4.", "### Q5.", "### Q6.", "### Q7.", "### Q8."):
         assert q_header in qa, f"Missing Appendix D defense question {q_header}"
     for metric_ref in ("STAT-E4b_vs_E1", "RQ1-03", "DATA-01", "RQ3-05", "EVD-01"):
@@ -108,7 +110,7 @@ def test_no_secrets_committed_or_staged_in_text_files() -> None:
     ]
     # Hardcoded public Anvil test accounts in test/demo scripts are allowed only in known Anvil fixtures;
     # ensure no live env secrets appear in source/report/script files.
-    scan_roots = [REPO_ROOT / "scripts", REPO_ROOT / "src", REPO_ROOT / "web" / "src", REPO_ROOT / "reports", REPO_ROOT / "docs"]
+    scan_roots = [REPO_ROOT / "scripts", REPO_ROOT / "src", REPO_ROOT / "web" / "src", REPO_ROOT / "doc"]
     for root in scan_roots:
         for p in root.rglob("*"):
             if p.is_file() and p.suffix in {".py", ".md", ".json", ".yaml", ".yml", ".toml", ".html", ".csv"}:

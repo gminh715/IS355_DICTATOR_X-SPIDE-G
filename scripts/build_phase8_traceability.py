@@ -37,7 +37,7 @@ def _git_phase_commits(repo_root: Path) -> dict[str, str]:
 
 def build_traceability_rows(repo_root: Path) -> list[dict[str, Any]]:
     commits = _git_phase_commits(repo_root)
-    audit = json.loads((repo_root / "reports" / "data_audit_summary.json").read_text(encoding="utf-8"))
+    audit = json.loads((repo_root / "results" / "data_audit_summary.json").read_text(encoding="utf-8"))
     e0 = pd.read_csv(repo_root / "results" / "E0_reproduction.csv")
     mc = pd.read_csv(repo_root / "results" / "model_comparison.csv").set_index("experiment")
     st = pd.read_csv(repo_root / "results" / "stat_tests.csv")
@@ -76,14 +76,14 @@ def build_traceability_rows(repo_root: Path) -> list[dict[str, Any]]:
     s_code_p = int(audit["s_code_ponzi"])
     s_code_total = int(sum(x["s_code"] for x in audit["coverage_table"]))
     s_code_np = s_code_total - s_code_p
-    add("Sec 4 (Data)", "DATA-01", "|S_code| size (Ponzi / non-Ponzi)", f"{s_code_total} ({s_code_p} / {s_code_np}, 100.0% S_full coverage)", "reports/data_audit_summary.json", "src/data/pipeline.py", "X-SPIDE commit dcf6027", "phase1")
-    add("Sec 4 (Data)", "DATA-02", "CBOR metadata stripped / pre-0.4.7", f"{audit['metadata_counts']['true']['total']} stripped / {audit['metadata_counts']['false']['total']} pre-0.4.7", "reports/data_audit_summary.json", "src/data/bytecode.py", "parse_hex + strip_cbor_metadata", "phase1")
+    add("Sec 4 (Data)", "DATA-01", "|S_code| size (Ponzi / non-Ponzi)", f"{s_code_total} ({s_code_p} / {s_code_np}, 100.0% S_full coverage)", "results/data_audit_summary.json", "src/data/pipeline.py", "X-SPIDE commit dcf6027", "phase1")
+    add("Sec 4 (Data)", "DATA-02", "CBOR metadata stripped / pre-0.4.7", f"{audit['metadata_counts']['true']['total']} stripped / {audit['metadata_counts']['false']['total']} pre-0.4.7", "results/data_audit_summary.json", "src/data/bytecode.py", "parse_hex + strip_cbor_metadata", "phase1")
     ce = audit["clones_exact"]
     cn = audit["clones_near"]
-    add("Sec 4 (Data)", "DATA-03", "Exact clone clusters & multi-Ponzi %", f"{ce['total_groups']} groups (max={ce['max_size']}, mixed={ce['mixed_label_groups_count']}); {ce['ponzi_in_multi']}/{ce['total_ponzi']} ({ce['ponzi_in_multi_pct']:.2f}%) Ponzi in multi-groups", "reports/data_audit_summary.json", "src/data/clones.py", "keccak256 on CBOR-stripped bytes", "phase1")
-    add("Sec 4 (Data)", "DATA-04", "MinHash group_near clusters & multi-Ponzi %", f"{cn['total_groups']} groups (max={cn['max_size']}, mixed={cn['mixed_label_groups_count']}); {cn['ponzi_in_multi']}/{cn['total_ponzi']} ({cn['ponzi_in_multi_pct']:.2f}%) Ponzi in multi-groups", "reports/data_audit_summary.json", "src/data/clones.py", "5-gram opcodes, t=0.90, 128 perms", "phase1")
+    add("Sec 4 (Data)", "DATA-03", "Exact clone clusters & multi-Ponzi %", f"{ce['total_groups']} groups (max={ce['max_size']}, mixed={ce['mixed_label_groups_count']}); {ce['ponzi_in_multi']}/{ce['total_ponzi']} ({ce['ponzi_in_multi_pct']:.2f}%) Ponzi in multi-groups", "results/data_audit_summary.json", "src/data/clones.py", "keccak256 on CBOR-stripped bytes", "phase1")
+    add("Sec 4 (Data)", "DATA-04", "MinHash group_near clusters & multi-Ponzi %", f"{cn['total_groups']} groups (max={cn['max_size']}, mixed={cn['mixed_label_groups_count']}); {cn['ponzi_in_multi']}/{cn['total_ponzi']} ({cn['ponzi_in_multi_pct']:.2f}%) Ponzi in multi-groups", "results/data_audit_summary.json", "src/data/clones.py", "5-gram opcodes, t=0.90, 128 perms", "phase1")
     pg = audit["overlap"]["ponziguard"]
-    add("Sec 4 (Data)", "DATA-05", "Cross-dataset overlap (PonziGuard / Unica)", f"Unica {audit['overlap']['unica']['address_overlap']}/182 addr; PG .bin non-overlapping remaining: {pg['ponzi_bins']['remaining_unique_hashes']} Ponzi + {pg['non_ponzi_bins']['remaining_unique_hashes']} non-Ponzi ({pg['decision']})", "reports/data_audit_summary.json", "src/data/audit.py", "Risk R6 threshold (<30 Ponzi)", "phase1")
+    add("Sec 4 (Data)", "DATA-05", "Cross-dataset overlap (PonziGuard / Unica)", f"Unica {audit['overlap']['unica']['address_overlap']}/182 addr; PG .bin non-overlapping remaining: {pg['ponzi_bins']['remaining_unique_hashes']} Ponzi + {pg['non_ponzi_bins']['remaining_unique_hashes']} non-Ponzi ({pg['decision']})", "results/data_audit_summary.json", "src/data/audit.py", "Risk R6 threshold (<30 Ponzi)", "phase1")
 
     # Sec 5/6.1: RQ1 (E0-E2 + v1.1 E1_S0 control)
     e0_grid = e0[e0["run_id"] == "E0_random5fold_99feats_gridbest_mean"].iloc[0]
@@ -136,7 +136,7 @@ def build_traceability_rows(repo_root: Path) -> list[dict[str, Any]]:
     sep_dep = dep["networks"]["sepolia"]["contracts"]
     arb_dep = dep["networks"]["arbitrum-sepolia"]["contracts"]
     add("Sec 5.4 (Contracts)", "CON-01", "Verified Sepolia & Arbitrum Sepolia v1.1 contracts", f"Sepolia D1={sep_dep['D1']['address']}, D2={sep_dep['D2']['address']}, D3={sep_dep['D3']['address']}; Arb-Sep D1={arb_dep['D1']['address']}, D3={arb_dep['D3']['address']} (all Pass - Verified)", "deployments.json", "scripts/deploy_contracts.py; scripts/verify_contracts.py", "Vyper 0.4.3 v1.1, k=2 of n=3", "v11_p4")
-    add("Sec 5.4 (Contracts)", "CON-02", "Contract test & coverage suite (v1.1 T1-T13)", "46 contract tests pass (T1-T13 + Hypothesis fuzz + revert branch coverage D1 20/20, D2 20/20, D3 18/18 = 100%, src/contracts 78%)", "reports/contract_coverage.md", "tests/contracts/*", "PyEVMBackend + Hypothesis", "v11_p4")
+    add("Sec 5.4 (Contracts)", "CON-02", "Contract test & coverage suite (v1.1 T1-T13)", "46 contract tests pass (T1-T13 + Hypothesis fuzz + revert branch coverage D1 20/20, D2 20/20, D3 18/18 = 100%, src/contracts 78%)", "doc/reports/contract_coverage.md", "tests/contracts/*", "PyEVMBackend + Hypothesis", "v11_p4")
     v1 = vectors["vectors"][0]
     add("Sec 5.5 (Evidence)", "EVD-01", "Canonical test vector 1 (xspide_00000)", f"case_id={v1['expected_case_id']}, evidence_hash={v1['expected_evidence_hash']}", "tests/evidence/vectors.json", "src/evidence/canonical.py", "Schema v1.0, 6-decimal fixed strings", "phase6")
 
@@ -230,7 +230,7 @@ def build_traceability_rows(repo_root: Path) -> list[dict[str, Any]]:
         f"rf/lgbm rho={e4c_ag['rf_vs_lgbm']['overall']['spearman_rho']:.4f} ({e4c_ag['rf_vs_lgbm']['structural_subset']['top10_overlap_count']}/10 F-GSEM); "
         f"call_block_ratio/n_loops_with_call/unresolved_jump_ratio/n_blocks_with_call/DUP|REVERT direction-consistent across LGBM/XGB/RF",
         "results/multi_baseline_shap_agreement.json",
-        "scripts/build_paper_figures.py",
+        "src/models/phase4_xai.py",
         "S_code_group_near seed=42 fold=0 (Exact TreeSHAP)",
         "working_tree",
     )
@@ -242,7 +242,7 @@ def render_traceability_md(rows: list[dict[str, Any]]) -> str:
     lines = [
         "# X-SPIDE-G Traceability Matrix",
         "",
-        "Every quantitative claim reported in `4_DICTATOR_IS355_Final_Report.{docx,pdf}`, `reports/final_report.md`, presentation slides, and `reports/defense_qa.md` maps deterministically to source artifacts, generating scripts, split/seed configurations, and Git commits below.",
+        "Every quantitative claim reported in `4_DICTATOR_IS355_Final_Report.{docx,pdf}`, `doc/reports/final_report.md`, presentation slides, and `doc/reports/defense_qa.md` maps deterministically to source artifacts, generating scripts, split/seed configurations, and Git commits below.",
         "",
         "| Section | ID | Metric / Claim | Reported Value | Source File(s) | Generating Script | Seed / Config | Commit |",
         "|---|---|---|---|---|---|---|---|",
@@ -260,7 +260,7 @@ def render_traceability_md(rows: list[dict[str, Any]]) -> str:
 def main() -> None:
     rows = build_traceability_rows(REPO_ROOT)
     csv_path = REPO_ROOT / "results" / "traceability_matrix.csv"
-    md_path = REPO_ROOT / "reports" / "traceability_matrix.md"
+    md_path = REPO_ROOT / "doc" / "reports" / "traceability_matrix.md"
     pd.DataFrame(rows).to_csv(csv_path, index=False)
     md_path.write_text(render_traceability_md(rows), encoding="utf-8")
     print(f"Generated {len(rows)} traceability entries -> {csv_path} & {md_path}")

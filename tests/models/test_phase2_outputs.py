@@ -136,7 +136,7 @@ def test_baseline_model_artifact_and_hashes() -> None:
 
 
 def test_rq1_report_exists_and_matches_card() -> None:
-    report_path = REPO_ROOT / "reports" / "rq1_reproduction.md"
+    report_path = REPO_ROOT / "doc" / "reports" / "rq1_reproduction.md"
     assert report_path.exists()
     text = report_path.read_text(encoding="utf-8")
     card = json.loads((REPO_ROOT / "models" / "baseline_v1" / "model_card.json").read_text(encoding="utf-8"))

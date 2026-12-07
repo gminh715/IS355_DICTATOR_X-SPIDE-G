@@ -256,7 +256,6 @@
   "outputs": {
     "E5_gas_csv": "results/E5_gas.csv",
     "E5_latency_csv": "results/E5_latency.csv",
-    "gas_vs_batch_png": "figures/gas_vs_batch.png",
-    "gas_vs_batch_pdf": "paper/figures/gas_vs_batch.pdf"
+    "gas_vs_batch_png": "figures/gas_vs_batch.png"
   }
 }

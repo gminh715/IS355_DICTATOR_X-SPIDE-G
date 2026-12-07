@@ -9,7 +9,7 @@ import pandas as pd
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RESULTS_DIR = REPO_ROOT / "results"
 FIGURES_DIR = REPO_ROOT / "figures"
-REPORTS_DIR = REPO_ROOT / "reports"
+REPORTS_DIR = REPO_ROOT / "doc" / "reports"
 
 EXPECTED_MAIN_FEATURES: dict[str, int | None] = {
     "E1": 99,

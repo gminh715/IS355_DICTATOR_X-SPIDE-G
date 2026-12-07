@@ -36,12 +36,9 @@ Thumbs.db
 *.tmp
 ~$*.docx
 
-# Generated submission assets, built from the tagged source
-final_report/4_DICTATOR_IS355_Week5_Report.pdf
-final_report/4_DICTATOR_IS355_Week5_Slides.pptx
-final_report/4_DICTATOR_IS355_Week5_Slides.pdf
-final_report/IS355_Week5_Report_LNCS_Template/main.pdf
-final_report/IS355_Week5_Report_LNCS_Template/release-info.tex
+# LaTeX compilation intermediates
+doc/week5/report/main.pdf
+doc/week5/report/release-info.tex
 *.aux
 *.bbl
 *.blg
@@ -50,8 +47,7 @@ final_report/IS355_Week5_Report_LNCS_Template/release-info.tex
 *.synctex.gz
 
 # Local course brief and internal work plan
-final_report/IS355_Week5_Project_Requirements_*.pdf
-final_report/IMPLEMENTATION_PLAN_WEEK5.md
+doc/archive/week5/IS355_Week5_Project_Requirements_*.pdf
 
 # Frontend dependencies (web/)
 web/node_modules/

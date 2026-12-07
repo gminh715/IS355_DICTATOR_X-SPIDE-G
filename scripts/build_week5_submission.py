@@ -10,9 +10,14 @@ import subprocess
 import zipfile
 from pathlib import Path
 
+try:
+    from .prepare_week5_release import stage_paper
+except ImportError:
+    from prepare_week5_release import stage_paper
+
 ROOT = Path(__file__).resolve().parents[1]
-FINAL = ROOT / "final_report"
-PAPER = FINAL / "IS355_Week5_Report_LNCS_Template"
+FINAL = ROOT / "build/week5"
+PAPER = FINAL / "report"
 STEM = "4_DICTATOR_IS355_Week5"
 
 
@@ -26,6 +31,7 @@ def package(commit: str) -> Path:
                 continue
             if path.suffix in {".tex", ".bib", ".cls", ".bst"} or path.name == "README.md" or path.parent.name == "figures" and path.suffix == ".pdf":
                 z.write(path, path.relative_to(PAPER).as_posix())
+    shutil.copy2(ROOT / "doc/archive/4_DICTATOR_IS355_Week4.docx", FINAL / "4_DICTATOR_IS355_Week4.docx")
     members = [report, source, FINAL / f"{STEM}_Slides.pptx", FINAL / "4_DICTATOR_IS355_Week4.docx"]
     slide_pdf = FINAL / f"{STEM}_Slides.pdf"
     if slide_pdf.exists(): members.append(slide_pdf)
@@ -36,7 +42,7 @@ def package(commit: str) -> Path:
         "report_page_limit": 15,
         "repository": "https://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G",
         "compilation": "local pdfLaTeX (Overleaf waived by the user)",
-        "evidence_boundaries": "See report Discussion and results/DEVIATIONS.md: manual UI 1/5; S3 not run; local timing diagnostics separate from live latency.",
+        "evidence_boundaries": "See report Discussion and doc/research/DEVIATIONS.md: manual UI 1/5; S3 not run; local timing diagnostics separate from live latency.",
         "files": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in members},
     }
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
@@ -55,6 +61,7 @@ def main() -> None:
     args = parser.parse_args()
     commit = args.commit or subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     if not args.package_only:
+        stage_paper()
         (PAPER / "release-info.tex").write_text("\\newcommand{\\repocommit}{" + commit[:7] + "}\n", encoding="utf-8")
         for name in ("llncs.cls", "splncs04.bst"):
             if not (PAPER / name).exists():

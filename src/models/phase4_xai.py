@@ -1048,4 +1048,14 @@ def compute_multi_baseline_shap_agreement(
 
 
 if __name__ == "__main__":
-    run_phase4_xai_and_error_analysis(Path("."))
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Generate XAI diagnostics and cross-model TreeSHAP agreement.")
+    parser.add_argument("--multi-baseline-shap", action="store_true", help="Generate only the multi-family TreeSHAP agreement JSON.")
+    args = parser.parse_args()
+    repo_root = Path(__file__).resolve().parents[2]
+    if args.multi_baseline_shap:
+        compute_multi_baseline_shap_agreement(repo_root, repo_root / "results", seed=42, fold=0)
+        print("Saved results/multi_baseline_shap_agreement.json", flush=True)
+    else:
+        run_phase4_xai_and_error_analysis(repo_root)

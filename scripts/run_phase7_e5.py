@@ -1143,9 +1143,6 @@ def run_phase7(
     lat_df.to_csv(lat_csv_path, index=False)
 
     plot_path = generate_gas_vs_batch_plot(gas_df, FIGURES_DIR / "gas_vs_batch.png")
-    paper_figs_dir = REPO_ROOT / "paper" / "figures"
-    generate_gas_vs_batch_plot(gas_df, paper_figs_dir / "gas_vs_batch.pdf")
-    generate_gas_vs_batch_plot(gas_df, paper_figs_dir / "gas_vs_batch.png")
     lat_summary = compute_latency_summary(lat_df)
 
     summary = {
@@ -1159,7 +1156,6 @@ def run_phase7(
             "E5_gas_csv": str(gas_csv_path.relative_to(REPO_ROOT).as_posix()),
             "E5_latency_csv": str(lat_csv_path.relative_to(REPO_ROOT).as_posix()),
             "gas_vs_batch_png": str(plot_path.relative_to(REPO_ROOT).as_posix()),
-            "gas_vs_batch_pdf": "paper/figures/gas_vs_batch.pdf",
         },
     }
     summary_path = RESULTS_DIR / "E5_summary.json"

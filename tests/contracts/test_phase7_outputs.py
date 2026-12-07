@@ -10,7 +10,7 @@ import pandas as pd
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RESULTS_DIR = REPO_ROOT / "results"
 FIGURES_DIR = REPO_ROOT / "figures"
-REPORTS_DIR = REPO_ROOT / "reports"
+REPORTS_DIR = REPO_ROOT / "doc" / "reports"
 
 
 def test_e5_gas_csv_contains_all_networks_variants_and_honest_verdicts() -> None:
@@ -156,10 +156,10 @@ def test_e5_summary_json_security_evidence_and_outputs() -> None:
     assert plot_path.is_file()
     assert plot_path.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
     assert plot_path.stat().st_size > 20_000
-    paper_pdf = REPO_ROOT / "paper" / "figures" / "gas_vs_batch.pdf"
-    assert paper_pdf.is_file()
-    assert paper_pdf.read_bytes()[:4] == b"%PDF"
-    assert paper_pdf.stat().st_size > 10_000
+    lncs_pdf = RESULTS_DIR / "figures" / "Fig_T5-01_gas_per_record.pdf"
+    assert lncs_pdf.is_file()
+    assert lncs_pdf.read_bytes()[:4] == b"%PDF"
+    assert lncs_pdf.stat().st_size > 10_000
 
 
 def test_rq3_report_and_no_leaked_secrets() -> None:

@@ -16,8 +16,8 @@ from pathlib import Path
 import xml.etree.ElementTree as E
 
 ROOT = Path(__file__).resolve().parents[1]
-PAPER = ROOT / "final_report/IS355_Week5_Report_LNCS_Template"
-FINAL = ROOT / "final_report"
+PAPER = ROOT / "build/week5/report"
+FINAL = ROOT / "build/week5"
 NS = {"a": "http://schemas.openxmlformats.org/drawingml/2006/main", "p": "http://schemas.openxmlformats.org/presentationml/2006/main"}
 
 
@@ -81,10 +81,12 @@ def main():
     for result, label in {"R1": "tab:rq1", "R3": "tab:rq2", "R6": "tab:multibaseline", "R7": "tab:sensitivity", "R10": "tab:security", "R11": "tab:security", "R12": "tab:gas", "R13": "tab:latency"}.items():
         check(f"Table {table_numbers[label]} " in manifest[result]["paper_use"], f"C05: {result} points to its actual LNCS table")
     check(len(manifest) == 31 and all((ROOT / r["file"]).exists() for r in manifest.values()), "Manifest has 31 existing outputs")
-    for path in [ROOT / "README.md", ROOT / "final_report/is355-week5-results/README.md"]:
+    for path in [ROOT / "README.md", ROOT / "build/week5/is355-week5-results/README.md"]:
         value = path.read_text(encoding="utf-8")
         check("16 CSV" not in value and "R1..R30" not in value and "`R1`–`R30`" not in value, f"C06: {path.relative_to(ROOT)} has no stale inventory")
-    check(all(p.read_bytes() == (PAPER / "figures" / p.name).read_bytes() for p in (ROOT / "results/figures").glob("*.pdf")), "Paper figures match canonical PDFs")
+    check(all(p.read_bytes() == (ROOT / "results/figures" / p.name).read_bytes() for p in (PAPER / "figures").glob("*.pdf")), "Packaged paper figures match canonical PDFs")
+    canonical_tex = (ROOT / "doc/week5/report/main.tex").read_text(encoding="utf-8")
+    check(tex == canonical_tex.replace("../../../results/figures/", "figures/"), "Staged manuscript matches canonical source")
     for sub in ["configs", "results/raw", "results/processed", "results/tables", "results/figures", "results/logs"]:
         check(all(p.read_bytes() == (FINAL / "is355-week5-results" / p.relative_to(ROOT)).read_bytes() for p in (ROOT / sub).rglob("*") if p.is_file() and p.name != ".gitkeep"), f"Portable mirror matches {sub}")
     with zipfile.ZipFile(FINAL / "4_DICTATOR_IS355_Week5.zip") as z:

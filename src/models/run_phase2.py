@@ -164,7 +164,7 @@ def render_rq1_report(
     s_full_len: int,
     s_code_len: int,
 ) -> str:
-    """Render reports/rq1_reproduction.md strictly from executed CSV outputs."""
+    """Render doc/reports/rq1_reproduction.md strictly from executed CSV outputs."""
     e1_sum = _summarize_cv(e1_df)
     e2_sum = _summarize_cv(e2_df)
 
@@ -172,7 +172,7 @@ def render_rq1_report(
     delta_f1 = e2_df["F1"].to_numpy() - e1_df["F1"].to_numpy()
 
     lines: list[str] = []
-    lines.append("# Phase 2 Report – RQ1 Baseline Reproduction & Clone-Leakage Analysis (`reports/rq1_reproduction.md`)")
+    lines.append("# Phase 2 Report – RQ1 Baseline Reproduction & Clone-Leakage Analysis (`doc/reports/rq1_reproduction.md`)")
     lines.append("")
     lines.append(f"- **Generated (UTC):** {datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}")
     lines.append(f"- **Commit:** `{model_card['git_commit']}`")
@@ -378,7 +378,7 @@ def run_phase2(
     print("[Phase 2.4] Saving models/baseline_v1/ and model_card.json...", flush=True)
     model_card = save_baseline_model_artifact(repo_root, df_code, X_99, e1_df)
 
-    report_path = repo_root / "reports" / "rq1_reproduction.md"
+    report_path = repo_root / "doc" / "reports" / "rq1_reproduction.md"
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(
         render_rq1_report(

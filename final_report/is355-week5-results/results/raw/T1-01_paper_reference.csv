@@ -1,2 +1,0 @@
-run_id,split_type,seed,fold,n_features,n_train,n_test,PR-AUC,ROC-AUC,F1,P,R,Accuracy,Recall@P>=0.9,tp,fp,tn,fn,train_time,delta_Accuracy,delta_P,delta_R,delta_F1,delta_ROC-AUC,notes
-published_xspide_paper,paper_reported,42,reported,47,6329,1117,,0.977,0.867,0.87,0.864,0.969,,,,,,0.0,0.0,0.0,0.0,0.0,0.0,"Pennella et al., IEEE Access 2025 [1]"

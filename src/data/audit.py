@@ -284,7 +284,7 @@ def check_cross_dataset_overlap(
 def render_data_audit_md(audit: dict[str, Any], df_s_code: pd.DataFrame) -> str:
     """Format the full Phase 1 data audit report in Markdown."""
     lines: list[str] = []
-    lines.append("# Phase 1 Data Audit Report (`reports/data_audit.md`)")
+    lines.append("# Phase 1 Data Audit Report (`doc/reports/data_audit.md`)")
     lines.append("")
     lines.append(f"- **Generated (UTC):** {audit['generated_at_utc']}")
     lines.append(f"- **Primary Corpus:** X-SPIDE (`DS_deployed_bytecode.csv`, commit `{audit['xspide_commit']}`)")

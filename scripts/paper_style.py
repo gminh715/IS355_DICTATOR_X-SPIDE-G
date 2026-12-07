@@ -1,16 +1,16 @@
 """Paper-ready figure style for IS355 projects.
 
 Use the same style for every figure so the figures can go straight into a
-conference paper (IEEE / Springer LNCS / ACM two-column or one-column layouts).
+Springer LNCS manuscript and presentation slides.
 
     from paper_style import setup, save, COLORS, MARKERS, LINES
-    fig, ax = setup("single")          # 3.5 in wide = one IEEE column
+    fig, ax = setup("lncs")            # 12.2 cm LNCS text width
     ax.plot(x, y, color=COLORS[0], marker=MARKERS[0], linestyle=LINES[0], label="Ours")
     save(fig, "Fig_T1-01_main_comparison")   # -> results/figures/*.pdf + *.png
 
 Rules applied here (see the Week 5 requirements, Part 4):
   * vector PDF for the paper + PNG at 300 dpi for slides;
-  * width fits one column (3.5 in) or two columns (7.16 in); text >= 8 pt;
+  * width fits the LNCS text block (12.2 cm); text >= 8 pt;
   * colour-blind-safe Okabe-Ito colours, always paired with a marker or a line
     style so the figure still reads in greyscale;
   * no title inside the figure (the caption carries the message).
@@ -35,7 +35,7 @@ WIDTHS_IN = {"single": 3.5, "lncs": 4.803, "double": 7.16, "slide": 6.5}
 FIG_DIR = Path(__file__).resolve().parents[1] / "results" / "figures"
 
 
-def setup(width="single", height_ratio=0.68, nrows=1, ncols=1, **kw):
+def setup(width="lncs", height_ratio=0.68, nrows=1, ncols=1, **kw):
     """Create a figure sized for a paper column. Returns (fig, ax or axes)."""
     plt.rcParams.update({
         "font.family": "serif",
@@ -55,7 +55,7 @@ def setup(width="single", height_ratio=0.68, nrows=1, ncols=1, **kw):
         "lines.linewidth": 1.2,
         "lines.markersize": 4,
         "legend.frameon": False,
-        "pdf.fonttype": 42,   # embed TrueType fonts (required by IEEE PDF eXpress)
+        "pdf.fonttype": 42,   # embed TrueType fonts for portable vector PDFs
         "ps.fonttype": 42,
         "savefig.bbox": "tight",
         "savefig.pad_inches": 0.02,

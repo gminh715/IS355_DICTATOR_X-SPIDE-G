@@ -86,8 +86,8 @@ def test_frozen_splits_partition_and_zero_leakage() -> None:
 
 
 def test_data_audit_reports_exist_and_consistent() -> None:
-    md_path = REPO_ROOT / "reports" / "data_audit.md"
-    json_path = REPO_ROOT / "reports" / "data_audit_summary.json"
+    md_path = REPO_ROOT / "doc" / "reports" / "data_audit.md"
+    json_path = REPO_ROOT / "results" / "data_audit_summary.json"
     assert md_path.exists() and md_path.stat().st_size > 500
     summary = json.loads(json_path.read_text(encoding="utf-8"))
     assert summary["s_code_ponzi"] >= 400

@@ -1,2 +1,0 @@
-scenario_id,test_id,function,case,expected,observed,passed,n_traces,run_date,source_ref,config_id,network
-T4-05,T11-fuzz-rerun-2026-12-03,all_external,250 Hypothesis multi-actor stateful sequences,0 reference/state/invariant mismatches,250 traces; property test passed; full suite 61/61 passed,True,250,2026-12-03,results/raw/T3_T4_tests.xml,Week4-250-trace-confirmation,local_pyevm

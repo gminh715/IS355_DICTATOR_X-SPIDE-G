@@ -1,7 +1,0 @@
-stage,n,mean_s,sd_s,median_s,max_s,scope
-inference_shap_cfg,5,0.3355540199932875,0.009437114414927276,0.3373968999949284,0.347080299994559,local PyEVM diagnostic; not Sepolia latency or manual UI repetitions
-canonicalization_hash,5,0.00047590000031050295,7.00144650369822e-05,0.00047080000513233244,0.0005889000021852553,local PyEVM diagnostic; not Sepolia latency or manual UI repetitions
-register_case,5,0.07206447999924422,0.003438970464821285,0.07315480000397656,0.07531149999704212,local PyEVM diagnostic; not Sepolia latency or manual UI repetitions
-attest_1,5,0.05829114000371192,0.0034500763309580746,0.0581982000003336,0.062200900007155724,local PyEVM diagnostic; not Sepolia latency or manual UI repetitions
-attest_2,5,0.05662564000231214,0.00197611355125036,0.05693269999756012,0.05862590001197532,local PyEVM diagnostic; not Sepolia latency or manual UI repetitions
-verify_exact_and_tamper,5,0.00962563999928534,0.0006156083673546505,0.009559800004353747,0.010516499998630024,local PyEVM diagnostic; not Sepolia latency or manual UI repetitions

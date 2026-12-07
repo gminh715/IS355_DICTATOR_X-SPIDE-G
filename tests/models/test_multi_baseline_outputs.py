@@ -321,22 +321,20 @@ def test_multi_baseline_stat_tests_recomputed_exact_consistency() -> None:
 
 def test_phase4_multi_baseline_figure_files_exist_and_300dpi() -> None:
     png_main = REPO_ROOT / "figures" / "multi_baseline_rq1_rq2.png"
-    png_paper = REPO_ROOT / "paper" / "figures" / "multi_baseline_rq1_rq2.png"
-    pdf_paper = REPO_ROOT / "paper" / "figures" / "multi_baseline_rq1_rq2.pdf"
+    pdf_lncs = RESULTS_DIR / "figures" / "Fig_T1-02_multi_baseline_delta.pdf"
 
-    for png_path in (png_main, png_paper):
-        assert png_path.exists(), f"Missing PNG figure: {png_path}"
-        assert png_path.stat().st_size > 10_000
-        with Image.open(png_path) as img:
-            assert img.format == "PNG"
-            width, height = img.size
-            assert width > 1500 and height > 600
-            dpi = img.info.get("dpi")
-            if dpi is not None:
-                assert dpi[0] >= 295 and dpi[1] >= 295
+    assert png_main.exists(), f"Missing PNG figure: {png_main}"
+    assert png_main.stat().st_size > 10_000
+    with Image.open(png_main) as img:
+        assert img.format == "PNG"
+        width, height = img.size
+        assert width > 1500 and height > 600
+        dpi = img.info.get("dpi")
+        if dpi is not None:
+            assert dpi[0] >= 295 and dpi[1] >= 295
 
-    assert pdf_paper.exists(), f"Missing vector PDF figure: {pdf_paper}"
-    pdf_bytes = pdf_paper.read_bytes()
+    assert pdf_lncs.exists(), f"Missing LNCS vector PDF figure: {pdf_lncs}"
+    pdf_bytes = pdf_lncs.read_bytes()
     assert len(pdf_bytes) > 5_000
     assert pdf_bytes.startswith(b"%PDF-")
 
@@ -388,7 +386,7 @@ def test_phase4_multi_baseline_shap_agreement_valid_and_consistent() -> None:
 
 def test_phase5_multi_baseline_traceability_entries_present() -> None:
     trace_csv = RESULTS_DIR / "traceability_matrix.csv"
-    trace_md = REPO_ROOT / "reports" / "traceability_matrix.md"
+    trace_md = REPO_ROOT / "doc" / "reports" / "traceability_matrix.md"
     assert trace_csv.exists() and trace_md.exists()
 
     df = pd.read_csv(trace_csv)

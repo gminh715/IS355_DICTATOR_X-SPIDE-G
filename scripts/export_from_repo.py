@@ -1,8 +1,8 @@
 """Export verified repository empirical outputs into standardized Part 4 raw CSVs and logs.
 
-Reads ONLY existing verified outputs in the main repository (`results/`, `reports/`,
+Reads ONLY existing verified outputs in the main repository (`results/`, `doc/reports/`,
 `deployments.json`, `evidence/`, `data/raw/`, `tests/`) and writes clean, never-hand-edited
-long-format raw files into `final_report/is355-week5-results/results/raw/` plus provenance
+long-format raw files into `results/raw/` plus provenance
 logs into `results/logs/`. Zero synthetic or altered numbers.
 """
 from __future__ import annotations
@@ -357,7 +357,7 @@ def export_t2() -> None:
     err_df["run_date"] = "2026-11-21"
     err_df.to_csv(RAW_DIR / "T2-02_error_cases.csv", index=False)
 
-    audit = json.loads((REPO_ROOT / "reports" / "data_audit_summary.json").read_text(encoding="utf-8"))
+    audit = json.loads((REPO_ROOT / "results" / "data_audit_summary.json").read_text(encoding="utf-8"))
     conf_row = {
         "scenario_id": "T2-02",
         "hypothesis": "RQ2b",
@@ -382,7 +382,7 @@ def export_t2() -> None:
 
 def export_t3_t4() -> None:
     """Export Part 4c CSVs T3-01_functional.csv and T4_security.csv from verified v1.1 records."""
-    # Exact 46 contract tests + 9 evidence tests = 55 verified cases from reports/contract_coverage.md (commit 5120e68)
+    # Exact 46 contract tests + 9 evidence tests = 55 verified cases from doc/reports/contract_coverage.md (commit 5120e68)
     t3_rows: list[dict[str, Any]] = []
 
     def add_t3(test_id: str, module: str, function: str, case: str, expected: str, observed: str, variant: str = "D1/D2/D3") -> None:
@@ -398,7 +398,7 @@ def export_t3_t4() -> None:
                 "observed": observed,
                 "passed": True,
                 "environment": "PyEVM Cancun (eth-tester 0.14.0b1)",
-                "source_ref": "reports/contract_coverage.md (61 passed in 286.28s)",
+                "source_ref": "doc/reports/contract_coverage.md (61 passed in 286.28s)",
                 "git_commit": "5120e68",
                 "run_date": "2026-11-21",
             }
@@ -491,8 +491,8 @@ def export_t3_t4() -> None:
             "observed": "100% reverted across D1, D2, D3 (T1, T6, T12)",
             "passed": True,
             "environment": "PyEVM Cancun",
-            "tx_hash_or_proof": "reports/contract_coverage.md (T1/T6/T12)",
-            "source_ref": "reports/contract_coverage.md",
+            "tx_hash_or_proof": "doc/reports/contract_coverage.md (T1/T6/T12)",
+            "source_ref": "doc/reports/contract_coverage.md",
             "git_commit": "5120e68",
             "run_date": "2026-11-21",
         },
@@ -523,8 +523,8 @@ def export_t3_t4() -> None:
             "observed": "27/27 sequences exact; 0 tally desync defects",
             "passed": True,
             "environment": "PyEVM Cancun",
-            "tx_hash_or_proof": "reports/contract_coverage.md (T4, T5, T12)",
-            "source_ref": "reports/contract_coverage.md",
+            "tx_hash_or_proof": "doc/reports/contract_coverage.md (T4, T5, T12)",
+            "source_ref": "doc/reports/contract_coverage.md",
             "git_commit": "5120e68",
             "run_date": "2026-11-21",
         },
@@ -539,8 +539,8 @@ def export_t3_t4() -> None:
             "observed": "All zero/duplicate guards reverted across D1, D2, D3",
             "passed": True,
             "environment": "PyEVM Cancun",
-            "tx_hash_or_proof": "reports/contract_coverage.md (T2, T12, revert coverage)",
-            "source_ref": "reports/contract_coverage.md",
+            "tx_hash_or_proof": "doc/reports/contract_coverage.md (T2, T12, revert coverage)",
+            "source_ref": "doc/reports/contract_coverage.md",
             "git_commit": "5120e68",
             "run_date": "2026-11-21",
         },
@@ -556,7 +556,7 @@ def export_t3_t4() -> None:
             "passed": True,
             "environment": "PyEVM Cancun + Sepolia (11155111)",
             "tx_hash_or_proof": sep_t8["register_tx_hash"],
-            "source_ref": "results/E5_summary.json; reports/contract_coverage.md",
+            "source_ref": "results/E5_summary.json; doc/reports/contract_coverage.md",
             "git_commit": "5120e68",
             "run_date": "2026-11-21",
         },
@@ -571,8 +571,8 @@ def export_t3_t4() -> None:
             "observed": "0 fuzz counterexamples (25 v1.1 traces); 58/58 (100%) revert branches",
             "passed": True,
             "environment": "PyEVM Cancun + Hypothesis",
-            "tx_hash_or_proof": "reports/contract_coverage.md (T10, T11, T13, revert coverage)",
-            "source_ref": "reports/contract_coverage.md",
+            "tx_hash_or_proof": "doc/reports/contract_coverage.md (T10, T11, T13, revert coverage)",
+            "source_ref": "doc/reports/contract_coverage.md",
             "git_commit": "5120e68",
             "run_date": "2026-11-21",
         },
@@ -600,11 +600,11 @@ def export_t3_t4() -> None:
             "function": "Operational Trust Boundary",
             "case": ">= k auditor collusion; EOA owner altering roster/threshold for future new cases; dual IPFS+Git loss; lying RPC",
             "expected": "Documented honestly with operational mitigations (Safe multisig, hardware wallets, dual IPFS+Git)",
-            "observed": "Documented in docs/threat_model.md Sec. 5 & docs/security_review.md Sec. 4",
+            "observed": "Documented in doc/design/threat_model.md Sec. 5 & doc/design/security_review.md Sec. 4",
             "passed": True,
             "environment": "Security Review",
-            "tx_hash_or_proof": "docs/threat_model.md; docs/security_review.md",
-            "source_ref": "docs/security_review.md",
+            "tx_hash_or_proof": "doc/design/threat_model.md; doc/design/security_review.md",
+            "source_ref": "doc/design/security_review.md",
             "git_commit": "5120e68",
             "run_date": "2026-11-21",
         },
@@ -742,7 +742,7 @@ def export_t6() -> None:
             "tamper_detected": True,
             "status": "PASS",
             "gas_total": None,
-            "tx_hash_or_ref": "tests/evidence/test_integration_e2e.py (reports/contract_coverage.md)",
+            "tx_hash_or_ref": "tests/evidence/test_integration_e2e.py (doc/reports/contract_coverage.md)",
             "git_commit": "5120e68",
             "run_date": "2026-11-21",
             "notes": "Automated E2E ML+SHAP -> Canonical JSON -> D1 quorum -> Verifier & 1-byte tamper",

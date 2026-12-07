@@ -1,4 +1,4 @@
-"""Statistical testing utilities aligned with docs/preregistration.md."""
+"""Statistical testing utilities aligned with doc/research/preregistration.md."""
 
 from __future__ import annotations
 
@@ -146,7 +146,7 @@ def classify_preregistered_outcome(
     mde: float = 0.02,
     alpha: float = 0.05,
 ) -> tuple[str, str]:
-    """Classify comparison strictly per docs/preregistration.md Section 4.3."""
+    """Classify comparison strictly per doc/research/preregistration.md Section 4.3."""
     if mean_delta >= mde and ci_low > 0.0 and p_holm < alpha:
         return "Confirmed Improvement", f"mean_delta >= {mde:.2f}, CI_low > 0, p_Holm < {alpha:.2f}"
     if ci_low <= 0.0 <= ci_high:

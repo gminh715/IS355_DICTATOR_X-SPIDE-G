@@ -321,12 +321,12 @@ def run_phase1(repo_root: Path, *, skip_rpc: bool = False) -> None:
         "splits_summary": splits_summary,
     }
 
-    report_path = repo_root / "reports" / "data_audit.md"
+    report_path = repo_root / "doc" / "reports" / "data_audit.md"
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(render_data_audit_md(audit_payload, df_code), encoding="utf-8")
 
-    # Save machine-readable audit JSON alongside Markdown for traceability
-    (repo_root / "reports" / "data_audit_summary.json").write_text(
+    # Save the machine-readable audit JSON with empirical outputs for traceability
+    (repo_root / "results" / "data_audit_summary.json").write_text(
         json.dumps(audit_payload, indent=2) + "\n", encoding="utf-8"
     )
     print(f"Phase 1 pipeline completed: |S_code|={len(df_code)} (Ponzi={s_code_ponzi}), report={report_path}")

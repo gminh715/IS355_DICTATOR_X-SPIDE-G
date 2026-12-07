@@ -107,7 +107,7 @@ def nb_unpaired_ci(a: np.ndarray, b: np.ndarray, rho_a: float = 0.25, rho_b: flo
 
 
 def classify_prereg(mean_delta: float, ci_low: float, ci_high: float, p_holm: float, mde: float = 0.02, alpha: float = 0.05) -> tuple[str, str]:
-    """Three-way pre-registered decision rule (docs/preregistration.md)."""
+    """Three-way pre-registered decision rule (doc/research/preregistration.md)."""
     if mean_delta >= mde and ci_low > 0.0 and p_holm < alpha:
         return "Confirmed Improvement", f"mean_delta >= {mde:.2f}, CI_low > 0, p_Holm < {alpha:.2f}"
     if ci_low <= 0.0 <= ci_high:
