@@ -1,6 +1,5 @@
 # RQ1 Baseline Reproduction & Clone-Leakage Analysis (`doc/reports/rq1_reproduction.md`)
 
-- **Generated (UTC):** 2026-11-13T07:39:06Z
 - **Corpus:** `S_full` = `7,446`, `S_code` = `7,446` (`880` Ponzi / `6,566` non-Ponzi; 100% deployed bytecode coverage, so `E1-full == E1`).
 
 **Evaluation scope:** Group-ID separation is checked on recorded groups. LSH retrieves approximate candidates, exact Jaccard checks apply to those candidates, and connected components may join pairs transitively. Residual similarity and missed pairs are unmeasured. Jaccard 0.90 has no optimality evidence from a threshold sweep; protocol differences are descriptive.
@@ -20,7 +19,7 @@
 **Reproduction gap analysis ($|\Delta| > 0.02$ check):**
 - **`E0_1009_47feats_unbal`** (exact `code/1009_best_features_SHAP.ipynb` 47-feature list + `is_unbalance=True` on 85/15 stratified split): `ROC-AUC = 0.9772` matches published `0.977` ($\Delta = +0.0002$), while `Recall = 0.8182` ($\Delta = -0.0458$) and `F1 = 0.8340` ($\Delta = -0.0330$) deviate by more than `0.02`.
 - **`E0_2710_43feats`** (exact `code/2710_best_features_SHAP.ipynb` saved in the authors' repo): `ROC-AUC = 0.9806`, `Accuracy = 0.9678`, `F1 = 0.8525` ($\Delta = -0.0145$), with higher Precision (`0.9286`) and lower Recall (`0.7879`, $\Delta = -0.0761$) at the default `0.5` cutoff.
-- **Cause undetermined:** The recorded alternatives use different feature sets and configurations, but do not isolate the cause of the primary F1 gap. LightGBM environment differences (`4.7.0` vs the authors' 2024/2025 notebooks), the `47`-feature / `43`-feature lists, and fixed `threshold=0.5` are candidate explanations. No controlled environment/seed/threshold comparison establishes which explains the published F1 discrepancy. Preserve all runs and the inconclusive RQ1 verdict.
+- **Cause undetermined:** The recorded alternatives use different feature sets and configurations, but do not isolate the cause of the primary F1 gap. LightGBM environment differences (`4.7.0` vs the authors' 2024/2025 notebooks), the `47`-feature / `43`-feature lists, and fixed `threshold=0.5` are candidate explanations. No controlled environment/seed/threshold comparison establishes which explains the published F1 discrepancy. The report includes all recorded runs, and RQ1 is inconclusive.
 
 ## 2. RQ1 – Matched-Budget Protocol Comparison: Random Split (`E0` / `E1_S0`) to Clone-Grouped 5×5 CV (`E1_S1` / `E1`)
 
@@ -35,7 +34,7 @@
 
 ### Sequential Protocol Differences
 
-Adding `E1_S0_random_5x5` (`results/E1_S0_random_5x5_folds.csv`) holds the 99-feature space, 30-trial inner Optuna TPE budget, and inner OOF F1 threshold-selection rule $\tau^*$ fixed across random, exact-clone, and near-clone protocols. Each seed produces OOF predictions on the same corpus, but folds, fitted training contexts, inner validation outcomes and selected thresholds differ. No common fixed test T* or residual-similarity analysis isolates a causal leakage effect:
+The `E1_S0_random_5x5` configuration (`results/E1_S0_random_5x5_folds.csv`) holds the 99-feature space, 30-trial inner Optuna TPE budget, and inner OOF F1 threshold-selection rule $\tau^*$ fixed across random, exact-clone, and near-clone protocols. Each seed produces OOF predictions on the same corpus, but folds, fitted training contexts, inner validation outcomes and selected thresholds differ. No common fixed test T* or residual-similarity analysis isolates a causal leakage effect:
 
 | Transition | Protocol Transition | $\Delta$PR-AUC | $\Delta$F1 | $\Delta$Recall@P≥0.90 | Descriptive Interpretation |
 |---|---|---:|---:|---:|---|
@@ -62,7 +61,7 @@ Adding `E1_S0_random_5x5` (`results/E1_S0_random_5x5_folds.csv`) holds the 99-fe
 
 ## 4. Post-Hoc Multi-Family Robustness Audit: Cross-Family Clone Leakage (`MBL-01`)
 
-To examine the random/near-grouped difference (`E1_S0_random_5x5 -> E1`) beyond the LightGBM configuration, we executed the identical 25-fold nested Optuna TPE (`30` trials) + inner OOF $\tau^*$ protocol on `99` X-SPIDE features across three additional model families (`XGBoost`, `Random Forest`, `Tabular MLP` with in-fold `ClippedYeoJohnsonScaler`) in `results/multi_baseline_rq1_leakage.csv` (stored separately under `results/baselines/` to preserve the pre-registered LightGBM outputs):
+To examine the random/near-grouped difference (`E1_S0_random_5x5 -> E1`) beyond the LightGBM configuration, we executed the identical 25-fold nested Optuna TPE (`30` trials) + inner OOF $\tau^*$ protocol on `99` X-SPIDE features across three additional model families (`XGBoost`, `Random Forest`, `Tabular MLP` with in-fold `ClippedYeoJohnsonScaler`) in `results/multi_baseline_rq1_leakage.csv` (model-family runs are stored under `results/baselines/`):
 
 | Model Family | `E1_S0` PR-AUC (`random 5×5`) | `E1` PR-AUC (`group_near 5×5`) | $\Delta\text{PR-AUC}_{\text{leak}}$ | 95% Unpaired NB CI | $\Delta\text{F1}_{\text{leak}}$ | $\Delta\text{Recall@P≥0.9}_{\text{leak}}$ |
 |---|---:|---:|---:|---|---:|---:|

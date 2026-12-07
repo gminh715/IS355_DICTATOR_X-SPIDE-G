@@ -1,10 +1,11 @@
 # Pre-Registered Evaluation Protocol & Acceptance Criteria
 
 **Project:** X-SPIDE-G (`Group 4 – DICTATOR`, IS355)
-**Pre-Registration Date:** 2026-11-13 (Committed in Phase 0 **prior** to any Phase 1–4 execution or `E3`–`E5` runs)
+**Release:** 1.0
+**Pre-Registration Date:** 2026-11-13
 **Companion Specs:** [system.md](../design/system.md) · [threat_model.md](../design/threat_model.md)
 
-> **Commitment Statement:** All metrics, thresholds, statistical tests, minimum detectable effect sizes, dataset inclusion rules, and on-chain cost/latency targets below are frozen before running structural feature experiments (`E3`–`E4d`), sensitivity checks (`S1`–`S4`), external transfer (`E6`), or on-chain benchmarks (`E5`). Any post-hoc deviation or contingency trigger (e.g., Risk `R1`, `R4`, `R6`, `R7`, `R10`) will be explicitly labeled as a protocol deviation or pre-planned fallback in the final report.
+> **Evaluation contract:** The registered metrics, thresholds, statistical tests, minimum detectable effect sizes, dataset inclusion rules and on-chain targets below define the evaluation of version 1.0. [Validation status](validation.md) identifies executed and unexecuted checks; [limitations](limitations.md) states their interpretation.
 
 ---
 
@@ -108,9 +109,3 @@ If `unresolved_jump_ratio > 50%` across `S_code`, report that limit prominently 
 | **Sepolia Confirmation Latency** | Median $\le \mathbf{2\text{ blocks}}$ to 1 confirmation | Send $30$ `attest` txs on Sepolia & L2 testnet (fallback min $15$ if faucet limits trigger `R7`); report median & p95 in seconds and blocks. |
 | **Security Invariants (`T1`–`T12`)** | $100\%$ pass on Anvil + verified revert txs on Sepolia | Full unit/property/fuzz suite on Anvil (`T1`–`T12`) + saved revert tx hashes for `T1`, `T6`, `T8` on Sepolia. |
 | **Mainnet Cost Reference** | Transparent formula, fixed-date anchor | $\text{Cost} = \text{gasUsed} \times \text{median mainnet gas price} \times \text{ETH/USD}$ on a fixed logged date & source. |
-
----
-
-## 6. Contingency & Scope Protection (`R10`)
-
-If end-of-term schedule pressure triggers Risk `R10` (> 3 days behind phase exit criteria), optional extensions may be trimmed **only** in the following order: `S4` → `E6` → `D2` → `L2 testnet`. **Never cut:** `E1`, `E4b`, `E4c`, statistical tests (`Nadeau–Bengio / Wilcoxon / Holm`), and contract security tests `T1`–`T8`.

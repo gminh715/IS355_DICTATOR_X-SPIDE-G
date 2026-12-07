@@ -7,16 +7,16 @@ Tài liệu này hướng dẫn khởi chạy hệ thống demo **X-SPIDE-G DeFi
 
 ## Ranh giới bằng chứng và giao diện hiện tại
 
-Cập nhật 07/12/2026: giao diện hiện hành là **React/Vite + Starlette** ([App.tsx](../../web/src/App.tsx), [API](../../src/firewall_api/app.py), [launcher](../../scripts/run_firewall_demo.py)). Kịch bản bên dưới là hướng dẫn thao tác dự kiến; Phase 5 chưa chạy xác minh tương tác giao diện này.
+Phiên bản **1.0** dùng giao diện **React/Vite + Starlette** ([App.tsx](../../web/src/App.tsx), [API](../../src/firewall_api/app.py), [launcher](../../scripts/run_firewall_demo.py)). Kịch bản bên dưới mô tả thao tác demo; kiểm chứng tương tác đầy đủ trên React/Starlette còn thiếu.
 
 | Nguồn/phép kiểm tra | Phạm vi có thể kết luận | Giới hạn |
 |---|---|---|
-| Luồng ký ví thủ công (`xspide_00439`) | Một luồng UI đã ghi nhận; [trạng thái bằng chứng](../research/validation.md) giữ manual UI **1/5** | Screenshot/video lịch sử không có trong checkout; không gán PASS cho React/Starlette hoặc bốn lượt còn thiếu |
+| Luồng ký ví thủ công (`xspide_00439`) | Một luồng UI đã ghi nhận; [trạng thái bằng chứng](../research/validation.md) giữ manual UI **1/5** | Checkout không có ảnh/video minh chứng cho luồng này; không gán PASS cho React/Starlette hoặc bốn lượt còn thiếu |
 | API `/api/evidence/package` | Tính canonical bytes, hash và CID; `persist` quyết định lưu, `pin_remote` quyết định thử pin từ xa | `pin_remote` mặc định false; xem `storage_receipt.pin_status`/receipt thực tế, không suy ra đã upload/pin từ chuỗi `ipfs://...` |
 | `/api/evidence/verify` và Tamper Check | Phân biệt `offchain_verified`, `onchain_verified`, `rpc_connected`, `rpc_error`; bảng UI hiển thị riêng hash cục bộ và kết quả on-chain | Chỉ ghi “đã đối chiếu on-chain” khi `onchain_verified=true` và RPC không lỗi; kiểm tra cục bộ/RPC offline không thay được đối chiếu registry |
 | Quorum D1 hiện tại | Auditor ghi đồng thuận và commitment cho một case; revision/events lưu lịch sử thay đổi phiếu | Approved không xác nhận nhãn/ML đúng; auditor hợp lệ có thể đổi phiếu sau quorum. D3 là batch/proof riêng, không phải phép đo của UI D1 |
 
-Gas và latency lấy từ [bảng D1/D2/D3 trong report](../reports/final_report.md#registry-comparison-attested-unit-verification-and-measurement-scope): `D1.attest` receipt n=30/network không đo toàn luồng demo. Thời gian chờ gom N và latency toàn quy trình D3 **chưa đo**; năm local timing lịch sử không bù phần này. Rủi ro còn lại: owner EOA (quản trị case mới và gián đoạn tham gia do gỡ auditor), >=k auditor thông đồng/bị chiếm khóa, RPC, mất JSON/model hoặc Merkle data từ IPFS/Git. [58/58 assert guards](../reports/contract_coverage.md) là phạm vi kiểm tra đã báo cáo, không bảo đảm an toàn tuyệt đối.
+Gas và latency lấy từ [bảng D1/D2/D3 trong report](../reports/final_report.md#registry-comparison-attested-unit-verification-and-measurement-scope): `D1.attest` receipt n=30/network không đo toàn luồng demo. Thời gian chờ gom N và latency toàn quy trình D3 **chưa đo**; số đo timing của năm case cục bộ không bù phần này. Rủi ro còn lại: owner EOA (quản trị case mới và gián đoạn tham gia do gỡ auditor), >=k auditor thông đồng/bị chiếm khóa, RPC, mất JSON/model hoặc Merkle data từ IPFS/Git. [58/58 assert guards](../reports/contract_coverage.md) là phạm vi kiểm tra đã báo cáo, không bảo đảm an toàn tuyệt đối.
 
 ---
 

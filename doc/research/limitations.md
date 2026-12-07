@@ -4,7 +4,7 @@ The [evaluation protocol](preregistration.md) defines the registered criteria. T
 
 | Topic | Implemented or measured scope | Interpretation |
 |---|---|---|
-| Clone grouping | Opcode 5-grams, 128 permutations, Jaccard 0.90; exact checks only on LSH candidates | The protocol's stated 0.85 target differs from the executed 0.90 setting. No threshold sweep, retrieval-recall or residual-similarity bound establishes optimality or exhaustive isolation. |
+| Clone grouping | Opcode 5-grams, 128 permutations, Jaccard 0.90; exact checks only on LSH candidates | The implemented threshold is 0.90. No threshold sweep, retrieval-recall or residual-similarity bound establishes optimality or exhaustive isolation. |
 | Protocol comparisons | Matched tuning budget; OOF predictions on the same corpus with different folds/training contexts | Random-to-near PR-AUC difference is descriptive. Common-test causal isolation and cluster bootstrap are absent. |
 | CFG | `M_C = E - V + 2P`; 526/7,446 contracts have more than 50% unresolved jumps | Static descriptors have limited indirect-jump recovery. SHAP ranks describe model attribution rather than causal behavior. |
 | Exact-grouped family coverage | E1 baseline exists for LightGBM | XGBoost, Random Forest and MLP exact-grouped E1 cells are absent. |

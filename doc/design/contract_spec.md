@@ -48,7 +48,7 @@ X-SPIDE-G separates off-chain probabilistic Ponzi risk scoring (LightGBM + SHAP)
 | `auditor_count` | `uint256` | `public` | Number of currently active auditors |
 | `threshold` | `uint256` | `public` | Global quorum $k$ for new cases; invariant $1 \le k \le \text{auditor\_count}$ once configured (default `2`) |
 | `roster_nonce` | `uint256` | `public` | Monotonic counter incremented on every `add_auditor` call |
-| `auditor_added_at` | `HashMap[address, uint256]` | `public` | Roster nonce at which an active auditor was added (`0` when inactive; ) |
+| `auditor_added_at` | `HashMap[address, uint256]` | `public` | Roster nonce at which an active auditor was added (`0` when inactive) |
 | `cases` | `HashMap[bytes32, Case]` | `public` | Case records keyed by deterministic `case_id` |
 | `attestations` | `HashMap[bytes32, HashMap[address, Attestation]]` | `public` | Per-case, per-auditor latest attestation |
 
@@ -119,7 +119,7 @@ struct Attestation:
 - `CaseRegistered(case_id: indexed(bytes32), subject: indexed(address), evidence_hash: bytes32, model_version_hash: bytes32, evidence_uri: String[128], registrant: address)`
 - `Attested(case_id: indexed(bytes32), auditor: indexed(address), decision: uint8, revision: uint256, reason_hash: bytes32)`
 - `StatusChanged(case_id: indexed(bytes32), old_status: uint8, new_status: uint8)`
-- `RemovedAuditorVoteRevoked(case_id: indexed(bytes32), auditor: indexed(address), previous_decision: uint8, revision: uint256, caller: address)` *(added in )*
+- `RemovedAuditorVoteRevoked(case_id: indexed(bytes32), auditor: indexed(address), previous_decision: uint8, revision: uint256, caller: address)`
 
 ### 5.2. `D3` (`D3_MerkleBatch.vy`) Additions
 - **Leaf construction:**
@@ -140,7 +140,7 @@ struct Attestation:
 
 All invariants are tested under `tests/contracts/` (`46` contract tests, `100%` explicit `assert` revert-branch coverage: `D1` `20/20`, `D2` `20/20`, `D3` `18/18`) against local EVM (`PyEVMBackend` via `eth-tester`, using `vyper 0.4.3` compiled artifacts) plus live Sepolia `T1`/`T6`/`T8`/`T13` proofs:
 
-These are recorded records ([coverage and run dates](../reports/contract_coverage.md)): **58/58 explicit assert guards**, not all execution paths or a proof of system safety. Remaining dependencies include >=k auditor compromise/collusion, EOA governance (future-case roster/threshold changes and existing-case participation disruption by removal), RPC trust/availability, and IPFS/Git JSON or Merkle-data loss; see [residual risks](threat_model.md#5-explicit-non-goals--residual-risks).
+The [coverage report](../reports/contract_coverage.md) documents **58/58 explicit assert guards**, not all execution paths or a proof of system safety. Remaining dependencies include >=k auditor compromise/collusion, EOA governance (future-case roster/threshold changes and existing-case participation disruption by removal), RPC trust/availability, and IPFS/Git JSON or Merkle-data loss; see [residual risks](threat_model.md#5-explicit-non-goals--residual-risks).
 
 | ID | Test Target | Expected Outcome |
 |---|---|---|

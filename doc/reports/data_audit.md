@@ -1,6 +1,5 @@
 # Data Audit Report (`doc/reports/data_audit.md`)
 
-- **Generated (UTC):** 2026-11-13T06:36:23Z
 - **Primary Corpus:** X-SPIDE (`DS_deployed_bytecode.csv`, commit `dcf6027c2bd15cb1833cca3fc86265df4394b05a`)
 - **Risk Status:** `R1 (<400 Ponzi in S_code)`: **NOT TRIGGERED** (`880` Ponzi in `S_code`); `R6 (Dataset 2 overlap/coverage)`: **SANITY_CHECK_ONLY (Risk R6 triggered)**
 
@@ -80,7 +79,7 @@
 
 ## 4. Cross-Dataset Overlap & Dataset 2 Decision
 
-**Grouping limitations:** LSH candidate retrieval is approximate; exact Jaccard checks only those candidates before connected-component grouping. Zero group-ID overlap checks the recorded partitions, not exhaustive near-clone discovery. Residual similarity/LSH recall and threshold optimality were not measured. The implemented threshold is 0.90; [limitations](../research/limitations.md) records the protocol discrepancy. Mixed-label groups require independent auditing; neither label error nor deployment behavior is established as their cause.
+**Grouping limitations:** LSH candidate retrieval is approximate; exact Jaccard checks only those candidates before connected-component grouping. Zero group-ID overlap checks the recorded partitions, not exhaustive near-clone discovery. Residual similarity/LSH recall and threshold optimality were not measured. The implemented threshold is 0.90; [limitations](../research/limitations.md) states the bounds of this setting. Mixed-label groups require independent auditing; neither label error nor deployment behavior is established as their cause.
 
 - **Blockchain@Unica [6], [11]:** `184` rows (`182` unique addresses). **`161` / `182`** addresses already appear in X-SPIDE (all labeled `1` Ponzi: `{1: 161}`). Among the `21` address-disjoint entries, `13` had live RPC code, of which `3` matched X-SPIDE by `code_hash` and `4` by `group_near`.
 - **PonziGuard / XBlock (`Ponzi.zip` + `non-Ponzi.zip`) [2], [10]:**
@@ -94,11 +93,11 @@
 
 - `S_code_group_near_seed{42..46}_fold{0..4}.json`: **25** files (`StratifiedGroupKFold(5)` × 5 repeats on `group_near`, `|S_code|=7446`).
 - `S_code_group_exact_seed{42..46}_fold{0..4}.json`: **25** files (for sensitivity analysis `S1`).
-- `S_code_random_seed{42..46}_fold{0..4}.json`: **25** files (added in Phase 3 using `StratifiedKFold(5)` across seeds `42..46` for the matched-budget `E1_S0_random_5x5` protocol comparison).
+- `S_code_random_seed{42..46}_fold{0..4}.json`: **25** files (using `StratifiedKFold(5)` across seeds `42..46` for the matched-budget `E1_S0_random_5x5` protocol comparison).
 - `S_full_E0_random_seed42_fold{0..4}.json`: **5** files (for `E0` paper-style random baseline reference only, `|S_full|=7446`).
 - `S_code_temporal_holdout.json` (`S3`): **not generated / not run** — creation-block coverage is **0/7,446 (0%)**; `block_number` is absent in X-SPIDE CSV/archives and the recorded local audit has `bq_available=False`. This triggered the registered gate. It does not establish that timestamps cannot be recovered; collection and temporal evaluation are outside this release.
 
-## 6. Real Contract Samples (5 Ponzi + 5 non-Ponzi, Phase 1.2)
+## 6. Real Contract Samples (5 Ponzi + 5 non-Ponzi)
 
 | `sample_id` | `address` | `label` | `tx_in` | `tx_out` | `lifetime` | `bytecode_source` | `metadata_stripped` | `code_hash` (prefix) | `group_exact` | `group_near` |
 |---|---|---:|---:|---:|---:|---|---|---|---|---|

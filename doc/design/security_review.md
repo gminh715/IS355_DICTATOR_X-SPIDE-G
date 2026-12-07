@@ -29,21 +29,21 @@
 
 ---
 
-## 3. Enforced On-Chain Invariants Resolved in (`T13`)
+## 3. On-Chain Quorum Invariants (`T13`)
 
-Previously listed as `v1.0` residual governance risks, the following three classes of quorum attacks are now **enforced directly at the EVM bytecode level** across `D1`, `D2`, and `D3`:
+The `D1`, `D2`, and `D3` registries enforce the following protections directly in Vyper bytecode:
 
-1. **Mid-Case Threshold Manipulation (Resolved → Enforced On-Chain):** Each `Case`/`Batch` freezes `required_threshold = self.threshold` at registration. Calling `set_threshold(1)` cannot lower quorum on any already-open or finalized case/batch.
+1. **Mid-Case Threshold Isolation:** Each `Case`/`Batch` freezes `required_threshold = self.threshold` at registration. Calling `set_threshold(1)` cannot lower quorum on any already-open or finalized case/batch.
 2. **Sybil Auditor Injection & Stale-Vote Cleanup on Open Cases:** `add_auditor` increments `roster_nonce` and stamps `auditor_added_at[a]`; `attest`/`attest_batch` reject any auditor added after `created_roster_nonce` (`"Auditor added after case/batch creation"`, verified locally in `T13` and live on Sepolia tx `0x56d73080cfed7bb1...`). For `Open`/`Disputed`, permissionless `revoke_removed_auditor_vote` cleans up removed-auditor votes (live tx `0xcdf735c325aa0ef7...`). Cleanup rejects `Approved`/`Rejected`; eligible active auditors can still replace their own votes through the normal attestation endpoint and change status. Commitments and event history remain bound.
-3. **Asymmetric Tie Precedence (`k <= n/2`, Resolved → Enforced On-Chain):** `_compute_status` explicitly evaluates `approve_count >= required_threshold and reject_count >= required_threshold` first and returns `STATUS_DISPUTED` (`3`), eliminating approval bias on ties.
+3. **Symmetric Tie Handling (`k <= n/2`):** `_compute_status` explicitly evaluates `approve_count >= required_threshold and reject_count >= required_threshold` first and returns `STATUS_DISPUTED` (`3`), eliminating approval bias on ties.
 
 ---
 
 ## 4. Remaining Residual Risks & Operational Mitigations
 
-1. **EOA Owner Governance Scope for *Future* Cases (`owner_type = "eoa_demo_limit"`):** While (`T13`) isolates all existing and open cases from post-creation threshold drops and Sybil auditor injections, testnet deployments still use an EOA `owner` under demo constraints (`eoa_demo_limit`). A compromised EOA owner key could still modify the auditor roster or lower `threshold` for *future* newly created cases. Mitigation: migrate `initial_owner` to a **Safe multisig + timelock** in production.
+1. **EOA Owner Governance Scope for *Future* Cases (`owner_type = "eoa_demo_limit"`):** The `T13` checks isolate all existing and open cases from post-creation threshold drops and Sybil auditor injections. Testnet deployments still use an EOA `owner` under demo constraints (`eoa_demo_limit`). A compromised EOA owner key could still modify the auditor roster or lower `threshold` for *future* newly created cases. Mitigation: migrate `initial_owner` to a **Safe multisig + timelock** in production.
 2. **Off-Chain Data Availability:** Contracts store commitments (`evidence_hash`, root-keyed batch state) and emit bounded URIs in events. Verifiability depends on accessible canonical JSON/model data and, for D3, leaf tuples/proofs/manifest. Loss of IPFS and Git copies prevents content verification; computing a CID does not establish remote pinning. Check pin receipts and maintain accessible mirrors.
 3. **Auditor Compromise/Collusion:** >=k eligible auditor keys can record arbitrary agreement. Quorum validates recorded authorization, not ML accuracy or label truth.
 4. **RPC Trust and Availability:** A single RPC can censor requests, fail or provide a misleading state/history view. Independent providers or a trusted node reduce this dependence; endpoint calls alone do not prove finality. Removing existing auditors can also disrupt case participation despite threshold/roster snapshots.
 
-**Coverage boundary, 7 December 2026:** The recorded 58/58 explicit `assert` guards (D1 20, D2 20, D3 18), 27 quorum states and dated fuzz traces support those enumerated checks. They are not complete path coverage, a formal proof or an absolute system-safety guarantee. the [report comparison](../reports/final_report.md#registry-comparison-attested-unit-verification-and-measurement-scope) separates write gas, view estimates and unmeasured D3 latency.
+**Coverage boundary:** The recorded 58/58 explicit `assert` guards (D1 20, D2 20, D3 18), 27 quorum states and dated fuzz traces support those enumerated checks. They are not complete path coverage, a formal proof or an absolute system-safety guarantee. The [report comparison](../reports/final_report.md#registry-comparison-attested-unit-verification-and-measurement-scope) separates write gas, view estimates and unmeasured D3 latency.

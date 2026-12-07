@@ -1,4 +1,4 @@
-# Canonical Evidence Schema Specification (`v1.0`)
+# Canonical Evidence Schema Specification (1.0)
 
 **Project:** X-SPIDE-G (`IS355 – Blockchain Technology · Group 4 – DICTATOR`)
 **Companion Docs:** [system.md](system.md) · [threat_model.md](threat_model.md) · [contract_spec.md](contract_spec.md)
