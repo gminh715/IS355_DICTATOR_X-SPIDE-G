@@ -184,7 +184,7 @@ def synchronize_content(node, part):
     if slide == 10:
         set_text(shapes["16"], "D1 full case: 484,818 / 1,881,226 gas. D2 compact case + events: 352,063 / 1,220,763. D3 root + proofs (N=100): 4,148.10 / 15,474.70 gas/case. Order: Cancun / Sepolia; see notes for dependencies and verification.")
         set_text(shapes["17"], "D1.attest receipt: 10.560s Sepolia / 1.212s Arb (n=30/network). D3 wait-to-N and full latency unmeasured; UI 1/5. RQ3b rejected.")
-        set_text(shapes["19"], "[R12,R13,R22,R23,R29,R30] Merkle view: 36,993-42,110 est. gas/call, Cancun; eth_call has no tx fee")
+        set_text(shapes["19"], "[R12,R13,R22,R23,R29,R30] Merkle view: 36,993-42,110 est. gas/call (Cancun); fork attribution unverified")
 
     if slide == 11:
         table = shapes["19"].find(".//a:tbl", NS)

@@ -20,6 +20,8 @@ File này là kế hoạch thực hiện. Các checkbox là công việc dự ki
 
 **Hoàn tất Phase 5, 07/12/2026:** Người dùng yêu cầu triển khai và commit Phase 5 từ `c909fcd`. P5.1–P5.7 đạt: bảng D1/D2/D3 chuẩn trong report; đồng bộ LNCS/slides và tài liệu blockchain/demo; phân biệt view gas, receipt latency, dữ liệu chưa đo và giới hạn bảo mật/UI. Đối chiếu code/T5 cho thấy auditor hợp lệ có thể sửa phiếu sau quorum; sửa diễn giải “finalized lock”, không đổi contract, kết quả hay verdict. Kiểm tra mới: 5 test E5/traceability đạt, 31 manifest entries hợp lệ, preview chữ/notes 23 slides. Bảo toàn 3.342 file baseline, toàn bộ 148 file trong snapshot results/configs (ba derived outputs giữ bản Phase 4), và 37 hồ sơ completion trước. Xem [hồ sơ và Gate P5](phase5_execution.md). Phase 6–8 chưa triển khai; build/render/package và UI React tương tác chưa nghiệm thu.
 
+**Hoàn tất Phase 6, 07/12/2026:** Người dùng yêu cầu triển khai và commit Phase 6 từ `0bde983`. P6.1–P6.8 đạt: tách ba luồng artifact/regeneration/research; sửa mô tả side effects và hướng dẫn React/build; rà test/verifier, khôi phục giới hạn fork attribution ở nguồn slide 10 để giữ kiểm tra C02. Kiểm tra mới: 23 test data/model/stats + 4 E5 artifact + 6 deliverable đạt (**33 passed**), manifest đủ 31 entries, React production build thành công và giữ nguyên bytes ba file dist. Preview 23 slides, 20 đối chiếu nguồn/OOXML đạt. Bảo toàn 3.342 file baseline, snapshot 148 results/configs và 42 hồ sơ completion trước; không tái chạy nghiên cứu hoặc ghi quan sát mới. Xem [hồ sơ và Gate P6](phase6_execution.md). Phase 7–8 chưa triển khai; PDF/render/package và UI tương tác vẫn chưa nghiệm thu.
+
 ## 1. Quyết định phạm vi
 
 ### 1.1. Phạm vi đã được người dùng xác định
@@ -247,14 +249,14 @@ Người đọc biết registry chứng minh được điều gì, phụ thuộc
 
 ### Đầu việc
 
-- [ ] P6.1. Viết ba luồng hướng dẫn riêng: kiểm tra artifact đã có; tái sinh bảng/hình; chạy lại nghiên cứu như một khả năng của repo nằm ngoài đợt hoàn thiện.
-- [ ] P6.2. Rà soát tác dụng phụ của lệnh trước khi đưa vào quick start. `scripts.run_all --mode verify` hiện có thể refit E1 và chạy lại local gas suite; không gọi đó là chỉ đọc artifact.
-- [ ] P6.3. Chọn luồng artifact verification bằng các kiểm tra đầu ra hiện có, không tự chạy phase1–phase7 hoặc `make verify` cho đợt này.
-- [ ] P6.4. Sửa đường dẫn cũ trong tài liệu đang duy trì. Với raw/log lịch sử, dùng bảng ánh xạ đường dẫn của documentation index.
-- [ ] P6.5. Xác minh `web/package.json` và hướng dẫn build/demo khớp React/Starlette hiện tại. Chạy web build trước test Phase 8 có yêu cầu `web/dist/index.html`.
-- [ ] P6.6. Rà soát các test/verifier hard-code vị trí slide, label bảng, số Result ID hoặc câu cũ. Chỉ sửa giả định thực sự thay đổi; không bỏ kiểm tra để che sai lệch.
-- [ ] P6.7. Kiểm tra semantic claim, số liệu, link và build bằng các công cụ hiện có. Chỉ thêm test nếu một thay đổi logic thực sự cần bảo vệ; không tạo test chỉ để buộc prose phải giống một câu cố định.
-- [ ] P6.8. Lưu lệnh, exit code, thời điểm, phạm vi và kết quả dưới `build/completion/`. Không ghi đè JUnit/validation lịch sử.
+- [x] P6.1. Viết ba luồng hướng dẫn riêng: kiểm tra artifact đã có; tái sinh bảng/hình; chạy lại nghiên cứu như một khả năng của repo nằm ngoài đợt hoàn thiện.
+- [x] P6.2. Rà soát tác dụng phụ của lệnh trước khi đưa vào quick start. `scripts.run_all --mode verify` hiện có thể refit E1 và chạy lại local gas suite; không gọi đó là chỉ đọc artifact.
+- [x] P6.3. Chọn luồng artifact verification bằng các kiểm tra đầu ra hiện có, không tự chạy phase1–phase7 hoặc `make verify` cho đợt này.
+- [x] P6.4. Sửa đường dẫn cũ trong tài liệu đang duy trì. Với raw/log lịch sử, dùng bảng ánh xạ đường dẫn của documentation index.
+- [x] P6.5. Xác minh `web/package.json` và hướng dẫn build/demo khớp React/Starlette hiện tại. Chạy web build trước test Phase 8 có yêu cầu `web/dist/index.html`.
+- [x] P6.6. Rà soát các test/verifier hard-code vị trí slide, label bảng, số Result ID hoặc câu cũ. Chỉ sửa giả định thực sự thay đổi; không bỏ kiểm tra để che sai lệch.
+- [x] P6.7. Kiểm tra semantic claim, số liệu, link và build bằng các công cụ hiện có. Chỉ thêm test nếu một thay đổi logic thực sự cần bảo vệ; không tạo test chỉ để buộc prose phải giống một câu cố định.
+- [x] P6.8. Lưu lệnh, exit code, thời điểm, phạm vi và kết quả dưới `build/completion/`. Không ghi đè JUnit/validation lịch sử.
 
 ### Bộ kiểm tra ưu tiên dự kiến
 

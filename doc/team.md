@@ -12,5 +12,7 @@
 
 Repository: <https://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G> (tag & release `v1.0-report`). Released under the [MIT License](../LICENSE); machine-readable metadata in [`CITATION.cff`](../CITATION.cff).
 
+The contribution table retains historical Streamlit/`signer/` work. Those retired paths are not current launch instructions; the maintained React/Starlette demo is described in the [demo guide](guides/defi_firewall_demo_guide.md) and [historical path map](README.md#source-ownership).
+
 ---
 

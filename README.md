@@ -22,10 +22,13 @@ Run from the repository root with Python 3.12:
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m pip install -e . --no-deps
+.\.venv\Scripts\python.exe -B scripts/check_documentation.py
 .\.venv\Scripts\python.exe scripts/reproduce_all.py --validate-only
 ```
 
 On Linux/macOS, use `.venv/bin/python` after creating the environment. `make help` lists the available workflows.
+
+The [three reproduction workflows](doc/reproducibility.md) distinguish artifact checks, table/figure regeneration and research reruns. `make verify` / `scripts.run_all --mode verify` refit E1 by default and execute local gas/contracts; use the documented artifact checks for this completion version. Build React with `npm --prefix web run build` before the deliverable tests; this does not verify an interactive wallet flow.
 
 ## Repository layout
 

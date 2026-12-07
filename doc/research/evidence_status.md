@@ -6,6 +6,8 @@ Updated 7 December 2026 during completion Phase 4. This page interprets frozen r
 
 ## Current evidence boundaries
 
+Completion Phase 6 uses the [artifact-only workflow](../reproducibility.md#1-check-existing-artifacts): the new [execution receipt](../plans/phase6_execution.md) records 33 passing data/model/statistics/E5/deliverable tests and a successful React build. This does not rerun the historical contract/fuzz experiments or validate the interactive UI, compiled report or final package. The build reproduced the three existing web/dist files byte-for-byte; research observations and verdicts remain unchanged.
+
 | Topic | Recorded status | Evidence / interpretation |
 |---|---|---|
 | Temporal evaluation S3 | Not run; creation-block coverage 0/7,446 (0%) | [Data audit](../reports/data_audit.md), [sensitivity summary](../../results/sensitivity_summary.csv). Missing fields and unavailable local BigQuery access triggered the registered gate. Timestamp recovery is possible future work outside this version, without an active deadline. |

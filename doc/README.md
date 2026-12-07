@@ -59,5 +59,8 @@ Frozen raw observations and historical logs retain their original bytes and may 
 | `final_report/IS355_Week5_Report_LNCS_Template/` | `doc/week5/report/` |
 | `final_report/is355-week5-results/` | Generated `build/week5/is355-week5-results/` |
 | `week5_report/` | `doc/archive/week5/` |
+| `app/streamlit_app.py`, `signer/index.html` | Retired historical UI/signer, absent from the current checkout. Current interface sources are `web/src/` and `src/firewall_api/`; use the demo guide above. Historical UI evidence does not validate this replacement. |
 
 Use [check_documentation.py](../scripts/check_documentation.py) to check local documentation links and manuscript assets after reorganizing files.
+
+The [reproduction guide](reproducibility.md) separates artifact checks, regeneration and research execution. `scripts.run_all --mode verify` / `make verify` include E1 refitting and local gas/tests; the manifest-only command is `scripts/reproduce_all.py --validate-only` / `make validate-results`. Historical commands in archived logs are provenance, not current quick-start instructions.

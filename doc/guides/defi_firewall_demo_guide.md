@@ -39,6 +39,8 @@ Lệnh này tự động:
 > [!TIP]
 > **Cách ly dữ liệu sạch với Git:** Toàn bộ bằng chứng tạm sinh ra trong buổi demo được ghi vào `build/firewall_demo_evidence/` (đã nằm trong `.gitignore`), không làm bẩn thư mục `evidence/` đã chốt của bài nghiên cứu.
 
+Build giao diện hiện hành từ repository root bằng `npm --prefix web run build` (`tsc --noEmit && vite build`); nếu thiếu `web/node_modules`, dùng `npm --prefix web ci` trước. Vite chỉ thay thư mục generated `web/dist/`. Xem [luồng artifact checks](../reproducibility.md#1-check-existing-artifacts) để kiểm tra trước khi chạy demo; launcher không phải lệnh chỉ đọc artifact.
+
 ### Các Tuỳ Chọn Bổ Sung Hữu Ích
 - **Tự mở trình duyệt ngay khi sẵn sàng:** thêm `--open-browser`
 - **Chế độ Phát triển (Vite HMR `:5173` + API `:8000`):**
@@ -53,7 +55,7 @@ Lệnh này tự động:
   ```powershell
   .\.venv\Scripts\python.exe -m scripts.run_firewall_demo --with-anvil-rpc --seed-demo-state --allow-offline-fallback
   ```
-- **Kiểm tra nhanh cấu hình không mở server (`--check-only`):**
+- **Khởi tạo app rồi thoát, không phục vụ HTTP lâu dài (`--check-only`):** lệnh vẫn nạp mô hình, chuẩn bị evidence directory và chạy RPC/seed nếu chọn các cờ đó; đây không phải source/artifact-only check.
   ```powershell
   .\.venv\Scripts\python.exe -m scripts.run_firewall_demo --check-only
   ```
@@ -62,7 +64,7 @@ Lệnh này tự động:
 
 ## 2. Checklist Chuẩn Bị Trước Giờ Demo (T-2 Phút)
 
-- [ ] **Build frontend mới nhất:** Đảm bảo `web/dist/index.html` đã tồn tại (nếu vừa sửa giao diện, chạy `cd web; npm run build` hoặc thêm cờ `--build-web`).
+- [ ] **Build frontend mới nhất:** Chạy `npm --prefix web run build` từ repository root hoặc thêm `--build-web`; xác nhận `web/dist/index.html` mới được tạo.
 - [ ] **Mở trình duyệt tại `http://127.0.0.1:8000`** (hoặc `:5173` nếu dùng `--dev`).
 - [ ] **Kiểm tra thanh Navbar trên cùng:**
   - Bộ chọn mạng đang ở **`Anvil Local (31337)`** (hoặc **`Sepolia Testnet`** nếu trình diễn ký ví thật).

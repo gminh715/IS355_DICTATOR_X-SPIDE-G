@@ -1,4 +1,8 @@
-"""Reproducibility & end-to-end verification runner for X-SPIDE-G."""
+"""Research reproduction runner; even verify mode executes local gas and tests.
+
+For archived artifact checks without refitting or gas execution, see
+doc/reproducibility.md, workflow 1. This runner can bootstrap missing data.
+"""
 
 from __future__ import annotations
 
@@ -126,7 +130,7 @@ def ensure_clean_clone_data(repo_root: Path) -> None:
 
 
 def run_verify_mode(repo_root: Path, *, refit_fold0: bool = True) -> dict[str, Any]:
-    """Non-destructive end-to-end verification against committed artifacts and test suite."""
+    """Check execution against saved results; may bootstrap data, refit E1 and run EVM gas/tests."""
     if not (repo_root / "data" / "processed" / "contracts.parquet").exists():
         ensure_clean_clone_data(repo_root)
 
@@ -162,11 +166,11 @@ def main() -> None:
         "--mode",
         choices=["verify", "clean-clone", "e1-repro", "full"],
         default="verify",
-        help="Execution mode: verify (non-destructive), clean-clone (bootstrap + E1 + contract tests), e1-repro, or full.",
+        help="Execution mode: verify (E1 refit + fresh local gas + tests; may bootstrap data), clean-clone, e1-repro, or full. For artifact-only checks see doc/reproducibility.md.",
     )
     parser.add_argument("--repo-root", type=Path, default=REPO_ROOT)
     parser.add_argument("--run-live-e5", action="store_true", help="Include live testnet txs during --mode full.")
-    parser.add_argument("--no-refit", action="store_true", help="Skip E1 fold-0 model refit check.")
+    parser.add_argument("--no-refit", action="store_true", help="Skip E1 refit in verify mode only; local gas/tests and missing-data bootstrap still run.")
     args = parser.parse_args()
 
     root = args.repo_root.resolve()

@@ -1,0 +1,31 @@
+{
+  "checked_at": "2026-12-07T19:44:37.159326+07:00",
+  "preview": {
+    "slides": 23,
+    "paragraphs": 956,
+    "review_scope": "source text and notes; no render/layout/PDF verification"
+  },
+  "checks": [
+    "C01 recorded confirmation count",
+    "C01 historical versus confirmation dates",
+    "C02 no active fork attribution in slide text",
+    "C02 attribution boundary retained in paper and slide 10",
+    "C03 runtime units/rounding and separate stages",
+    "C04 record inventory and non-independent folds",
+    "C07 all 31 Result IDs in slide inventory",
+    "Manifest slide positions match generated deck",
+    "C05 R1 actual manuscript table number",
+    "C05 R3 actual manuscript table number",
+    "C05 R6 actual manuscript table number",
+    "C05 R7 actual manuscript table number",
+    "C05 R10 actual manuscript table number",
+    "C05 R11 actual manuscript table number",
+    "C05 R12 actual manuscript table number",
+    "C05 R13 actual manuscript table number",
+    "C08 unambiguous slide references",
+    "C09 sensitivity bound",
+    "Eight canonical figures retained in preview",
+    "C06 generated README inventory reviewed"
+  ],
+  "scope": "Source/OOXML subset of existing final consistency rules, not full final verifier, PDF render or package validation"
+}

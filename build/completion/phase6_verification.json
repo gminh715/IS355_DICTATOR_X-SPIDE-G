@@ -1,0 +1,147 @@
+{
+  "checked_at": "2026-12-07T19:44:40.108585+07:00",
+  "status": "PASS",
+  "preservation": {
+    "original_baseline_files_unchanged": 3342,
+    "results_configs_snapshot_files_accounted_for": 148,
+    "tracked_results_configs_unchanged": 147,
+    "prior_completion_files_unchanged": 42,
+    "immutable_historical_file_sets_unchanged": true,
+    "contracts_tests_api_web_sources_dependencies_manuscript_template_unchanged": true,
+    "run_all_execution_ast_unchanged_excluding_docstrings_and_help": true,
+    "web_dist_sha256": {
+      "web/dist/index.html": "9565204bd738d1328af5d54ba9e0fb4afa7590e2d8bbc08cfbbf0ba59360bb79",
+      "web/dist/assets/index-n45u3D0I.css": "0d7fb6d66f414a46f9b412c9e22e1c20ff23eb2c6cdc9f73e4473b6bb2a2a4e4",
+      "web/dist/assets/index-_h66EfQh.js": "e1f0372ce9425eb4770ffaea7ed61e8d4c9289a3f3f26e231d61ba043c62a78c"
+    },
+    "web_dist_matches_prebuild_bytes": true
+  },
+  "source_preview": {
+    "preview": {
+      "slides": 23,
+      "paragraphs": 956,
+      "review_scope": "source text and notes; no render/layout/PDF verification"
+    },
+    "source_consistency_checks": 20
+  },
+  "source_sha256": {
+    "Makefile": "334cf79af26fcb73f6622acf600219a461281d8ba2f03d68f8948df257a0992d",
+    "README.md": "4a5e0baa23959c57360c43859d3639bfdcad3d751ef39dfd5ddb58369e9eea2c",
+    "build/completion/check_phase6.py": "06db44396eb7c7ef257da9237782605cf6ae144200545d995076bfec7c89a4a0",
+    "doc/README.md": "ff53392943997dff4487ba8460ac1167c2f4533f1f2689b691a38c0f28b5c75c",
+    "doc/guides/defi_firewall_demo_guide.md": "f123b1cdcbbc6e898979e99129f6f33cac63269ec0b2841131b831e91adecdd9",
+    "doc/plans/implementation_plan_existing_results.md": "5a20fddcca6bdc6245787bd0daf705179f3765465000d1833c825b781a7a01a0",
+    "doc/plans/phase6_execution.md": "14a8595d772670c5fe8c81bf0b64f79edc522a12a90a720831dad62ce19d088d",
+    "doc/reports/defense_qa.md": "c2c636ddb55391d56a8d112e454c97c98c6a0c6656920dff348757572b54f64d",
+    "doc/reproducibility.md": "3f03dd1048e5448a63eee6e6574743d8cfea7379e9877a22ef29409360367238",
+    "doc/research/evidence_status.md": "97a63cc2be0e4798a7f0a3eb3e3d0513f45f51154ee5c1f1a1fda83778917cec",
+    "doc/team.md": "f03f060041af9273e4ad88380b6c812e307a71c483b6f9d869866ed2a1159e67",
+    "doc/week5/README.md": "059abed8b935d246fd288af76ae0593229bde511d8edbcbf4513aa91de3f6e85",
+    "doc/week5/report/README.md": "6c2b59de7a3c7af5905f29808ffb5102f73af22b072bc3c5bb22d5ae35b2506e",
+    "scripts/prepare_week5_release.py": "857c43c15d941b606a77cf88c346a52866a73ef4f4294257db5a1a57125e5527",
+    "scripts/run_all.py": "cb476b54b31ff82e6c7eb6d43dd263f4e25d79ed9df25eca68256d07380596b1",
+    "scripts/sync_week5_content.py": "302cf78c4e1aa103476e07f76cc5df44c328377ebe65e56a819e197ce54817e3"
+  },
+  "scope": "Completion Phase 6 artifact verification, frontend build, source review; no research execution or final rendering/package",
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/check_documentation.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/reproduce_all.py",
+        "--validate-only"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "pytest",
+        "tests/stats",
+        "tests/models/test_phase2_outputs.py",
+        "tests/models/test_phase4_outputs.py",
+        "tests/models/test_multi_baseline_outputs.py",
+        "tests/data/test_phase1_outputs.py",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--disable-warnings"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "pytest",
+        "tests/contracts/test_phase7_outputs.py",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--disable-warnings"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "C:\\nvm4w\\nodejs\\npm.cmd",
+        "--prefix",
+        "web",
+        "run",
+        "build"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "pytest",
+        "tests/test_phase8_deliverables.py",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--disable-warnings"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "scripts.run_all",
+        "--help"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\minhg\\Desktop\\Blockchain\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/check_documentation.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0
+    }
+  ]
+}
