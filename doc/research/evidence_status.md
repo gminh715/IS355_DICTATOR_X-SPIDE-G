@@ -2,6 +2,8 @@
 
 Updated 7 December 2026 during completion Phase 4. This page interprets frozen records; it adds no research measurements. The [completion plan](../plans/implementation_plan_existing_results.md) separates this work from the original development phases.
 
+**Completion Phase 5 clarification, 7 December:** The [maintained D1/D2/D3 comparison](../reports/final_report.md#registry-comparison-attested-unit-verification-and-measurement-scope) joins attested units, off-chain dependencies, verification and measurement scope. `finalized_case_total` / `batch_finalized_total` name a benchmark reaching quorum; eligible active auditors may still revise votes and change status (`T5`). Only removed-vote cleanup rejects Approved/Rejected. Earlier “finalized-record lock” descriptions were too broad; code, tests and observations remain unchanged. The reported 58/58 explicit assert guards are bounded coverage, not absolute system safety. [Phase 5 receipt](../plans/phase5_execution.md) records artifact checks separately from historical contract runs.
+
 ## Current evidence boundaries
 
 | Topic | Recorded status | Evidence / interpretation |

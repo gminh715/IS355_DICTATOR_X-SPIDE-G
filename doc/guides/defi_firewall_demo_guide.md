@@ -3,7 +3,20 @@
 Tài liệu này hướng dẫn khởi chạy hệ thống demo **X-SPIDE-G DeFi Pre-Transaction Firewall** chỉ bằng một lệnh duy nhất, checklist kiểm tra trước giờ thuyết trình, kịch bản trình diễn chuẩn **3 phút**, và phương án xử lý sự cố tức thì.
 
 > [!NOTE]
-> **Ranh giới mô phỏng & thực chứng:** Lớp giao diện sàn staking (tên Vault, mức APY quảng cáo, TVL minh họa) được gắn nhãn rõ ràng là **`Simulated DeFi DApp`**. Toàn bộ địa chỉ hợp đồng, bytecode EVM, điểm số **LightGBM E1**, phân rã **TreeSHAP**, đồ thị **F-GSEM CFG**, gói **Canonical JSON (`keccak256` + IPFS CIDv1)** và hợp đồng **`RiskAttestationRegistry.vy` (`D1`)** đều là dữ liệu thật và tính toán trực tiếp từ lõi `src/evidence/`.
+> **Ranh giới mô phỏng & thực chứng:** Lớp giao diện staking (tên Vault, APY, TVL, Deposit/ALLOW/BLOCK) là **`Simulated DeFi DApp`**; các nhãn đó biểu diễn chính sách demo và trạng thái hội đồng, không chứng minh Ponzi hoặc bảo đảm an toàn tiền gửi. Demo dùng bytecode/corpus và mô hình LightGBM E1 đã đóng băng để tính điểm, SHAP, CFG và canonical JSON. CIDv1 là định danh nội dung; chỉ receipt pinning và kiểm tra truy xuất mới xác nhận dữ liệu được cung cấp từ IPFS. Trạng thái on-chain phụ thuộc RPC và hợp đồng của mạng đang chọn.
+
+## Ranh giới bằng chứng và giao diện hiện tại
+
+Cập nhật 07/12/2026: giao diện hiện hành là **React/Vite + Starlette** ([App.tsx](../../web/src/App.tsx), [API](../../src/firewall_api/app.py), [launcher](../../scripts/run_firewall_demo.py)). Kịch bản bên dưới là hướng dẫn thao tác dự kiến; Phase 5 chưa chạy xác minh tương tác giao diện này.
+
+| Nguồn/phép kiểm tra | Phạm vi có thể kết luận | Giới hạn |
+|---|---|---|
+| Walkthrough Streamlit bốn trang + MetaMask lịch sử (`xspide_00439`) | Một luồng UI đã ghi nhận; [trạng thái bằng chứng](../research/evidence_status.md) giữ manual UI **1/5** | Screenshot/video lịch sử không có trong checkout; không gán PASS cho React/Starlette hoặc bốn lượt còn thiếu |
+| API `/api/evidence/package` | Tính canonical bytes, hash và CID; `persist` quyết định lưu, `pin_remote` quyết định thử pin từ xa | `pin_remote` mặc định false; xem `storage_receipt.pin_status`/receipt thực tế, không suy ra đã upload/pin từ chuỗi `ipfs://...` |
+| `/api/evidence/verify` và Tamper Check | Phân biệt `offchain_verified`, `onchain_verified`, `rpc_connected`, `rpc_error`; bảng UI hiển thị riêng hash cục bộ và kết quả on-chain | Chỉ ghi “đã đối chiếu on-chain” khi `onchain_verified=true` và RPC không lỗi; kiểm tra cục bộ/RPC offline không thay được đối chiếu registry |
+| Quorum D1 hiện tại | Auditor ghi đồng thuận và commitment cho một case; revision/events lưu lịch sử thay đổi phiếu | Approved không xác nhận nhãn/ML đúng; auditor hợp lệ có thể đổi phiếu sau quorum. D3 là batch/proof riêng, không phải phép đo của UI D1 |
+
+Gas và latency lấy từ [bảng D1/D2/D3 trong report](../reports/final_report.md#registry-comparison-attested-unit-verification-and-measurement-scope): `D1.attest` receipt n=30/network không đo toàn luồng demo. Thời gian chờ gom N và latency toàn quy trình D3 **chưa đo**; năm local timing lịch sử không bù phần này. Rủi ro còn lại: owner EOA (quản trị case mới và gián đoạn tham gia do gỡ auditor), >=k auditor thông đồng/bị chiếm khóa, RPC, mất JSON/model hoặc Merkle data từ IPFS/Git. [58/58 assert guards](../reports/contract_coverage.md) là phạm vi kiểm tra đã báo cáo, không bảo đảm an toàn tuyệt đối.
 
 ---
 
@@ -72,7 +85,7 @@ Lệnh này tự động:
   2. Chỉ nhanh vào thẻ **`TurboPayout 2x Doubler Pool`** đã bị hội đồng đánh dấu **`ON-CHAIN BLACKLISTED (2/2 AUDITORS)`** và **`Phoenix Flash Yield Farm`** đang **`Under Review (1/2)`**.
   3. Tại thẻ **`HyperYield ETH Multiplier Vault`** (`380% APY`, `xspide_00439`), nhập `1.0` ETH và bấm **`Deposit ETH`**.
 - **Điểm nhấn cần nói:**
-  > *"Ngay khoảnh khắc người dùng bấm Deposit, tiền chưa hề đi ra khỏi ví. Lá chắn X-SPIDE-G đánh chặn trước khi ký, chạy 3 bước phân tích trong chưa đầy 100 ms và bật phán quyết **BLOCK**: xác suất Ponzi đạt **99.84%** vượt xa ngưỡng **25.67%**, giữ an toàn **1.0 ETH**."*
+  > *"Trong giao diện DeFi mô phỏng, thao tác Deposit mở kiểm tra trước bước ký. Với case minh họa này, điểm rủi ro khoảng **99.84%** vượt ngưỡng mô hình **25.67%**, nên chính sách demo hiển thị **BLOCK**. Đây là điểm mô hình, không phải bằng chứng kết luận Ponzi. Thời gian toàn luồng giao diện cần được đo riêng."*
 - **Lưu ý trình bày:** Chỉ vào 3 thẻ cảnh báo ngôn ngữ tự nhiên (`[CFG Flow]` vòng lặp `CALL`, `[CFG Flow]` đường đi `CALLVALUE -> CALL`, `[SHAP Driver]` mật độ đọc/ghi sổ cái).
 
 ### Mốc `0:30 – 1:30` (60s) · Mổ Xẻ Bằng Chứng Kỹ Thuật (SHAP + Interactive CFG)
@@ -82,18 +95,18 @@ Lệnh này tự động:
   3. Chuyển sang tab **`Interactive CFG (F-GSEM)`**: phóng to/kéo nhẹ đồ thị luồng điều khiển và **click trực tiếp vào một block vòng lặp chứa `CALL`** (được tô màu nổi bật).
   4. Chỉ vào bảng danh sách lệnh EVM (`PC` + `Mnemonic`) hiện ra cho block đó, sau đó lướt nhanh qua tab **`Raw Telemetry & Hashes`** (`code_hash`, `model_version_hash`, `n_scc_cycles`).
 - **Điểm nhấn cần nói:**
-  > *"Thay vì hộp đen 'AI nói đây là scam', chuyên gia kiểm toán có thể click vào từng basic block trong đồ thị F-GSEM CFG để kiểm chứng tận mắt vòng lặp phân phối tiền của hợp đồng."*
+  > *"Chuyên gia có thể xem basic block và heuristic vòng lặp chứa CALL trên CFG. SHAP giải thích đóng góp vào mô hình; CFG tĩnh chưa chứng minh hành vi phân phối tiền hoặc nhãn Ponzi."*
 
 ### Mốc `1:30 – 2:15` (45s) · Khép Kín Vòng Lặp Blockchain (IPFS + Quorum `2/2`)
 - **Thao tác:**
   1. Bấm tab **`On-Chain Quorum`** (hoặc nút **`Report On-Chain / Quorum`**).
-  2. Bấm **`Package IPFS Evidence & Submit to Auditors`** để tạo Canonical JSON, mã băm `keccak256` (`evidence_hash`) và `ipfs://bafkrei...`.
+  2. Bấm **`Package IPFS Evidence & Submit to Auditors`** để tạo canonical JSON, mã băm `keccak256` (`evidence_hash`) và CID `ipfs://bafkrei...`. Kiểm tra receipt lưu/pin; CID không xác nhận đã pin từ xa.
   3. Ở khu vực **`Anvil 1-Click Auditors (31337)`** (hoặc chuyển **`MetaMask Live Signer`** nếu đang ở Sepolia):
      - Chọn **`Auditor #1`** → bấm đăng ký hồ sơ (`register_case`) → bấm bỏ phiếu **`Approve`** → trạng thái chuyển ngay thành **`Open (1/2)`**.
      - Hệ thống tự chuyển sang **`Auditor #2`** → bấm bỏ phiếu **`Approve`** → trạng thái chuyển ngay thành **`Approved (2/2)`** kèm nhật ký sự kiện `CaseRegistered`, `Attested`, `StatusChanged`.
   4. Cuộn nhẹ ra nền hoặc chỉ vào thanh trạng thái trong Modal: nhãn hợp đồng đã đổi thành **`ON-CHAIN BLACKLISTED (2/2 AUDITORS)`**.
 - **Điểm nhấn cần nói:**
-  > *"Từ giây phút này, mọi người dùng DeFi tiếp theo truy cập sàn đều thấy ngay cảnh báo cấm on-chain từ hội đồng Quorum k-of-n, không cần chạy lại suy luận từ đầu."*
+  > *"Demo đọc trạng thái đồng thuận k-of-n từ registry qua RPC và hiển thị cảnh báo tương ứng. Quorum ghi nhận ý kiến auditor; trạng thái có thể đổi khi auditor hợp lệ sửa phiếu và không chứng minh dự đoán ML là đúng."*
 
 ### Mốc `2:15 – 2:45` (30s) · Kiểm Chứng Zero-Trust & Giả Lập Sửa 1 Byte
 - **Thao tác:**
@@ -102,7 +115,7 @@ Lệnh này tự động:
   3. Bấm **`Simulate 1-Byte Tamper`** (hệ thống đổi đúng 1 ký tự từ `0.256746` thành `0.256747` trong JSON) → đối chiếu `keccak256` đổi khác hoàn toàn và hợp đồng trả về **`❌ TAMPERED / REJECTED ON-CHAIN — verify_evidence() == false`**.
   4. Bấm **`Restore Original Canonical JSON`** để khôi phục trạng thái xác thực hợp lệ.
 - **Điểm nhấn cần nói:**
-  > *"Chỉ cần ai đó sửa 1 byte trên báo cáo off-chain, hàm `verify_evidence()` trên `RiskAttestationRegistry` từ chối tức thì — đảm bảo tính bất biến tuyệt đối cho bằng chứng AI."*
+  > *"Khi byte JSON thay đổi, hash khác commitment đã ghi. Nếu RPC hoạt động và case đã đăng ký, verify_evidence() cho phép đối chiếu hash; kiểm tra này không xác nhận độ đúng của nội dung hoặc bảo đảm dữ liệu luôn truy xuất được."*
 
 ### Mốc `2:45 – 3:00` (15s) · Giao Dịch Sạch `ALLOW` & Mở Rộng Hỏi Đáp
 - **Thao tác:**

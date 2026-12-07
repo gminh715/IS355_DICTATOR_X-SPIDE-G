@@ -1,0 +1,192 @@
+{
+  "source": "Existing frozen CSVs only; no new benchmark",
+  "gas_rows": [
+    {
+      "network": "anvil_pyevm",
+      "variant": "D1",
+      "operation": "finalized_case_total",
+      "storage_mode": "aggregate",
+      "batch_size": 1,
+      "gas_used": 484818.0,
+      "gas_per_case": 484818.0
+    },
+    {
+      "network": "anvil_pyevm",
+      "variant": "D2",
+      "operation": "finalized_case_total",
+      "storage_mode": "aggregate",
+      "batch_size": 1,
+      "gas_used": 352063.0,
+      "gas_per_case": 352063.0
+    },
+    {
+      "network": "anvil_pyevm",
+      "variant": "D3",
+      "operation": "batch_finalized_total",
+      "storage_mode": "aggregate",
+      "batch_size": 1,
+      "gas_used": 414810.0,
+      "gas_per_case": 414810.0
+    },
+    {
+      "network": "anvil_pyevm",
+      "variant": "D3",
+      "operation": "verify_inclusion_est",
+      "storage_mode": "view_estimate",
+      "batch_size": 1,
+      "gas_used": 36993.0,
+      "gas_per_case": 36993.0
+    },
+    {
+      "network": "anvil_pyevm",
+      "variant": "D3",
+      "operation": "verify_case_inclusion_est",
+      "storage_mode": "view_estimate",
+      "batch_size": 1,
+      "gas_used": 38004.0,
+      "gas_per_case": 38004.0
+    },
+    {
+      "network": "anvil_pyevm",
+      "variant": "D3",
+      "operation": "batch_finalized_total",
+      "storage_mode": "aggregate",
+      "batch_size": 10,
+      "gas_used": 414774.0,
+      "gas_per_case": 41477.4
+    },
+    {
+      "network": "anvil_pyevm",
+      "variant": "D3",
+      "operation": "verify_inclusion_est",
+      "storage_mode": "view_estimate",
+      "batch_size": 10,
+      "gas_used": 39040.0,
+      "gas_per_case": 39040.0
+    },
+    {
+      "network": "anvil_pyevm",
+      "variant": "D3",
+      "operation": "verify_case_inclusion_est",
+      "storage_mode": "view_estimate",
+      "batch_size": 10,
+      "gas_used": 40051.0,
+      "gas_per_case": 40051.0
+    },
+    {
+      "network": "anvil_pyevm",
+      "variant": "D3",
+      "operation": "batch_finalized_total",
+      "storage_mode": "aggregate",
+      "batch_size": 100,
+      "gas_used": 414810.0,
+      "gas_per_case": 4148.1
+    },
+    {
+      "network": "anvil_pyevm",
+      "variant": "D3",
+      "operation": "verify_inclusion_est",
+      "storage_mode": "view_estimate",
+      "batch_size": 100,
+      "gas_used": 40551.0,
+      "gas_per_case": 40551.0
+    },
+    {
+      "network": "anvil_pyevm",
+      "variant": "D3",
+      "operation": "verify_case_inclusion_est",
+      "storage_mode": "view_estimate",
+      "batch_size": 100,
+      "gas_used": 41563.0,
+      "gas_per_case": 41563.0
+    },
+    {
+      "network": "anvil_pyevm",
+      "variant": "D3",
+      "operation": "batch_finalized_total",
+      "storage_mode": "aggregate",
+      "batch_size": 1000,
+      "gas_used": 414822.0,
+      "gas_per_case": 414.82
+    },
+    {
+      "network": "anvil_pyevm",
+      "variant": "D3",
+      "operation": "verify_inclusion_est",
+      "storage_mode": "view_estimate",
+      "batch_size": 1000,
+      "gas_used": 42110.0,
+      "gas_per_case": 42110.0
+    },
+    {
+      "network": "anvil_pyevm",
+      "variant": "D3",
+      "operation": "verify_case_inclusion_est",
+      "storage_mode": "view_estimate",
+      "batch_size": 1000,
+      "gas_used": 43134.0,
+      "gas_per_case": 43134.0
+    },
+    {
+      "network": "sepolia",
+      "variant": "D1",
+      "operation": "finalized_case_total",
+      "storage_mode": "aggregate",
+      "batch_size": 1,
+      "gas_used": 1881226.0,
+      "gas_per_case": 1881226.0
+    },
+    {
+      "network": "sepolia",
+      "variant": "D2",
+      "operation": "finalized_case_total",
+      "storage_mode": "aggregate",
+      "batch_size": 1,
+      "gas_used": 1220763.0,
+      "gas_per_case": 1220763.0
+    },
+    {
+      "network": "sepolia",
+      "variant": "D3",
+      "operation": "batch_finalized_total",
+      "storage_mode": "aggregate",
+      "batch_size": 100,
+      "gas_used": 1547470.0,
+      "gas_per_case": 15474.7
+    },
+    {
+      "network": "arbitrum-sepolia",
+      "variant": "D1",
+      "operation": "finalized_case_total",
+      "storage_mode": "aggregate",
+      "batch_size": 1,
+      "gas_used": 484830.0,
+      "gas_per_case": 484830.0
+    },
+    {
+      "network": "arbitrum-sepolia",
+      "variant": "D3",
+      "operation": "batch_finalized_total",
+      "storage_mode": "aggregate",
+      "batch_size": 100,
+      "gas_used": 414810.0,
+      "gas_per_case": 4148.1
+    }
+  ],
+  "D1_attest_receipt_latency": {
+    "arbitrum-sepolia": {
+      "transactions": 30,
+      "median_seconds": 1.2115999999999998
+    },
+    "sepolia": {
+      "transactions": 30,
+      "median_seconds": 10.559999999999999
+    }
+  },
+  "unmeasured": [
+    "D2 separate receipt/workflow latency",
+    "D3 accumulation waiting time",
+    "D3 separate receipt/full-pipeline latency",
+    "current React/Starlette interactive walkthrough"
+  ]
+}

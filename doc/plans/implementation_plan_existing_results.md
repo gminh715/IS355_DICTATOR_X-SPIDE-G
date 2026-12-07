@@ -18,6 +18,8 @@ File này là kế hoạch thực hiện. Các checkbox là công việc dự ki
 
 **Hoàn tất Phase 4, 07/12/2026:** Người dùng yêu cầu triển khai và commit Phase 4 từ `794b7cb`. P4.1–P4.10 đạt: đồng bộ trạng thái/giới hạn và annotation lịch sử; tái sinh claim/traceability bằng lệnh hẹp, giữ số/IDs/locators. Kiểm tra mới: 28 test đạt, 31 manifest entries hợp lệ, preview 23 slides. SHA-256 giữ nguyên 3.342 file baseline, 145 file results/configs ngoài ba file dẫn xuất sửa prose, và 32 hồ sơ completion trước. Hai baseline gốc không đổi. Xem [hồ sơ và Gate P4](phase4_execution.md), [trạng thái evidence hiện hành](../research/evidence_status.md). Phase 5–8 chưa triển khai; PDF/render/package và giới hạn MiKTeX vẫn mở.
 
+**Hoàn tất Phase 5, 07/12/2026:** Người dùng yêu cầu triển khai và commit Phase 5 từ `c909fcd`. P5.1–P5.7 đạt: bảng D1/D2/D3 chuẩn trong report; đồng bộ LNCS/slides và tài liệu blockchain/demo; phân biệt view gas, receipt latency, dữ liệu chưa đo và giới hạn bảo mật/UI. Đối chiếu code/T5 cho thấy auditor hợp lệ có thể sửa phiếu sau quorum; sửa diễn giải “finalized lock”, không đổi contract, kết quả hay verdict. Kiểm tra mới: 5 test E5/traceability đạt, 31 manifest entries hợp lệ, preview chữ/notes 23 slides. Bảo toàn 3.342 file baseline, toàn bộ 148 file trong snapshot results/configs (ba derived outputs giữ bản Phase 4), và 37 hồ sơ completion trước. Xem [hồ sơ và Gate P5](phase5_execution.md). Phase 6–8 chưa triển khai; build/render/package và UI React tương tác chưa nghiệm thu.
+
 ## 1. Quyết định phạm vi
 
 ### 1.1. Phạm vi đã được người dùng xác định
@@ -225,13 +227,13 @@ Cùng một sự kiện không có hai trạng thái trái ngược trong tài l
 
 ### Đầu việc
 
-- [ ] P5.1. Tạo một bảng D1/D2/D3 chuẩn trong report, tái dùng nội dung ngắn tương ứng ở manuscript/slides.
-- [ ] P5.2. Mỗi hàng nêu: đơn vị được attest, state/commitment trên chuỗi, dữ liệu ngoài chuỗi cần có, cách kiểm chứng, gas theo môi trường và latency đúng phép đo.
-- [ ] P5.3. Dẫn số view gas kiểm chứng Merkle đã có với đúng đơn vị và bối cảnh. Phân biệt eth_call không trả phí giao dịch với tài nguyên EVM và chi phí vận hành.
-- [ ] P5.4. Ghi “chưa đo” cho thời gian chờ tích lũy N và latency toàn quy trình D3; không suy ra từ D1 hoặc local timing.
-- [ ] P5.5. Đồng bộ giới hạn owner EOA, >=k auditor bị chiếm quyền/thông đồng, RPC và mất dữ liệu IPFS/Git.
-- [ ] P5.6. Kiểm tra giới hạn của test coverage: 58/58 explicit assert branches là phạm vi đã báo cáo, không phải bằng chứng an toàn tuyệt đối của hệ thống.
-- [ ] P5.7. Phân biệt walkthrough Streamlit lịch sử với React/Starlette demo hiện tại. Không gắn bằng chứng UI lịch sử cho giao diện mới khi chưa có bằng chứng tương ứng.
+- [x] P5.1. Tạo một bảng D1/D2/D3 chuẩn trong report, tái dùng nội dung ngắn tương ứng ở manuscript/slides.
+- [x] P5.2. Mỗi hàng nêu: đơn vị được attest, state/commitment trên chuỗi, dữ liệu ngoài chuỗi cần có, cách kiểm chứng, gas theo môi trường và latency đúng phép đo.
+- [x] P5.3. Dẫn số view gas kiểm chứng Merkle đã có với đúng đơn vị và bối cảnh. Phân biệt eth_call không trả phí giao dịch với tài nguyên EVM và chi phí vận hành.
+- [x] P5.4. Ghi “chưa đo” cho thời gian chờ tích lũy N và latency toàn quy trình D3; không suy ra từ D1 hoặc local timing.
+- [x] P5.5. Đồng bộ giới hạn owner EOA, >=k auditor bị chiếm quyền/thông đồng, RPC và mất dữ liệu IPFS/Git.
+- [x] P5.6. Kiểm tra giới hạn của test coverage: 58/58 explicit assert branches là phạm vi đã báo cáo, không phải bằng chứng an toàn tuyệt đối của hệ thống.
+- [x] P5.7. Phân biệt walkthrough Streamlit lịch sử với React/Starlette demo hiện tại. Không gắn bằng chứng UI lịch sử cho giao diện mới khi chưa có bằng chứng tương ứng.
 
 ### File dự kiến
 

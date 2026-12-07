@@ -22,6 +22,8 @@
 
 ## 2. Vyper Revert-Branch Coverage (`v1.1`)
 
+**Scope clarification, 7 December (completion Phase 5):** The 58/58 count below covers explicit assert guards, not every execution path or full-system safety. `T6` checks owner access/overwrite restrictions; the finalized-state guard in `T13` applies to removed-vote cleanup. It does not lock normal attestation updates: existing `T5` tests Approved → Disputed when an eligible auditor changes their own vote. No contract/test/log was changed or rerun for this clarification; [specification](../design/contract_spec.md) describes the current behavior.
+
 | Contract | Source File | Explicit `assert` Revert Guards | Exercised & Verified | Non-Payable ETH Rejection |
 |---|---|---:|---:|---:|
 | **`D1`** | [`contracts/RiskAttestationRegistry.vy`](../../contracts/RiskAttestationRegistry.vy) | 20 | **20 / 20 (100%)** | Verified (`T6`) |

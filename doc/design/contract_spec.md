@@ -17,6 +17,8 @@ X-SPIDE-G separates off-chain probabilistic Ponzi risk scoring (LightGBM + SHAP)
 | **`D2`** | [`contracts/variants/D2_EventOnly.vy`](../../contracts/variants/D2_EventOnly.vy) | Minimal storage variant | `CompactCase` (`exists`, `evidence_hash`, tally counters, `status`, `required_threshold`, `created_roster_nonce`) + `CompactAttestation` (`decision`, `revision`) | Event indexer + Evidence JSON |
 | **`D3`** | [`contracts/variants/D3_MerkleBatch.vy`](../../contracts/variants/D3_MerkleBatch.vy) | Merkle-batch amortized variant | `Batch` keyed by `root` (incl. `required_threshold`, `created_roster_nonce`) + batch-level `Attestation` | Merkle tree leaves/proofs + Batch URI |
 
+**Completion clarification, 7 December 2026:** The [report comparison](../reports/final_report.md#registry-comparison-attested-unit-verification-and-measurement-scope) is the maintained summary of attested units, verification, dependencies and measured gas/latency. D1/D2 attest one case; D3 attests a verdict-homogeneous batch. D1/D2 evidence URIs and D3 batch URIs are emitted in events, not stored string fields. D2 also needs event metadata for subject/model binding; D3 requires leaf tuples, proofs, canonical JSON and a separate batch-status check. Commitments do not certify ML accuracy or ground truth. D3 accumulation/full-pipeline latency is unmeasured.
+
 ---
 
 ## 2. Governance, Role Separation & Immutability
@@ -25,10 +27,10 @@ X-SPIDE-G separates off-chain probabilistic Ponzi risk scoring (LightGBM + SHAP)
    - `owner` manages the authorized auditor roster (`add_auditor`, `remove_auditor`) and global quorum threshold (`set_threshold`) for **future** cases/batches.
    - `owner` **cannot** be an auditor (`add_auditor(owner)` reverts with `"Owner cannot be auditor"`), and `owner` has **no** write path to `register_case`, `attest`, `register_batch`, or `attest_batch`.
 2. **Zero Admin Override (Append-Only History) & Enforced `v1.1` Quorum Isolation (`T13`):**
-   - There are **zero functions** allowing `owner` (or any auditor) to edit, overwrite, or delete registered cases, batches, `evidence_hash`, `model_version_hash`, or finalized verdicts (`STATUS_APPROVED` / `STATUS_REJECTED`).
+   - There is no owner endpoint to overwrite/delete case identity, evidence/model commitments, roots or event history. Eligible active auditors **can replace their own votes**, including after Approved/Rejected, which recomputes counters/status and appends revision events. Those statuses are not terminal locks; the gas benchmark's “finalized” means quorum was reached in that sequence (`T5` tests Approved → Disputed).
    - **Per-Case / Per-Batch Threshold Snapshotting:** `register_case` / `register_batch` freezes `required_threshold = self.threshold`, so subsequent `set_threshold(k)` calls affect only newly registered cases/batches and cannot retroactively lower quorum on already-open cases.
    - **Sybil Roster-Nonce Isolation:** Every `add_auditor` call monotonically increments `roster_nonce` and stamps `auditor_added_at[a] = roster_nonce`. Cases/batches snapshot `created_roster_nonce = self.roster_nonce`, and `attest` / `attest_batch` enforces `auditor_added_at[msg.sender] <= created_roster_nonce`, blocking auditors added after case creation from voting on pre-existing cases.
-   - **Tie-Safe Consensus & Permissionless Non-Finalized Vote Revocation:** `_compute_status` explicitly maps any simultaneous tie (`approve_count >= required_threshold and reject_count >= required_threshold`) to `STATUS_DISPUTED` (`3`). Removing an auditor (`remove_auditor`) prevents future attestations while keeping their historical vote intact by default; for **non-finalized** cases/batches (`STATUS_OPEN` or `STATUS_DISPUTED`), any caller may invoke `revoke_removed_auditor_vote` to zero out a removed auditor's tally and recompute status (while finalized `Approved`/`Rejected` records revert with `"Case already finalized"` / `"Batch already finalized"`).
+   - **Tie-Safe Consensus & Permissionless Non-Finalized Vote Revocation:** `_compute_status` explicitly maps any simultaneous tie (`approve_count >= required_threshold and reject_count >= required_threshold`) to `STATUS_DISPUTED` (`3`). Removing an auditor (`remove_auditor`) prevents future attestations while keeping their historical vote intact by default; for **non-finalized** cases/batches (`STATUS_OPEN` or `STATUS_DISPUTED`), any caller may invoke `revoke_removed_auditor_vote` to zero out a removed auditor's tally and recompute status. This cleanup endpoint rejects `Approved`/`Rejected` with `"Case already finalized"` / `"Batch already finalized"`; it does not restrict `attest` / `attest_batch` vote replacement.
 3. **Deployment Ownership (`initial_owner`):**
    - `__init__(initial_owner: address)` sets `self.owner = initial_owner` (or `msg.sender` if `empty(address)` is supplied), and initializes `self.threshold = 2` (emitting `ThresholdChanged(0, 2)`).
    - On Ethereum Sepolia and Arbitrum Sepolia, production deployments should use a **Safe multisig + timelock** as `initial_owner` to govern future auditor additions and thresholds. Under testnet demo constraints, an EOA deployer/owner is explicitly documented as `owner_type = "eoa_demo_limit"` in `deployments.json` and reports per [threat_model.md](threat_model.md).
@@ -133,11 +135,15 @@ struct Attestation:
   - `revoke_removed_auditor_vote(root: bytes32, auditor: address)` (permissionless on non-finalized batches; reverts with `"Batch already finalized"`, `"Auditor is still active"`, or `"No vote to revoke"`) → emits `RemovedAuditorBatchVoteRevoked`, `BatchStatusChanged`
   - `verify_inclusion(leaf: bytes32, proof: DynArray[bytes32, 32], root: bytes32) -> bool` (`@view`) → returns `True` iff `root` is registered on-chain and `proof` reconstructs `root` from `leaf`.
 
+`verify_case_inclusion` additionally computes the leaf from the three supplied hashes/IDs. Neither inclusion endpoint checks that batch status is Approved or that ML/labels are correct. The verifier must inspect batch state and retrieve the JSON/model data. [Recorded view estimates](../reports/rq3_onchain.md#23-merkle-batch-scaling-curve-d3-across-n-in-1-10-100-1000) are gas per call on local PyEVM/Cancun: 36,993–42,110 for `verify_inclusion`, 38,004–43,134 for `verify_case_inclusion`. `eth_call` pays no transaction fee but uses EVM/RPC resources; invoking verification within a transaction consumes gas.
+
 ---
 
 ## 6. Verification Suite (`T1`–`T13`)
 
 All invariants are tested under `tests/contracts/` (`46` contract tests, `100%` explicit `assert` revert-branch coverage: `D1` `20/20`, `D2` `20/20`, `D3` `18/18`) against local EVM (`PyEVMBackend` via `eth-tester`, using `vyper 0.4.3` compiled artifacts) plus live Sepolia `T1`/`T6`/`T8`/`T13` proofs:
+
+These are historical records ([coverage and run dates](../reports/contract_coverage.md)): **58/58 explicit assert guards**, not all execution paths or a proof of system safety. Remaining dependencies include >=k auditor compromise/collusion, EOA governance (future-case roster/threshold changes and existing-case participation disruption by removal), RPC trust/availability, and IPFS/Git JSON or Merkle-data loss; see [residual risks](threat_model.md#5-explicit-non-goals--residual-risks).
 
 | ID | Test Target | Expected Outcome |
 |---|---|---|
