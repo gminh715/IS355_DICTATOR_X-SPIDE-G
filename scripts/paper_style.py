@@ -8,7 +8,7 @@ Springer LNCS manuscript and presentation slides.
     ax.plot(x, y, color=COLORS[0], marker=MARKERS[0], linestyle=LINES[0], label="Ours")
     save(fig, "Fig_T1-01_main_comparison")   # -> results/figures/*.pdf + *.png
 
-Rules applied here (see the Week 5 requirements, Part 4):
+Rules applied here (see the version 1.0 requirements, Part 4):
   * vector PDF for the paper + PNG at 300 dpi for slides;
   * width fits the LNCS text block (12.2 cm); text >= 8 pt;
   * colour-blind-safe Okabe-Ito colours, always paired with a marker or a line

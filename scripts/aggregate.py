@@ -772,7 +772,7 @@ def cmd_claim_evidence(_a: argparse.Namespace) -> None:
         },
         {
             "claim_id": "C4",
-            "claim": "Historical checks support the specified Vyper 0.4.3 D1/D2/D3 role isolation, threshold/roster snapshots, tie safety and 1-byte hash-tamper detection: 55 contract/evidence tests plus 6 deliverable checks passed (61 total), with 58/58 explicit assert branches and the 3 December 250-trace confirmation.",
+            "claim": "Recorded checks support the specified Vyper 0.4.3 D1/D2/D3 role isolation, threshold/roster snapshots, tie safety and 1-byte hash-tamper detection: 55 contract/evidence tests plus 6 deliverable checks passed (61 total), with 58/58 explicit assert branches and the recorded 250-trace confirmation.",
             "evidence_result_ids": "R10, R11",
             "strength": "Strong within recorded invariants/tests and threat model",
             "missing_for_reviewers": "Commitments and auditor agreement do not certify ML accuracy or ground truth. Residual risks include >=k colluding/compromised auditors, EOA governance for future cases, RPC trust and off-chain evidence loss. The 61 tests and 250 traces are historical evidence, not an absolute system-safety proof.",

@@ -11,7 +11,7 @@ Cập nhật 07/12/2026: giao diện hiện hành là **React/Vite + Starlette**
 
 | Nguồn/phép kiểm tra | Phạm vi có thể kết luận | Giới hạn |
 |---|---|---|
-| Walkthrough Streamlit bốn trang + MetaMask lịch sử (`xspide_00439`) | Một luồng UI đã ghi nhận; [trạng thái bằng chứng](../research/evidence_status.md) giữ manual UI **1/5** | Screenshot/video lịch sử không có trong checkout; không gán PASS cho React/Starlette hoặc bốn lượt còn thiếu |
+| Luồng ký ví thủ công (`xspide_00439`) | Một luồng UI đã ghi nhận; [trạng thái bằng chứng](../research/validation.md) giữ manual UI **1/5** | Screenshot/video lịch sử không có trong checkout; không gán PASS cho React/Starlette hoặc bốn lượt còn thiếu |
 | API `/api/evidence/package` | Tính canonical bytes, hash và CID; `persist` quyết định lưu, `pin_remote` quyết định thử pin từ xa | `pin_remote` mặc định false; xem `storage_receipt.pin_status`/receipt thực tế, không suy ra đã upload/pin từ chuỗi `ipfs://...` |
 | `/api/evidence/verify` và Tamper Check | Phân biệt `offchain_verified`, `onchain_verified`, `rpc_connected`, `rpc_error`; bảng UI hiển thị riêng hash cục bộ và kết quả on-chain | Chỉ ghi “đã đối chiếu on-chain” khi `onchain_verified=true` và RPC không lỗi; kiểm tra cục bộ/RPC offline không thay được đối chiếu registry |
 | Quorum D1 hiện tại | Auditor ghi đồng thuận và commitment cho một case; revision/events lưu lịch sử thay đổi phiếu | Approved không xác nhận nhãn/ML đúng; auditor hợp lệ có thể đổi phiếu sau quorum. D3 là batch/proof riêng, không phải phép đo của UI D1 |

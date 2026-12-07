@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this software or reproducible results package, please cite it as below."
 type: software
 title: "X-SPIDE-G: Clone-Aware Evaluation of Smart Ponzi Detection and On-Chain Risk Attestation"
-version: "v1.0-report"
-date-released: "2026-12-03"
+version: "1.0"
+date-released: "2026-12-07"
 license: MIT
 repository-code: "https://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G"
 url: "https://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G"

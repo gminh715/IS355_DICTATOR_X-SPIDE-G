@@ -11,7 +11,7 @@ endif
 help:
 	@echo "X-SPIDE-G Reproducibility Targets:"
 	@echo "  make install           Install pinned dependencies from requirements.txt"
-	@echo "  make results           Regenerate all Week 5 paper/slide tables & figures from results/raw/"
+	@echo "  make results           Regenerate all version 1.0 paper/slide tables & figures from results/raw/"
 	@echo "  make validate-results  Validate all 31 RESULTS_MANIFEST.csv entries"
 	@echo "  make verify            Research checks: E1 refit, fresh local E5 gas, contract/evidence tests; may bootstrap data"
 	@echo "  make clean-clone-e1    Bootstrap raw data (if absent), rebuild Phase 1, verify E1 + contract tests"
@@ -81,7 +81,7 @@ phase7-e5-offline:
 	$(PYTHON) -m scripts.run_phase7_e5 --skip-live
 
 phase8-trace:
-	$(PYTHON) -m scripts.build_phase8_traceability
+	$(PYTHON) -m scripts.build_traceability
 
 verify:
 	$(PYTHON) -m scripts.run_all --mode verify

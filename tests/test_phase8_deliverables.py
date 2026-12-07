@@ -17,7 +17,7 @@ def test_phase8_reproducibility_files_exist() -> None:
         "pyproject.toml",
         "Makefile",
         "scripts/run_all.py",
-        "scripts/build_phase8_traceability.py",
+        "scripts/build_traceability.py",
         "scripts/run_firewall_demo.py",
         "README.md",
     ):
@@ -55,7 +55,7 @@ def test_phase8_traceability_matrix_complete() -> None:
 
 def test_phase8_final_report_outputs() -> None:
     md = REPO_ROOT / "doc" / "reports" / "final_report.md"
-    lncs_source = REPO_ROOT / "doc" / "week5" / "report" / "main.tex"
+    lncs_source = REPO_ROOT / "doc" / "paper" / "main.tex"
     for p in (md, lncs_source):
         assert p.exists() and p.stat().st_size > 10_000, f"Final report artifact incomplete: {p}"
 

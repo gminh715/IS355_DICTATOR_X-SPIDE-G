@@ -1,10 +1,9 @@
-# Phase 2 Report – RQ1 Baseline Reproduction & Clone-Leakage Analysis (`doc/reports/rq1_reproduction.md`)
+# RQ1 Baseline Reproduction & Clone-Leakage Analysis (`doc/reports/rq1_reproduction.md`)
 
-- **Generated (UTC):** 2026-11-13T07:39:06Z *(updated `2026-11-21` in `v1.1` Phase 3 with matched-budget `E1_S0_random_5x5` protocol comparison)*
-- **Commits:** `1d344d2eb88c` (Phase 2 `E0`–`E2`) · `9f9a032a39f7` (`v1.1` Phase 3 `E1_S0_random_5x5`)
+- **Generated (UTC):** 2026-11-13T07:39:06Z
 - **Corpus:** `S_full` = `7,446`, `S_code` = `7,446` (`880` Ponzi / `6,566` non-Ponzi; 100% deployed bytecode coverage, so `E1-full == E1`).
 
-**Interpretation update, 7 December 2026:** Group-ID separation is checked on the recorded exact/near groups. LSH retrieves approximate candidate pairs, exact Jaccard checks apply to those candidates, and connected components may join pairs transitively. Missed near-clone pairs/residual similarity were not measured. The recorded threshold is 0.90 (the earlier 0.85 wording is logged in deviations); no threshold sweep establishes optimality. This report uses clone-aware evaluation and descriptive protocol differences; original CSV/log wording is retained as historical provenance.
+**Evaluation scope:** Group-ID separation is checked on recorded groups. LSH retrieves approximate candidates, exact Jaccard checks apply to those candidates, and connected components may join pairs transitively. Residual similarity and missed pairs are unmeasured. Jaccard 0.90 has no optimality evidence from a threshold sweep; protocol differences are descriptive.
 
 ## 1. E0 – Reproduction of Published X-SPIDE Paper [1]
 
@@ -21,7 +20,7 @@
 **Reproduction gap analysis ($|\Delta| > 0.02$ check):**
 - **`E0_1009_47feats_unbal`** (exact `code/1009_best_features_SHAP.ipynb` 47-feature list + `is_unbalance=True` on 85/15 stratified split): `ROC-AUC = 0.9772` matches published `0.977` ($\Delta = +0.0002$), while `Recall = 0.8182` ($\Delta = -0.0458$) and `F1 = 0.8340` ($\Delta = -0.0330$) deviate by more than `0.02`.
 - **`E0_2710_43feats`** (exact `code/2710_best_features_SHAP.ipynb` saved in the authors' repo): `ROC-AUC = 0.9806`, `Accuracy = 0.9678`, `F1 = 0.8525` ($\Delta = -0.0145$), with higher Precision (`0.9286`) and lower Recall (`0.7879`, $\Delta = -0.0761$) at the default `0.5` cutoff.
-- **Cause undetermined; interpretation updated 7 December 2026:** The recorded alternatives use different feature sets and configurations, but do not isolate the cause of the primary F1 gap. LightGBM environment differences (`4.7.0` vs the authors' 2024/2025 notebooks), the `47`-feature / `43`-feature lists, and fixed `threshold=0.5` are candidate explanations. No controlled environment/seed/threshold comparison establishes which explains the published F1 discrepancy. Preserve all runs and the inconclusive RQ1 verdict.
+- **Cause undetermined:** The recorded alternatives use different feature sets and configurations, but do not isolate the cause of the primary F1 gap. LightGBM environment differences (`4.7.0` vs the authors' 2024/2025 notebooks), the `47`-feature / `43`-feature lists, and fixed `threshold=0.5` are candidate explanations. No controlled environment/seed/threshold comparison establishes which explains the published F1 discrepancy. Preserve all runs and the inconclusive RQ1 verdict.
 
 ## 2. RQ1 – Matched-Budget Protocol Comparison: Random Split (`E0` / `E1_S0`) to Clone-Grouped 5×5 CV (`E1_S1` / `E1`)
 
@@ -29,12 +28,12 @@
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | `E0` (47 feats, unbal) | Random 5-fold (`S_full`, fixed `0.5`) | 5 | 0.9146 | 0.9757 | 0.8519 | 0.8647 | 0.8398 | 0.7898 | 47.0 |
 | `E0` (99 feats, grid best) | Random 5-fold (`S_full`, GridSearch + `0.5`) | 5 | 0.9149 | 0.9768 | 0.8589 | 0.9158 | 0.8091 | 0.8273 | 99.0 |
-| **`E1_S0_random_5x5`** *(v1.1 control)* | **Random 5×5 CV (`S_code_random`, Nested Optuna + $\tau^*$)** | **25** | **0.9251 ± 0.0110** | **0.9785 ± 0.0062** | **0.8679 ± 0.0149** | **0.8858 ± 0.0274** | **0.8518 ± 0.0280** | **0.8393 ± 0.0274** | 99.0 |
+| **`E1_S0_random_5x5`** *(matched-budget control)* | **Random 5×5 CV (`S_code_random`, Nested Optuna + $\tau^*$)** | **25** | **0.9251 ± 0.0110** | **0.9785 ± 0.0062** | **0.8679 ± 0.0149** | **0.8858 ± 0.0274** | **0.8518 ± 0.0280** | **0.8393 ± 0.0274** | 99.0 |
 | `E1_S1_group_exact` | `group_exact` 5×5 CV (`S_code`, Nested Optuna + $\tau^*$) | 25 | 0.9051 ± 0.0197 | 0.9730 ± 0.0072 | 0.8379 ± 0.0243 | 0.8777 ± 0.0315 | 0.8045 ± 0.0533 | 0.7895 ± 0.0484 | 99.0 |
 | **`E1` (99 feats, nested Optuna)** | **`group_near` 5×5 CV (`S_code`, Nested Optuna + $\tau^*$)** | **25** | **0.8767 ± 0.0254** | **0.9631 ± 0.0116** | **0.8118 ± 0.0275** | **0.8374 ± 0.0397** | **0.7909 ± 0.0506** | **0.7141 ± 0.0991** | 99.0 |
 | `E2` (in-fold RFE Pipeline) | `group_near` 5×5 CV (`S_code`, Nested Optuna + $\tau^*$) | 25 | 0.8768 ± 0.0237 | 0.9638 ± 0.0115 | 0.8095 ± 0.0264 | 0.8392 ± 0.0451 | 0.7848 ± 0.0445 | 0.7148 ± 0.0815 | 71.4 ± 16.7 |
 
-### Sequential Protocol Differences (`v1.1`)
+### Sequential Protocol Differences
 
 Adding `E1_S0_random_5x5` (`results/E1_S0_random_5x5_folds.csv`) holds the 99-feature space, 30-trial inner Optuna TPE budget, and inner OOF F1 threshold-selection rule $\tau^*$ fixed across random, exact-clone, and near-clone protocols. Each seed produces OOF predictions on the same corpus, but folds, fitted training contexts, inner validation outcomes and selected thresholds differ. No common fixed test T* or residual-similarity analysis isolates a causal leakage effect:
 
@@ -48,7 +47,7 @@ Adding `E1_S0_random_5x5` (`results/E1_S0_random_5x5_folds.csv`) holds the 99-fe
 
 **Key RQ1 findings:**
 - **Observed protocol difference (`E1_S0_random_5x5` → `E1`):** Under the same 5×5 nested Optuna budget and inner OOF threshold-selection rule, the near-grouped evaluation has lower `PR-AUC` by **`-0.0484`** (`0.9251` → `0.8767`, with sequential differences of **`-0.0201`** random-to-exact + **`-0.0283`** exact-to-near), `F1` by **`-0.0561`** (`0.8679` → `0.8118`), and `Recall@P>=0.90` by **`-0.1252`** (`0.8393` → `0.7141`). Notably, the net paper-style `E0` → `E1` drop (`-0.0382` PR-AUC, `-0.0471` F1) is smaller than the matched-budget random-to-near difference by `0.0102` PR-AUC while the observed random-split protocol change from `GridSearch + 0.5` to `5×5 Nested Optuna + τ*` has higher performance (`+0.0102` PR-AUC).
-- **In-fold RFE (`E2`) vs Full 99 (`E1`):** Across the 25 paired `group_near` folds, `E2` selects `71.4 ± 16.7` features inside each fold with paired difference `ΔPR-AUC = +0.0000 ± 0.0064` and `ΔF1 = -0.0023 ± 0.0146` relative to `E1` (formal Nadeau–Bengio & Holm tests across all models are executed in Phase 4).
+- **In-fold RFE (`E2`) vs Full 99 (`E1`):** Across the 25 paired `group_near` folds, `E2` selects `71.4 ± 16.7` features inside each fold with paired difference `ΔPR-AUC = +0.0000 ± 0.0064` and `ΔF1 = -0.0023 ± 0.0146` relative to `E1` (formal corrected tests are reported in RQ2).
 - **`Recall@P>=0.90` fallback count:** `E1_S0`, `E1_S1`, `E1`, and `E2` all triggered `0/25` fallback folds.
 
 ## 3. Frozen Demo Baseline Artifact (`models/baseline_v1/`)

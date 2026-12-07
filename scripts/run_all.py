@@ -157,7 +157,7 @@ def run_full_mode(repo_root: Path, *, skip_live_e5: bool = True) -> None:
     if skip_live_e5:
         e5_cmd.append("--skip-live")
     _run_cmd(e5_cmd, cwd=repo_root)
-    _run_cmd([sys.executable, "-m", "scripts.build_phase8_traceability"], cwd=repo_root)
+    _run_cmd([sys.executable, "-m", "scripts.build_traceability"], cwd=repo_root)
 
 
 def main() -> None:

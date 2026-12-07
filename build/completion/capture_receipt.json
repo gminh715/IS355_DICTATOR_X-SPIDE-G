@@ -1,9 +1,0 @@
-{
-  "started_at": "2026-12-07T18:29:38.879972+07:00",
-  "finished_at": "2026-12-07T18:29:51.609824+07:00",
-  "protected_files": 3342,
-  "source_files": 769,
-  "initial_status_entries": 0,
-  "baseline_sha256": "0cc895db078e80e3c070e15bedbf02e1bbfda3a17d0d980fe87c8d5adda96479",
-  "scope": "Local inventory, file hashing and tool version probes only. No experiments, generators, packaging, transactions or tests executed by capture."
-}

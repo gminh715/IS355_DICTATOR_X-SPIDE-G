@@ -37,17 +37,14 @@ Thumbs.db
 ~$*.docx
 
 # LaTeX compilation intermediates
-doc/week5/report/main.pdf
-doc/week5/report/release-info.tex
+doc/paper/main.pdf
+doc/paper/release-info.tex
 *.aux
 *.bbl
 *.blg
 *.log
 *.out
 *.synctex.gz
-
-# Local course brief and internal work plan
-doc/archive/week5/IS355_Week5_Project_Requirements_*.pdf
 
 # Frontend dependencies (web/)
 web/node_modules/

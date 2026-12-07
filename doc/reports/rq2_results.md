@@ -1,8 +1,8 @@
-# Phase 4 Results: RQ2 — Static Bytecode Feature Engineering, Statistical Evaluation, Sensitivity Analysis, and Explainability
+# RQ2 Results — Static Bytecode Feature Engineering, Statistical Evaluation, Sensitivity Analysis, and Explainability
 
-**Date:** 2026-11-21 *(v1.1 refresh after multi-component McCabe cyclomatic fix $M_C = |E_C| - |V_C| + 2P$ and `S0` random 5×5 control)*  
-**Scope:** Phase 4 (`E1`–`E4d` main comparison, pre-registered Holm-Bonferroni hypothesis tests, `S0`–`S4` sensitivity checks, conditional `E6` PonziGuard sanity check, feature extraction benchmarking, OOF SHAP explainability, and manual FP/FN error analysis)  
-**Benchmark Dataset:** `S_code` (`|S_code| = 7,446` deployed contracts: `880` Ponzi [11.82%], `6,566` Non-Ponzi [88.18%])  
+**Version:** 1.0
+**Scope:** Phase 4 (`E1`–`E4d` main comparison, pre-registered Holm-Bonferroni hypothesis tests, `S0`–`S4` sensitivity checks, conditional `E6` PonziGuard sanity check, feature extraction benchmarking, OOF SHAP explainability, and manual FP/FN error analysis)
+**Benchmark Dataset:** `S_code` (`|S_code| = 7,446` deployed contracts: `880` Ponzi [11.82%], `6,566` Non-Ponzi [88.18%])
 **Evaluation Protocol:** 5-repeat × 5-fold `StratifiedGroupKFold` (`group_near`, 4,711 clusters; seeds `42..46`), 30-trial inner Optuna TPE tuning (3-fold inner `StratifiedGroupKFold`) per outer fold, LightGBM, OOF `F1`-maximizing threshold `tau*` (primary metric: `PR-AUC`, MDE `ΔPR-AUC >= 0.02`, Nadeau–Bengio corrected resampled t-test + Wilcoxon signed-rank + Holm–Bonferroni over 8 pre-registered comparisons per `doc/research/preregistration.md`).
 
 ---
@@ -12,7 +12,7 @@
 1. **Sequential opcode bigrams (`F-BIGRAM`) deliver a confirmed, large improvement over the 99-feature X-SPIDE baseline (`E1`), even without account transaction features:**
    - Adding top-200 in-fold opcode bigrams to `E1` (`E4b`: `PR-AUC = 0.8995 ± 0.0212`, `F1 = 0.8263 ± 0.0269`) achieves a pre-registered **Confirmed Improvement** (`ΔPR-AUC = +0.0227 >= 0.02`, 95% Nadeau–Bengio CI `[+0.0096, +0.0358]`, `NB p = 0.00155`, `p_Holm,NB = 0.00927`, `Wilcoxon p_Holm,W = 4.77e-7`).
    - Crucially for **zero-history / pre-deployment detection**, the pure code-only bigram model `E3b` (`200` in-fold bigrams only, `0` account features) attains `PR-AUC = 0.9013 ± 0.0191` (`F1 = 0.8247 ± 0.0241`, `ROC-AUC = 0.9736`), outperforming `E1` (`0.8767`) by `+0.0246` (`95% NB CI [+0.0064, +0.0428]`, auxiliary comparison).
-2. **Transparent negative / inconclusive verdict for compact static CFG semantics (`F-GSEM`) relative to `F-BIGRAM` (persisting after `v1.1` multi-component McCabe fix $M_C = |E_C| - |V_C| + 2P$):**
+2. **Transparent negative / inconclusive verdict for compact static CFG semantics (`F-GSEM`) relative to `F-BIGRAM` (persisting after multi-component McCabe fix $M_C = |E_C| - |V_C| + 2P$):**
    - Among compact 15–16 feature structural representations without account features, semantic CFG + SCC + opcode PageRank (`E3c`: `PR-AUC = 0.7832 ± 0.0421`) yields a **Confirmed Improvement** over naive transition graph statistics (`E3`: `0.6000 ± 0.0629`, `ΔPR-AUC = +0.1832`, `95% NB CI [+0.1271, +0.2394]`, `p_Holm,NB = 4.04e-6`, `p_Holm,W = 4.77e-7`).
    - However, adding `F-GSEM` to `E1` (`E4c`: `PR-AUC = 0.8842 ± 0.0237`, `Δ = +0.0075`) still does **not** achieve statistical significance under Nadeau–Bengio (`95% NB CI [-0.0029, +0.0179]`, `NB p = 0.1509`, `p_Holm,NB = 0.6036`) and falls short of the pre-registered MDE (`0.02`). Furthermore, `E4c` trails `E4b` (`Δ = -0.0152`, `95% NB CI [-0.0275, -0.0030]`, `p_Holm,NB = 0.0853`, **Inconclusive** relative to `E4b`), and combining `F-GSEM` on top of `99 + F-BIGRAM` (`E4d`: `PR-AUC = 0.9011 ± 0.0191`) yields virtually no marginal gain over `E4b` (`Δ = +0.0017`, `95% NB CI [-0.0091, +0.0125]`, **No Significant Difference**).
 3. **Methodology & Robustness (`S0`–`S4`, `R4`, `R6`):**
@@ -154,13 +154,13 @@ Using LightGBM `TreeExplainer` over held-out test folds for seed `42` (`E1` vs `
 | 8 | `cyclomatic` ($M_C = |E_C|-|V_C|+2P$) | `0.0653` | `-0.238` | `100.00%` | `+0.0009` | `—` *(0 non-positive)* |
 
 - **`has_loop_with_call` directional sanity check:** Even though binary `has_loop_with_call = 1` (and `n_loops_with_call > 0`) occurs in only `9.84%` of contracts, its conditional SHAP push toward Ponzi is positive (`+0.3906` vs `-0.0424` for `has_loop_with_call`, and `+1.1058` vs `-0.1239` for `n_loops_with_call`, `Spearman ρ = +0.515`). Note that `has_loop_with_call` is strictly a static structural heuristic indicating a `CALL` opcode inside a strongly connected component (SCC), not semantic proof of an investor payout loop. `call_block_ratio` (`mean |SHAP| = 0.2796`) remains the top `F-GSEM` feature, showing that `F-GSEM` structural signals are utilized by LightGBM yet do not provide additional `PR-AUC` gain beyond 200 sequential opcode bigrams (`E4b`/`E4d`).
-- **Direction of `unresolved_jump_ratio` (`ρ = -0.844`) & Multi-Component `cyclomatic` ($M_C = |E_C| - |V_C| + 2P$):** In `v1.1`, `cyclomatic` uses the graph-theoretically exact multi-component McCabe definition $M_C = |E_C| - |V_C| + 2P$ where $P \ge 1$ counts weakly connected CFG components (`min = 1.0`, `median = 40.0`, `max = 547.0`, `0 / 7,446` negative values, `frac_gt0 = 100%`). Higher `unresolved_jump_ratio` values push predictions *away* from Ponzi in `E4c` (`ρ = -0.844`), reflecting complex dispatcher/library/proxy contracts vs simpler legacy Ponzi schemes. Note that SHAP attributions describe how `E4c` weights these features rather than proving why `F-GSEM` trails `F-BIGRAM`; the primary structural difference is that `F-GSEM` compresses the graph into 15 coarse scalar summaries whereas `F-BIGRAM` preserves 200 fine-grained local opcode transitions.
+- **Direction of `unresolved_jump_ratio` (`ρ = -0.844`) & Multi-Component `cyclomatic` ($M_C = |E_C| - |V_C| + 2P$):** The implementation `cyclomatic` uses the graph-theoretically exact multi-component McCabe definition $M_C = |E_C| - |V_C| + 2P$ where $P \ge 1$ counts weakly connected CFG components (`min = 1.0`, `median = 40.0`, `max = 547.0`, `0 / 7,446` negative values, `frac_gt0 = 100%`). Higher `unresolved_jump_ratio` values push predictions *away* from Ponzi in `E4c` (`ρ = -0.844`), reflecting complex dispatcher/library/proxy contracts vs simpler legacy Ponzi schemes. Note that SHAP attributions describe how `E4c` weights these features rather than proving why `F-GSEM` trails `F-BIGRAM`; the primary structural difference is that `F-GSEM` compresses the graph into 15 coarse scalar summaries whereas `F-BIGRAM` preserves 200 fine-grained local opcode transitions.
 
 ---
 
 ## 7. Qualitative Error Analysis (`Seed=42`: `99` FP, `202` FN; Audited `12` FP + `12` FN Cases)
 
-On `seed = 42` (`E4c` OOF confusion matrix: `TP=678, FP=99, FN=202, TN=6,467`), **13/99 FPs (13.1%)** and **38/202 FNs (18.8%)** fall inside the `24` mixed-label `group_near` clone clusters identified during Phase 1 (`doc/reports/data_audit.md`). We exported and disassembled all `24` extreme error cases in `results/error_analysis_cases.csv` (`12 FP` + `12 FN`) and inspected the canonical `TP` / `FP` / `FN` SHAP waterfalls and CFGs (`figures/shap_waterfall_*.png`, `figures/cfg_*.png`).
+On `seed = 42` (`E4c` OOF confusion matrix: `TP=678, FP=99, FN=202, TN=6,467`), **13/99 FPs (13.1%)** and **38/202 FNs (18.8%)** fall inside the `24` mixed-label `group_near` clone clusters identified in the data audit (`doc/reports/data_audit.md`). We exported and disassembled all `24` extreme error cases in `results/error_analysis_cases.csv` (`12 FP` + `12 FN`) and inspected the canonical `TP` / `FP` / `FN` SHAP waterfalls and CFGs (`figures/shap_waterfall_*.png`, `figures/cfg_*.png`).
 
 | Canonical TP (`0x0b230b0710...`, `p=1.000`) | Canonical FP (`0xdd39457768...`, `p=0.990`) | Canonical FN (`0x4e1833a4a6...`, `p=0.000`) |
 |---|---|---|
@@ -182,7 +182,7 @@ On `seed = 42` (`E4c` OOF confusion matrix: `TP=678, FP=99, FN=202, TN=6,467`), 
 
 ---
 
-## 8. Synthesis for RQ2 & Implications for Phase 5–6
+## 8. Synthesis for RQ2 & Application Implications
 
 1. **Code-only representation (`E3b`):** Normalized opcode bigram frequencies (top-200 fit strictly inside training folds) constitute the strongest single static addition explored (`PR-AUC = 0.9013`, surpassing even the 99-feature mixed code + account X-SPIDE baseline `0.8767`), using code-only inputs. Performance on a separately sampled day-0/pre-deployment population has not been evaluated.
 2. **Role of CFG structural features (`F-GSEM`):** While 15-dimensional static CFG descriptors strongly improve low-dimensional structural detection (`E3c = 0.7832` vs `E3 = 0.6000`) and exhibit clear domain-consistent SHAP behavior (`call_block_ratio`, `n_loops_with_call`, `has_loop_with_call`), simple loop-free queue/single-payout Ponzi schemes (`9/12` sampled FNs) and loop-bearing benign distributors (`3/12` sampled FPs) limit pure topological gains over dense opcode bigrams—even after adopting the exact multi-component McCabe formula $M_C = |E_C|-|V_C|+2P$.

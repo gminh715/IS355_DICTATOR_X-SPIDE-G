@@ -5,6 +5,8 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import re
+import zipfile
 
 
 def sha256(path: Path) -> str:
@@ -48,7 +50,12 @@ def validate_paper(paper: Path, receipt: dict) -> None:
 def validate_slide_export(pptx: Path, pdf: Path, receipt: dict) -> None:
     assert receipt["pptx_sha256"] == sha256(pptx), "Slide PDF is from a different PPTX; re-export"
     assert receipt["pdf_sha256"] == sha256(pdf), "Slide PDF differs from export receipt"
-    assert len(receipt["images"]) == 23, "Expected a rendered image for each of 23 slides"
+    assert len(receipt["images"]) == slide_count(pptx), "Expected a rendered image for every slide"
+
+
+def slide_count(pptx: Path) -> int:
+    with zipfile.ZipFile(pptx) as package:
+        return sum(bool(re.fullmatch(r"ppt/slides/slide\d+\.xml", name)) for name in package.namelist())
 
 
 def validate_visual_review(report: Path, pptx: Path, slide_pdf: Path, review: dict) -> None:
@@ -57,5 +64,5 @@ def validate_visual_review(report: Path, pptx: Path, slide_pdf: Path, review: di
     assert review["slides_pdf_sha256"] == sha256(slide_pdf), "Slides PDF changed since review"
     assert 1 <= review["report_pages"] <= 15, "Invalid report review page count"
     assert review["report_pages_reviewed"] == list(range(1, review["report_pages"] + 1)), "Report review incomplete"
-    assert review["slides_reviewed"] == list(range(1, 24)), "Slide review incomplete"
+    assert review["slides_reviewed"] == list(range(1, slide_count(pptx) + 1)), "Slide review incomplete"
     assert review["status"] == "PASS", "Visual review is not complete"

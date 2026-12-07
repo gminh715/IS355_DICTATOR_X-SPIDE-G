@@ -1,8 +1,8 @@
 # Pre-Registered Evaluation Protocol & Acceptance Criteria
 
-**Project:** X-SPIDE-G (`Group 4 – DICTATOR`, IS355)  
-**Pre-Registration Date:** 2026-11-13 (Committed in Phase 0 **prior** to any Phase 1–4 execution or `E3`–`E5` runs)  
-**Companion Specs:** [design_v2.md](../design/design_v2.md) · [threat_model.md](../design/threat_model.md)
+**Project:** X-SPIDE-G (`Group 4 – DICTATOR`, IS355)
+**Pre-Registration Date:** 2026-11-13 (Committed in Phase 0 **prior** to any Phase 1–4 execution or `E3`–`E5` runs)
+**Companion Specs:** [system.md](../design/system.md) · [threat_model.md](../design/threat_model.md)
 
 > **Commitment Statement:** All metrics, thresholds, statistical tests, minimum detectable effect sizes, dataset inclusion rules, and on-chain cost/latency targets below are frozen before running structural feature experiments (`E3`–`E4d`), sensitivity checks (`S1`–`S4`), external transfer (`E6`), or on-chain benchmarks (`E5`). Any post-hoc deviation or contingency trigger (e.g., Risk `R1`, `R4`, `R6`, `R7`, `R10`) will be explicitly labeled as a protocol deviation or pre-planned fallback in the final report.
 
@@ -99,7 +99,7 @@ If `unresolved_jump_ratio > 50%` across `S_code`, report that limit prominently 
 
 ---
 
-## 5. On-Chain Acceptance Criteria (Phase 7 – `E5`)
+## 5. On-Chain Acceptance Criteria
 
 | Design / Metric | Pre-Registered Target | Measurement Protocol |
 |---|---|---|
