@@ -6,6 +6,8 @@ Mục tiêu là hoàn thiện một đồ án thực nghiệm có thể kiểm c
 
 File này là kế hoạch thực hiện. Các checkbox là công việc dự kiến; việc tạo kế hoạch không có nghĩa các phase đã được triển khai hoặc nghiệm thu.
 
+**Cập nhật triển khai 07/12/2026:** người dùng đã yêu cầu thực hiện Phase 0 và commit kết quả, thay cho giới hạn không tự commit của kế hoạch ban đầu trong phạm vi lượt này. Phase 0 đã hoàn tất; xem [hồ sơ thực hiện và Gate P0](phase0_execution.md), baseline và log tại `build/completion/`. Các phase 1–8 chưa triển khai. Quan sát gốc được kiểm tra bảo toàn bằng SHA-256; không chạy thêm thực nghiệm.
+
 ## 1. Quyết định phạm vi
 
 ### 1.1. Phạm vi đã được người dùng xác định
@@ -82,12 +84,12 @@ Xác định chính xác trạng thái bắt đầu, bảo toàn thay đổi đa
 
 ### Đầu việc
 
-- [ ] P0.1. Đọc `git status`, hướng dẫn repo và danh sách file cần sửa. Ghi nhận việc chuyển tài liệu sang `doc/`; không khôi phục các đường dẫn cũ chỉ vì Git báo deleted.
-- [ ] P0.2. Ghi HEAD và trạng thái dirty. HEAD là mốc tham chiếu, không được mô tả là đại diện đầy đủ working tree chưa commit.
-- [ ] P0.3. Lập checksum baseline cho quan sát thực nghiệm trước khi chạy bất kỳ script sinh/đóng gói nào.
-- [ ] P0.4. Lập danh sách nguồn đang được duy trì, nguồn sinh và sản phẩm build. Ghi những chỗ hard-code claim trong script.
-- [ ] P0.5. Ghi môi trường và công cụ có sẵn: Python/venv, Node/npm, pdfLaTeX/BibTeX, PDF renderer và khả năng xem slides.
-- [ ] P0.6. Ghi riêng kết quả kiểm tra lịch sử và kiểm tra vừa thực hiện; không kế thừa PASS như kết quả của lượt triển khai mới.
+- [x] P0.1. Đọc `git status`, hướng dẫn repo và danh sách file cần sửa. Ghi nhận việc chuyển tài liệu sang `doc/`; không khôi phục các đường dẫn cũ chỉ vì Git báo deleted.
+- [x] P0.2. Ghi HEAD và trạng thái dirty. HEAD là mốc tham chiếu, không được mô tả là đại diện đầy đủ working tree chưa commit.
+- [x] P0.3. Lập checksum baseline cho quan sát thực nghiệm trước khi chạy bất kỳ script sinh/đóng gói nào.
+- [x] P0.4. Lập danh sách nguồn đang được duy trì, nguồn sinh và sản phẩm build. Ghi những chỗ hard-code claim trong script.
+- [x] P0.5. Ghi môi trường và công cụ có sẵn: Python/venv, Node/npm, pdfLaTeX/BibTeX, PDF renderer và khả năng xem slides.
+- [x] P0.6. Ghi riêng kết quả kiểm tra lịch sử và kiểm tra vừa thực hiện; không kế thừa PASS như kết quả của lượt triển khai mới.
 
 ### Phân loại dữ liệu
 

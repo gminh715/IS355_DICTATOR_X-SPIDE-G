@@ -1,0 +1,147 @@
+[
+  {
+    "path": "scripts/aggregate.py",
+    "line": 284,
+    "text": "    # 2) Clone leakage across 4 model families (unpaired 5x5 S_code_random vs S_code_group_near)"
+  },
+  {
+    "path": "scripts/aggregate.py",
+    "line": 329,
+    "text": "    pd.DataFrame(proc_rows).to_csv(PROC_DIR / \"T1_01_clone_leakage_detail.csv\", index=False)"
+  },
+  {
+    "path": "scripts/aggregate.py",
+    "line": 332,
+    "text": "        \"Tab_T1-01_clone_leakage\","
+  },
+  {
+    "path": "scripts/aggregate.py",
+    "line": 333,
+    "text": "        \"T1-01: Clone-leakage deflation (S_code_group_near E1 minus S_code_random E1_S0) across 4 model families (n=25 folds each, 99 features, random PR-AUC=0.1182, 95\\\\% Welch-Nadeau-Bengio CI).\","
+  },
+  {
+    "path": "scripts/aggregate.py",
+    "line": 754,
+    "text": "            \"claim\": \"Bytecode clone leakage inflates random-CV PR-AUC by +0.0436 to +0.0559 across LightGBM, XGBoost, Random Forest, and Tabular MLP.\","
+  },
+  {
+    "path": "scripts/build_phase8_traceability.py",
+    "line": 101,
+    "text": "    add(\"Sec 6.1 (RQ1)\", \"RQ1-S0\", \"E1_S0 random 5x5 control & pure clone leakage\", f\"PR-AUC={s0_pr_mean:.4f} +/- {s0_pr_std:.4f}, F1={s0_f1_mean:.4f} +/- {s0_f1_std:.4f}; pure clone leakage vs E1: Delta PR-AUC={total_clone_drop:+.4f} ({exact_drop:+.4f} exact, {near_drop:+.4f} near), Delta F1={total_f1_drop:+.4f}\", \"results/E1_S0_random_5x5_folds.csv; results/sensitivity_summary.csv\", \"src/models/run_phase4_experiments.py\", \"25 folds S_code_random (identical 5x5 Nested Optuna + tau*)\", \"v11_p3\")"
+  },
+  {
+    "path": "scripts/build_phase8_traceability.py",
+    "line": 173,
+    "text": "        \"Cross-family RQ1 clone leakage (E1_S0 vs E1, 25 folds, 99 feats)\","
+  },
+  {
+    "path": "scripts/clean_week5_annotations.py",
+    "line": 123,
+    "text": "            \"R1\": \"Published vs reproduced\", \"R2\": \"Clone leakage\", \"R3\": \"Feature performance\", \"R4\": \"Paired baseline differences\", \"R5\": \"Hypothesis tests\", \"R6\": \"Model-family comparison\", \"R7\": \"Ablation and sensitivity\", \"R8\": \"SHAP rankings\", \"R9\": \"Error breakdown\", \"R10\": \"Functional tests\", \"R11\": \"Security tests\", \"R12\": \"Gas cost\", \"R13\": \"Receipt latency\", \"R14\": \"End-to-end checks\", \"R15\": \"External robustness\", \"R16\": \"Claim–evidence map\", \"R17\": \"Clone leakage by family\", \"R18\": \"PR-AUC by method\", \"R19\": \"Cross-family differences\", \"R20\": \"Ablation differences\", \"R21\": \"SHAP feature importance\", \"R22\": \"Gas per record\", \"R23\": \"Latency distribution\", \"R24\": \"Feature extraction runtime\", \"R25\": \"Clone leakage estimate\", \"R26\": \"Bigram improvement\", \"R27\": \"CFG improvement\", \"R28\": \"SHAP stability\", \"R29\": \"Batch gas saving\", \"R30\": \"Testnet latency\","
+  },
+  {
+    "path": "scripts/export_from_repo.py",
+    "line": 861,
+    "text": "            \"notes\": \"Live Sepolia D3 N=100 quorum batch (EIP-8037 state creation gas multiplier)\","
+  },
+  {
+    "path": "scripts/make_figures.py",
+    "line": 51,
+    "text": "def fig_clone_leakage(_a: argparse.Namespace) -> None:"
+  },
+  {
+    "path": "scripts/make_figures.py",
+    "line": 52,
+    "text": "    \"\"\"Fig_T1-01_clone_leakage_by_family: Random 5x5 vs group_near 5x5 across 4 model families.\"\"\""
+  },
+  {
+    "path": "scripts/make_figures.py",
+    "line": 92,
+    "text": "    save(fig, \"Fig_T1-01_clone_leakage_by_family\")"
+  },
+  {
+    "path": "scripts/make_figures.py",
+    "line": 335,
+    "text": "        \"clone-leakage\","
+  },
+  {
+    "path": "scripts/make_figures.py",
+    "line": 348,
+    "text": "        \"clone-leakage\": fig_clone_leakage,"
+  },
+  {
+    "path": "scripts/sync_week5_content.py",
+    "line": 38,
+    "text": "        changed = changed.replace(\"EIP-8037\", \"Sepolia\")"
+  },
+  {
+    "path": "scripts/sync_week5_content.py",
+    "line": 43,
+    "text": "        changed = changed.replace(\"Sep EIP-8037\", \"Sepolia\")"
+  },
+  {
+    "path": "scripts/sync_week5_content.py",
+    "line": 44,
+    "text": "        changed = changed.replace(\"Sepolia EIP-8037\", \"Sepolia\")"
+  },
+  {
+    "path": "scripts/update_week5_slides.py",
+    "line": 42,
+    "text": "        \"*H5b Supported on Cancun & Arb Sepolia; Sepolia EIP-8037 needs N >= 155\":\"RQ3b: Cancun/L2 gas passes, Sepolia N=100 fails; registered manual UI repetition is 1/5\","
+  },
+  {
+    "path": "scripts/update_week5_slides.py",
+    "line": 59,
+    "text": "        \"1. Archival S3:\":\"1. Manual E2E:\", \"Link creation block_number via RPC\":\"4 remaining UI cases + independent batches, 4 Dec before 18:00 ICT\","
+  },
+  {
+    "path": "scripts/update_week5_slides.py",
+    "line": 60,
+    "text": "        \"2. Safe Multisig:\":\"2. Archival S3:\", \"Migrate EOA owner to 2-of-3 timelock\":\"Conditional on timestamps and archival access, by 11 Dec\","
+  },
+  {
+    "path": "scripts/update_week5_slides.py",
+    "line": 61,
+    "text": "        \"3. Symbolic CFG:\":\"3. Governance / CFG:\", \"Lift 7.06% indirect jump dispatchers\":\"Safe multisig and indirect jumps, by 13 Dec\","
+  },
+  {
+    "path": "scripts/update_week5_slides.py",
+    "line": 67,
+    "text": "        \"No inline comments in returned 4_DICTATOR_IS355_Week4.docx; 7 pre-M2/M3 internal audit upgrades tracked below.\":\"No separate lecturer feedback supplied. These seven items are internal audits, not a response to unseen feedback.\","
+  },
+  {
+    "path": "scripts/update_week5_slides.py",
+    "line": 97,
+    "text": "        \"Impact: H1 Supported · Locks honest E1 baseline (0.8767 ± 0.0254).\":\"Impact: RQ1 inconclusive overall. Clone leakage is supported; E0 reproduction depends on configuration.\","
+  },
+  {
+    "path": "scripts/update_week5_slides.py",
+    "line": 177,
+    "text": "            figure_names = [\"Fig_T1-01_clone_leakage_by_family\", \"Fig_T1-02_pr_auc_by_method\", \"Fig_T2-01_ablation_delta\", \"Fig_T2-02_shap_top10_gsem\", \"Fig_T5-01_gas_per_record\", \"Fig_T5-02_latency_ecdf\", \"Fig_T7-01_extraction_runtime\", \"Fig_T1-02_multi_baseline_delta\"]"
+  },
+  {
+    "path": "scripts/verify_week5_consistency.py",
+    "line": 57,
+    "text": "        check(not any(\"EIP-8037\" in t for t in slide_text), \"C02: slides do not assert an EIP-8037 gas cause\")"
+  },
+  {
+    "path": "scripts/verify_week5_consistency.py",
+    "line": 75,
+    "text": "        figure_names = [\"Fig_T1-01_clone_leakage_by_family\", \"Fig_T1-02_pr_auc_by_method\", \"Fig_T2-01_ablation_delta\", \"Fig_T2-02_shap_top10_gsem\", \"Fig_T5-01_gas_per_record\", \"Fig_T5-02_latency_ecdf\", \"Fig_T7-01_extraction_runtime\", \"Fig_T1-02_multi_baseline_delta\"]"
+  },
+  {
+    "path": "src/models/run_phase4_experiments.py",
+    "line": 399,
+    "text": "        \"S0_clone_leakage_control\","
+  },
+  {
+    "path": "src/models/run_phase4_experiments.py",
+    "line": 403,
+    "text": "        notes=\"random 5x5 nested vs group_near 5x5 nested under identical Optuna+tau* protocol (total pure clone leakage)\","
+  },
+  {
+    "path": "src/models/run_phase4_experiments.py",
+    "line": 410,
+    "text": "        notes=\"random 5x5 nested vs group_exact 5x5 nested under identical Optuna+tau* protocol (pure exact-clone leakage)\","
+  }
+]
