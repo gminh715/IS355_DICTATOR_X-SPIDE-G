@@ -1,0 +1,624 @@
+{
+  "deck_revision": 2,
+  "audit_revision": 1,
+  "rq1_interpretation": "Rejected: original Week 4 primary F1 gap >0.03; frozen paper retains Inconclusive",
+  "reference": "doc/requirements/SeRel-LightFM-Presentation.pptx.pdf",
+  "reference_sha256": "45ebfc890f7b85a3dce158d7dd4e1980c7ace2f6278e3cbc8a38845ac0d74b26",
+  "evidence_tag": "v1.0-report",
+  "evidence_commit": "d3e3523a2add5661fa33e0817a14fa33f00a36cb",
+  "main_slides": 16,
+  "appendix_slides": 17,
+  "main_talk_seconds": 720,
+  "font_family": {
+    "headings": "Trebuchet MS",
+    "body": "Calibri"
+  },
+  "slides": [
+    {
+      "slide": 1,
+      "title": "X-SPIDE-G",
+      "section": "Main presentation",
+      "seconds": 20,
+      "speaker": "Minh"
+    },
+    {
+      "slide": 2,
+      "title": "Bigrams improve E1; batch gains depend on network",
+      "section": "Main presentation",
+      "seconds": 60,
+      "speaker": "Minh"
+    },
+    {
+      "slide": 3,
+      "title": "Five hypotheses test detection and evidence integrity",
+      "section": "Main presentation",
+      "seconds": 30,
+      "speaker": "Vinh"
+    },
+    {
+      "slide": 4,
+      "title": "Clone-aware scoring feeds a wallet-signed registry",
+      "section": "Main presentation",
+      "seconds": 30,
+      "speaker": "Vinh"
+    },
+    {
+      "slide": 5,
+      "title": "Feature variants share folds and tuning budgets",
+      "section": "Main presentation",
+      "seconds": 60,
+      "speaker": "Minh"
+    },
+    {
+      "slide": 6,
+      "title": "13 scenarios complete; 3 retain partial scope",
+      "section": "Main presentation",
+      "seconds": 30,
+      "speaker": "Minh"
+    },
+    {
+      "slide": 7,
+      "title": "Opcode bigrams improve E1 by 0.0227 PR-AUC",
+      "section": "Main presentation",
+      "seconds": 60,
+      "speaker": "Minh"
+    },
+    {
+      "slide": 8,
+      "title": "CFG ranks are stable; feature gains remain unclear",
+      "section": "Main presentation",
+      "seconds": 55,
+      "speaker": "Nhan"
+    },
+    {
+      "slide": 9,
+      "title": "D3 cuts Cancun gas 99.1%; Sepolia misses 10k",
+      "section": "Main presentation",
+      "seconds": 50,
+      "speaker": "Son"
+    },
+    {
+      "slide": 10,
+      "title": "D1 receipts reach Sepolia in one block",
+      "section": "Main presentation",
+      "seconds": 45,
+      "speaker": "Son"
+    },
+    {
+      "slide": 11,
+      "title": "Recorded checks support quorum invariants",
+      "section": "Main presentation",
+      "seconds": 45,
+      "speaker": "Son"
+    },
+    {
+      "slide": 12,
+      "title": "Manual E2E is partial; E6 remains a sanity check",
+      "section": "Main presentation",
+      "seconds": 45,
+      "speaker": "Quan"
+    },
+    {
+      "slide": 13,
+      "title": "Two hypotheses pass; two fail their original gates",
+      "section": "Main presentation",
+      "seconds": 60,
+      "speaker": "Nhan"
+    },
+    {
+      "slide": 14,
+      "title": "Bigram gains pass the registered improvement gate",
+      "section": "Main presentation",
+      "seconds": 55,
+      "speaker": "Nhan"
+    },
+    {
+      "slide": 15,
+      "title": "Failure cases limit feature interpretations",
+      "section": "Main presentation",
+      "seconds": 30,
+      "speaker": "Quan"
+    },
+    {
+      "slide": 16,
+      "title": "Five claims have evidence and explicit limits",
+      "section": "Main presentation",
+      "seconds": 45,
+      "speaker": "Minh"
+    },
+    {
+      "slide": 17,
+      "title": "Reproduce the frozen research evidence",
+      "section": "Appendix",
+      "seconds": 0,
+      "speaker": ""
+    },
+    {
+      "slide": 18,
+      "title": "Week 4 feedback maps to code and evidence",
+      "section": "Appendix",
+      "seconds": 0,
+      "speaker": ""
+    },
+    {
+      "slide": 19,
+      "title": "Observed deviations retain their evidence limits",
+      "section": "Appendix",
+      "seconds": 0,
+      "speaker": ""
+    },
+    {
+      "slide": 20,
+      "title": "Milestone closure still needs dated records",
+      "section": "Appendix",
+      "seconds": 0,
+      "speaker": ""
+    },
+    {
+      "slide": 21,
+      "title": "R1–R16 trace tables to raw observations",
+      "section": "Appendix",
+      "seconds": 0,
+      "speaker": ""
+    },
+    {
+      "slide": 22,
+      "title": "R17–R31 trace figures and key numbers",
+      "section": "Appendix",
+      "seconds": 0,
+      "speaker": ""
+    },
+    {
+      "slide": 23,
+      "title": "Random PR-AUC exceeds near in four families",
+      "section": "Appendix",
+      "seconds": 0,
+      "speaker": ""
+    },
+    {
+      "slide": 24,
+      "title": "Bigrams improve all four tested model families",
+      "section": "Appendix",
+      "seconds": 0,
+      "speaker": ""
+    },
+    {
+      "slide": 25,
+      "title": "The full Holm-8 family retains all comparisons",
+      "section": "Appendix",
+      "seconds": 0,
+      "speaker": ""
+    },
+    {
+      "slide": 26,
+      "title": "Cold and warm operations have distinct gas costs",
+      "section": "Appendix",
+      "seconds": 0,
+      "speaker": ""
+    },
+    {
+      "slide": 27,
+      "title": "Local timing stays separate from live E2E counts",
+      "section": "Appendix",
+      "seconds": 0,
+      "speaker": ""
+    },
+    {
+      "slide": 28,
+      "title": "Five members share a 12-minute talk",
+      "section": "Appendix",
+      "seconds": 0,
+      "speaker": ""
+    },
+    {
+      "slide": 29,
+      "title": "Extraction meets the registered p95 budget",
+      "section": "Appendix",
+      "seconds": 0,
+      "speaker": ""
+    },
+    {
+      "slide": 30,
+      "title": "Research sources define the scope of each claim",
+      "section": "Appendix",
+      "seconds": 0,
+      "speaker": ""
+    },
+    {
+      "slide": 31,
+      "title": "All eight main variants retain their metric spread",
+      "section": "Appendix",
+      "seconds": 0,
+      "speaker": ""
+    },
+    {
+      "slide": 32,
+      "title": "Ablation differences retain their uncertainty",
+      "section": "Appendix",
+      "seconds": 0,
+      "speaker": ""
+    },
+    {
+      "slide": 33,
+      "title": "The canonical functional table retains every group",
+      "section": "Appendix",
+      "seconds": 0,
+      "speaker": ""
+    }
+  ],
+  "source_lines": [
+    {
+      "slide": 2,
+      "result_ids": [
+        "R25",
+        "R26",
+        "R29"
+      ],
+      "files": [
+        "Tab_T1-01_clone_leakage.csv",
+        "Tab_T1-02_prereg_holm8.csv",
+        "Tab_T5-01_gas.csv"
+      ]
+    },
+    {
+      "slide": 3,
+      "result_ids": [],
+      "files": [
+        "doc/requirements/4_DICTATOR_IS355_Week4.docx",
+        "doc/research/preregistration.md"
+      ]
+    },
+    {
+      "slide": 4,
+      "result_ids": [],
+      "files": [
+        "doc/design/system.md",
+        "doc/design/contract_spec.md",
+        "src/evidence/canonical.py"
+      ]
+    },
+    {
+      "slide": 5,
+      "result_ids": [],
+      "files": [
+        "configs/",
+        "splits/",
+        "results/logs/environment_and_machine.json",
+        "src/models/tuning.py"
+      ]
+    },
+    {
+      "slide": 6,
+      "result_ids": [
+        "R1–R15",
+        "R31"
+      ],
+      "files": [
+        "results/raw/",
+        "results/RESULTS_MANIFEST.csv",
+        "doc/research/validation.md"
+      ]
+    },
+    {
+      "slide": 7,
+      "result_ids": [
+        "R1",
+        "R3–R5",
+        "R18",
+        "R26",
+        "R27"
+      ],
+      "files": [
+        "Fig_T1-02_pr_auc_by_method.png",
+        "Tab_T1-01_published_vs_reproduced.csv",
+        "Tab_T1-02_prereg_holm8.csv"
+      ]
+    },
+    {
+      "slide": 8,
+      "result_ids": [
+        "R7",
+        "R8",
+        "R20",
+        "R21",
+        "R28"
+      ],
+      "files": [
+        "Fig_T2-01_ablation_delta.png",
+        "Fig_T2-02_shap_top10_gsem.png",
+        "Tab_T2-02_shap_ranking.csv"
+      ]
+    },
+    {
+      "slide": 9,
+      "result_ids": [
+        "R12",
+        "R22",
+        "R29"
+      ],
+      "files": [
+        "Fig_T5-01_gas_per_record.png",
+        "Tab_T5-01_gas.csv"
+      ]
+    },
+    {
+      "slide": 10,
+      "result_ids": [
+        "R13",
+        "R23",
+        "R30"
+      ],
+      "files": [
+        "Fig_T5-02_latency_ecdf.png",
+        "Tab_T5-02_latency.csv"
+      ]
+    },
+    {
+      "slide": 11,
+      "result_ids": [
+        "R10",
+        "R11"
+      ],
+      "files": [
+        "Tab_T3-01_functional.csv",
+        "Tab_T4_security.csv",
+        "results/raw/T3_T4_tests.xml"
+      ]
+    },
+    {
+      "slide": 12,
+      "result_ids": [
+        "R14",
+        "R15",
+        "R31"
+      ],
+      "files": [
+        "Tab_T6_e2e.csv",
+        "Tab_T7-01_robustness.csv",
+        "Tab_T6-01_stage_timings.csv"
+      ]
+    },
+    {
+      "slide": 13,
+      "result_ids": [
+        "R1",
+        "R5",
+        "R8",
+        "R10–R14"
+      ],
+      "files": [
+        "Tab_T1-01_published_vs_reproduced.csv",
+        "4_DICTATOR_IS355_Week4.docx (hypothesis table)"
+      ]
+    },
+    {
+      "slide": 14,
+      "result_ids": [
+        "R1",
+        "R5",
+        "R6",
+        "R12"
+      ],
+      "files": [
+        "Tab_T1-02_prereg_holm8.csv",
+        "Tab_T1-02_multi_baseline.csv",
+        "doc/research/CLAIM_EVIDENCE.md"
+      ]
+    },
+    {
+      "slide": 15,
+      "result_ids": [
+        "R9"
+      ],
+      "files": [
+        "results/raw/T2-02_error_cases.csv",
+        "doc/research/limitations.md",
+        "doc/design/threat_model.md"
+      ]
+    },
+    {
+      "slide": 16,
+      "result_ids": [
+        "R16"
+      ],
+      "files": [
+        "doc/research/CLAIM_EVIDENCE.md",
+        "Tab_Claim_Evidence.csv"
+      ]
+    },
+    {
+      "slide": 17,
+      "result_ids": [],
+      "files": [
+        "doc/reproducibility.md",
+        "data/manifest.json",
+        "results/logs/environment_and_machine.json"
+      ]
+    },
+    {
+      "slide": 18,
+      "result_ids": [],
+      "files": [
+        "doc/requirements/4_DICTATOR_IS355_Week4.docx (feedback table)",
+        "doc/design/"
+      ]
+    },
+    {
+      "slide": 19,
+      "result_ids": [],
+      "files": [
+        "configs/T2-02.yaml",
+        "results/raw/",
+        "doc/research/limitations.md"
+      ]
+    },
+    {
+      "slide": 20,
+      "result_ids": [],
+      "files": [
+        "doc/requirements/4_DICTATOR_IS355_Week4.docx (milestones)",
+        "doc/research/validation.md"
+      ]
+    },
+    {
+      "slide": 21,
+      "result_ids": [],
+      "files": [
+        "results/RESULTS_MANIFEST.csv",
+        "doc/paper/slides_v2/RESULTS_MANIFEST_v2.csv"
+      ]
+    },
+    {
+      "slide": 22,
+      "result_ids": [],
+      "files": [
+        "results/RESULTS_MANIFEST.csv",
+        "doc/paper/slides_v2/RESULTS_MANIFEST_v2.csv"
+      ]
+    },
+    {
+      "slide": 23,
+      "result_ids": [
+        "R2",
+        "R17",
+        "R25"
+      ],
+      "files": [
+        "Fig_T1-01_clone_leakage_by_family.png",
+        "Tab_T1-01_clone_leakage.csv"
+      ]
+    },
+    {
+      "slide": 24,
+      "result_ids": [
+        "R6",
+        "R19"
+      ],
+      "files": [
+        "Fig_T1-02_multi_baseline_delta.png",
+        "Tab_T1-02_multi_baseline.csv"
+      ]
+    },
+    {
+      "slide": 25,
+      "result_ids": [
+        "R4",
+        "R5"
+      ],
+      "files": [
+        "Tab_T1-02_paired_vs_E1.csv",
+        "Tab_T1-02_prereg_holm8.csv"
+      ]
+    },
+    {
+      "slide": 26,
+      "result_ids": [
+        "R12"
+      ],
+      "files": [
+        "Tab_T5-01_gas.csv",
+        "results/raw/T5-01_gas.csv",
+        "configs/T5-01.yaml"
+      ]
+    },
+    {
+      "slide": 27,
+      "result_ids": [
+        "R14",
+        "R31"
+      ],
+      "files": [
+        "Tab_T6-01_stage_timings.csv",
+        "results/raw/T6-01_stage_timings.csv",
+        "Tab_T6_e2e.csv"
+      ]
+    },
+    {
+      "slide": 28,
+      "result_ids": [],
+      "files": [
+        "doc/paper/main.tex (Author Contributions)",
+        "doc/paper/slides_source.pptx (presentation plan)"
+      ]
+    },
+    {
+      "slide": 29,
+      "result_ids": [
+        "R15",
+        "R24"
+      ],
+      "files": [
+        "Fig_T7-01_extraction_runtime.png",
+        "results/raw/T7-01_external_e6.csv"
+      ]
+    },
+    {
+      "slide": 30,
+      "result_ids": [],
+      "files": [
+        "doc/paper/references.bib",
+        "doc/requirements/",
+        "results/RESULTS_MANIFEST.csv"
+      ]
+    },
+    {
+      "slide": 31,
+      "result_ids": [
+        "R3"
+      ],
+      "files": [
+        "Tab_T1-02_summary.csv"
+      ]
+    },
+    {
+      "slide": 32,
+      "result_ids": [
+        "R7"
+      ],
+      "files": [
+        "Tab_T2-01_ablation_sensitivity.csv"
+      ]
+    },
+    {
+      "slide": 33,
+      "result_ids": [
+        "R10"
+      ],
+      "files": [
+        "Tab_T3-01_functional.csv",
+        "T3_T4_tests.xml",
+        "results/logs/week5_validation.json"
+      ]
+    }
+  ],
+  "input_sha256": {
+    "doc/requirements/4_DICTATOR_IS355_Week4.docx": "8acbb95e4a8765f996cc3679a2bdcfb70a378f703b926c5fad3e71743115ca05",
+    "doc/requirements/IS355_Week5_Project_Requirements_ENG.pdf": "28776e22f35b3502709736dd6da036b5c92d8d2fa05e85d160d9bd63c6862473",
+    "doc/research/preregistration.md": "e55ca27b8c7faf96492874e9519af0736c4e9c665cc56f78da982017cc70e8f8",
+    "results/RESULTS_MANIFEST.csv": "fb63baac7ebf8c0c9346450d5b5d521f731a2c86e4a8bd0d8fa84601632fa34b",
+    "results/figures/Fig_T1-01_clone_leakage_by_family.png": "1d118dac5e0980f0d348ac9a4268d5b471e3f86b6d3dcb2eee9c12f5649902e3",
+    "results/figures/Fig_T1-02_multi_baseline_delta.png": "d21015c8023bfe88854067b559c558446f935d9b3b7168bf4cbb054c703c744f",
+    "results/figures/Fig_T1-02_pr_auc_by_method.png": "fba686f6c2672ed4f5f96e8be96a5aa49ec3f6cc00ff013f7392ba6f75047d28",
+    "results/figures/Fig_T2-01_ablation_delta.png": "be7f7e3753263616d91101740a725b00b874391b613d34807ad5ccb1c3320883",
+    "results/figures/Fig_T2-02_shap_top10_gsem.png": "512a48a5736360fb1b50ec6c56ade9defa7a720d873be7a9e47043197121a586",
+    "results/figures/Fig_T5-01_gas_per_record.png": "46c95f5642bd2a3577d359719103d91d6a78f43a2bc1a6f9150a11a3d4a51861",
+    "results/figures/Fig_T5-02_latency_ecdf.png": "61a33454777898caca20539ca77fcbcf6f5a3bb7726897735f0578cc4777bf72",
+    "results/figures/Fig_T7-01_extraction_runtime.png": "3a56b4466e5f4f5beefd156fac44b1556a524ae33233ca2f9fb07e0ae5b86b6b",
+    "results/raw/T2-02_error_cases.csv": "9efe9496d5b7130cfe2692e8a37d00ab54db8d062bfc64b56260760690cf2d48",
+    "results/raw/T6-01_e2e.csv": "8bb2fed5aff16b2489d83c6e858e10220162f3a27359c58e8c0a9500d98dddf6",
+    "results/raw/T6-02_merkle_e2e.csv": "9ad35c3ce75589a9a52e5fd1f4ce4054cf77922f1d4705ffacd65b140728a05f",
+    "results/raw/T7-01_external_e6.csv": "5811d4d6dfb3c30f87a5891ca1a85c7fda8e4c07cb58d7376a8a55c7d73d1f0e",
+    "results/raw/T7-01_runtime.csv": "3ab340390ecfd28328fc61cad19904b831a7418032977ed3a890498339d1651a",
+    "results/tables/Tab_T1-01_clone_leakage.csv": "dbabc5845d4d890bed599f425eaccfdc485560ab79a08a0d438b90b06e565dc7",
+    "results/tables/Tab_T1-01_published_vs_reproduced.csv": "d31dba795beef521df0e015e2f0f69eacc74d3fef5148c20415c274c1aa1b51f",
+    "results/tables/Tab_T1-02_multi_baseline.csv": "fcc9618ddacd12358517809e6a2e0618a9fee2daf8dad4d7885f81a4e5fbdd6d",
+    "results/tables/Tab_T1-02_prereg_holm8.csv": "c1d6210698ee0ce6ff2b85ceb284a91b693d29edecab60b1748419a4a5fd9bcb",
+    "results/tables/Tab_T1-02_summary.csv": "123394fb22fc1ff782c4ea5ebaa3abaad2f24d6200a13b354d59686f11f96a43",
+    "results/tables/Tab_T2-01_ablation_sensitivity.csv": "8555e10eeba998e639d0741e17a7a1df1db691c7e344fca236e1405fe6ac71ae",
+    "results/tables/Tab_T3-01_functional.csv": "0e7f4f45a8807c9b73952ca7af591dee0e8171ffe7fc529f84275200167c3188",
+    "results/tables/Tab_T5-01_gas.csv": "29d81c66c81eba135f87f655c0b2a443939034de65b60477e12c44a58f58d261",
+    "results/tables/Tab_T5-02_latency.csv": "9be24b490557dde0c82de131e3defa5cce985b033f41d0ae308bb84463bd41c0",
+    "results/tables/Tab_T6-01_stage_timings.csv": "5281b040ff2a6eba447b36b7799fd2e08890b3c64eef34e6bfca38536acbdf10"
+  },
+  "builder_sha256": "272cfd34e745af273823cd36da30655cf7552288df652aaa8acfd5ae9f7331d9"
+}

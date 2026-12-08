@@ -1,0 +1,429 @@
+{
+  "checks_passed": 104,
+  "checks_total": 104,
+  "checks": [
+    {
+      "check": "16 main + 17 appendix; 12 minute main talk",
+      "passed": true
+    },
+    {
+      "check": "Each core result slide 7\u201312 has a table or figure, assessment and source",
+      "passed": true
+    },
+    {
+      "check": "No invalid generated numeric placeholders",
+      "passed": true
+    },
+    {
+      "check": "T1 E1 pr_auc: mean/SD/CI",
+      "passed": true
+    },
+    {
+      "check": "T1 E1 f1: mean/SD/CI",
+      "passed": true
+    },
+    {
+      "check": "T1 E1 recall: mean/SD/CI",
+      "passed": true
+    },
+    {
+      "check": "T1 E3 pr_auc: mean/SD/CI",
+      "passed": true
+    },
+    {
+      "check": "T1 E3 f1: mean/SD/CI",
+      "passed": true
+    },
+    {
+      "check": "T1 E3 recall: mean/SD/CI",
+      "passed": true
+    },
+    {
+      "check": "T1 E3b pr_auc: mean/SD/CI",
+      "passed": true
+    },
+    {
+      "check": "T1 E3b f1: mean/SD/CI",
+      "passed": true
+    },
+    {
+      "check": "T1 E3b recall: mean/SD/CI",
+      "passed": true
+    },
+    {
+      "check": "T1 E3c pr_auc: mean/SD/CI",
+      "passed": true
+    },
+    {
+      "check": "T1 E3c f1: mean/SD/CI",
+      "passed": true
+    },
+    {
+      "check": "T1 E3c recall: mean/SD/CI",
+      "passed": true
+    },
+    {
+      "check": "T1 E4 pr_auc: mean/SD/CI",
+      "passed": true
+    },
+    {
+      "check": "T1 E4 f1: mean/SD/CI",
+      "passed": true
+    },
+    {
+      "check": "T1 E4 recall: mean/SD/CI",
+      "passed": true
+    },
+    {
+      "check": "T1 E4b pr_auc: mean/SD/CI",
+      "passed": true
+    },
+    {
+      "check": "T1 E4b f1: mean/SD/CI",
+      "passed": true
+    },
+    {
+      "check": "T1 E4b recall: mean/SD/CI",
+      "passed": true
+    },
+    {
+      "check": "T1 E4c pr_auc: mean/SD/CI",
+      "passed": true
+    },
+    {
+      "check": "T1 E4c f1: mean/SD/CI",
+      "passed": true
+    },
+    {
+      "check": "T1 E4c recall: mean/SD/CI",
+      "passed": true
+    },
+    {
+      "check": "T1 E4d pr_auc: mean/SD/CI",
+      "passed": true
+    },
+    {
+      "check": "T1 E4d f1: mean/SD/CI",
+      "passed": true
+    },
+    {
+      "check": "T1 E4d recall: mean/SD/CI",
+      "passed": true
+    },
+    {
+      "check": "RQ1 original >.03 primary F1 rejection rule applied consistently",
+      "passed": true
+    },
+    {
+      "check": "Holm-8 E4 vs E1: difference/CI/wins",
+      "passed": true
+    },
+    {
+      "check": "Holm-8 E4b vs E1: difference/CI/wins",
+      "passed": true
+    },
+    {
+      "check": "Holm-8 E4c vs E1: difference/CI/wins",
+      "passed": true
+    },
+    {
+      "check": "Holm-8 E2 vs E1: difference/CI/wins",
+      "passed": true
+    },
+    {
+      "check": "Holm-8 E4c vs E4b: difference/CI/wins",
+      "passed": true
+    },
+    {
+      "check": "Holm-8 E4d vs E4b: difference/CI/wins",
+      "passed": true
+    },
+    {
+      "check": "Holm-8 E3c vs E3b: difference/CI/wins",
+      "passed": true
+    },
+    {
+      "check": "Holm-8 E3c vs E3: difference/CI/wins",
+      "passed": true
+    },
+    {
+      "check": "T2 E2: n, absolute metric and difference",
+      "passed": true
+    },
+    {
+      "check": "T2 E1_S1_group_exact: n, absolute metric and difference",
+      "passed": true
+    },
+    {
+      "check": "T2 E4c_S1_group_exact: n, absolute metric and difference",
+      "passed": true
+    },
+    {
+      "check": "T2 E1_S2_cbor_stripped: n, absolute metric and difference",
+      "passed": true
+    },
+    {
+      "check": "T2 E4c_S2_raw_cbor: n, absolute metric and difference",
+      "passed": true
+    },
+    {
+      "check": "T2 E4c_S2_cbor_stripped: n, absolute metric and difference",
+      "passed": true
+    },
+    {
+      "check": "T2 E4b_S4_raw_opcodes: n, absolute metric and difference",
+      "passed": true
+    },
+    {
+      "check": "T2 E4c_S4_raw_opcodes: n, absolute metric and difference",
+      "passed": true
+    },
+    {
+      "check": "T2 N/A (SKIPPED_NO_TIMESTAMPS): n, absolute metric and difference",
+      "passed": true
+    },
+    {
+      "check": "Gas D1 register_case N=1",
+      "passed": true
+    },
+    {
+      "check": "Gas D1 attest_cold_1_open N=1",
+      "passed": true
+    },
+    {
+      "check": "Gas D1 attest_cold_2_finalize N=1",
+      "passed": true
+    },
+    {
+      "check": "Gas D1 attest_warm_replace N=1",
+      "passed": true
+    },
+    {
+      "check": "Gas D1 finalized_case_total N=1",
+      "passed": true
+    },
+    {
+      "check": "Gas D2 finalized_case_total N=1",
+      "passed": true
+    },
+    {
+      "check": "Gas D3 batch_finalized_total N=1",
+      "passed": true
+    },
+    {
+      "check": "Gas D3 batch_finalized_total N=10",
+      "passed": true
+    },
+    {
+      "check": "Gas D3 register_batch N=100",
+      "passed": true
+    },
+    {
+      "check": "Gas D3 attest_batch_1_open N=100",
+      "passed": true
+    },
+    {
+      "check": "Gas D3 attest_batch_2_finalize N=100",
+      "passed": true
+    },
+    {
+      "check": "Gas D3 attest_batch_warm_replace N=100",
+      "passed": true
+    },
+    {
+      "check": "Gas D3 batch_finalized_total N=100",
+      "passed": true
+    },
+    {
+      "check": "Gas D3 batch_finalized_total N=1000",
+      "passed": true
+    },
+    {
+      "check": "Gas D1 revoke_removed_auditor_vote N=1",
+      "passed": true
+    },
+    {
+      "check": "Gas appendix includes cold, warm, and N=1/10/100/1000",
+      "passed": true
+    },
+    {
+      "check": "Latency sepolia",
+      "passed": true
+    },
+    {
+      "check": "Latency arbitrum-sepolia",
+      "passed": true
+    },
+    {
+      "check": "E6 pr_auc: value/bootstrap SD/CI",
+      "passed": true
+    },
+    {
+      "check": "E6 f1: value/bootstrap SD/CI",
+      "passed": true
+    },
+    {
+      "check": "E6 recall: value/bootstrap SD/CI",
+      "passed": true
+    },
+    {
+      "check": "T7 full extraction median, p95 and sample count",
+      "passed": true
+    },
+    {
+      "check": "T6 distinguishes mixed records from manual and independent targets",
+      "passed": true
+    },
+    {
+      "check": "T6 local timing inference_shap_cfg",
+      "passed": true
+    },
+    {
+      "check": "T6 local timing canonicalization_hash",
+      "passed": true
+    },
+    {
+      "check": "T6 local timing register_case",
+      "passed": true
+    },
+    {
+      "check": "T6 local timing attest_1",
+      "passed": true
+    },
+    {
+      "check": "T6 local timing attest_2",
+      "passed": true
+    },
+    {
+      "check": "T6 local timing verify_exact_and_tamper",
+      "passed": true
+    },
+    {
+      "check": "All canonical functional groups retained",
+      "passed": true
+    },
+    {
+      "check": "All 31 IDs preserve every original manifest field and have valid slide references",
+      "passed": true
+    },
+    {
+      "check": "Unmodified input doc/requirements/4_DICTATOR_IS355_Week4.docx",
+      "passed": true
+    },
+    {
+      "check": "Unmodified input doc/requirements/IS355_Week5_Project_Requirements_ENG.pdf",
+      "passed": true
+    },
+    {
+      "check": "Unmodified input doc/research/preregistration.md",
+      "passed": true
+    },
+    {
+      "check": "Unmodified input results/RESULTS_MANIFEST.csv",
+      "passed": true
+    },
+    {
+      "check": "Unmodified input results/figures/Fig_T1-01_clone_leakage_by_family.png",
+      "passed": true
+    },
+    {
+      "check": "Unmodified input results/figures/Fig_T1-02_multi_baseline_delta.png",
+      "passed": true
+    },
+    {
+      "check": "Unmodified input results/figures/Fig_T1-02_pr_auc_by_method.png",
+      "passed": true
+    },
+    {
+      "check": "Unmodified input results/figures/Fig_T2-01_ablation_delta.png",
+      "passed": true
+    },
+    {
+      "check": "Unmodified input results/figures/Fig_T2-02_shap_top10_gsem.png",
+      "passed": true
+    },
+    {
+      "check": "Unmodified input results/figures/Fig_T5-01_gas_per_record.png",
+      "passed": true
+    },
+    {
+      "check": "Unmodified input results/figures/Fig_T5-02_latency_ecdf.png",
+      "passed": true
+    },
+    {
+      "check": "Unmodified input results/figures/Fig_T7-01_extraction_runtime.png",
+      "passed": true
+    },
+    {
+      "check": "Unmodified input results/raw/T2-02_error_cases.csv",
+      "passed": true
+    },
+    {
+      "check": "Unmodified input results/raw/T6-01_e2e.csv",
+      "passed": true
+    },
+    {
+      "check": "Unmodified input results/raw/T6-02_merkle_e2e.csv",
+      "passed": true
+    },
+    {
+      "check": "Unmodified input results/raw/T7-01_external_e6.csv",
+      "passed": true
+    },
+    {
+      "check": "Unmodified input results/raw/T7-01_runtime.csv",
+      "passed": true
+    },
+    {
+      "check": "Unmodified input results/tables/Tab_T1-01_clone_leakage.csv",
+      "passed": true
+    },
+    {
+      "check": "Unmodified input results/tables/Tab_T1-01_published_vs_reproduced.csv",
+      "passed": true
+    },
+    {
+      "check": "Unmodified input results/tables/Tab_T1-02_multi_baseline.csv",
+      "passed": true
+    },
+    {
+      "check": "Unmodified input results/tables/Tab_T1-02_prereg_holm8.csv",
+      "passed": true
+    },
+    {
+      "check": "Unmodified input results/tables/Tab_T1-02_summary.csv",
+      "passed": true
+    },
+    {
+      "check": "Unmodified input results/tables/Tab_T2-01_ablation_sensitivity.csv",
+      "passed": true
+    },
+    {
+      "check": "Unmodified input results/tables/Tab_T3-01_functional.csv",
+      "passed": true
+    },
+    {
+      "check": "Unmodified input results/tables/Tab_T5-01_gas.csv",
+      "passed": true
+    },
+    {
+      "check": "Unmodified input results/tables/Tab_T5-02_latency.csv",
+      "passed": true
+    },
+    {
+      "check": "Unmodified input results/tables/Tab_T6-01_stage_timings.csv",
+      "passed": true
+    },
+    {
+      "check": "All 8 canonical result figures embedded byte-for-byte",
+      "passed": true
+    }
+  ],
+  "remaining_source_gaps": [
+    "Original Week 4 feedback priorities and closure evidence are not supplied.",
+    "No dated results/DEVIATIONS.md; true decision dates cannot be reconstructed from output dates.",
+    "Milestone actual completion dates/freeze references are not established.",
+    "Manual UI 1/5; batch records are heterogeneous; S3 unrun; E6 sanity-only.",
+    "Frozen paper still records RQ1 Inconclusive; audited v2 applies the original rejection rule."
+  ]
+}
