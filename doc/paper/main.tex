@@ -32,7 +32,7 @@
 
 % Repository information: used in the abstract footnote and in Sect. 4.4
 \newcommand{\repourl}{https://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G}
-\newcommand{\repotag}{1.0}
+\newcommand{\repotag}{v1.0-report}
 \InputIfFileExists{release-info.tex}{}{\newcommand{\repocommit}{see release tag}}
 
 \lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,frame=single,breaklines=true}
@@ -53,7 +53,7 @@ Vietnam National University Ho Chi Minh City, Vietnam\\
 \maketitle
 
 \begin{abstract}
-Smart Ponzi detection needs clone-aware evaluation and auditable risk evidence. We compare random and clone-grouped protocols on 7,446 Ethereum contracts using approximate MinHash retrieval, Jaccard checks and nested cross-validation. LightGBM random PR-AUC exceeds near-grouped PR-AUC by 0.0484; different folds and training contexts prevent causal leakage attribution. Opcode bigrams add 0.0227 near-grouped PR-AUC, whereas CFG features add no significant improvement despite informative attributions. A multi-auditor Vyper registry commits risk evidence and supports Merkle batching: at $N=100$, Cancun uses 4,148.10 gas per case versus 15,474.70 on Sepolia. Separately, \texttt{D1.attest} median receipt inclusion is 10.56 s on Sepolia and 1.21 s on Arbitrum Sepolia ($n=30$ per network). These findings support scoped evaluation and auditable records, without establishing exhaustive clone detection, broad external generalization or attested prediction correctness. Code and data are on GitHub.\footnote{\url{\repourl}.}
+Smart Ponzi detection needs clone-aware evaluation and auditable risk evidence. We compare random and clone-grouped protocols on 7,446 Ethereum contracts using approximate MinHash retrieval, Jaccard checks and nested cross-validation. LightGBM random PR-AUC exceeds near-grouped PR-AUC by 0.0484; different folds and training contexts prevent causal leakage attribution. Opcode bigrams add 0.0227 near-grouped PR-AUC, whereas CFG features add no significant improvement despite informative attributions. A multi-auditor Vyper registry commits risk evidence and supports Merkle batching: at $N=100$, Cancun uses 4,148.10 gas per case versus 15,474.70 on Sepolia. Separately, \texttt{D1.attest} median receipt inclusion is 10.56 s on Sepolia and 1.21 s on Arbitrum Sepolia ($n=30$ per network). These findings support scoped evaluation and auditable records, without establishing exhaustive clone detection, broad external generalization or attested prediction correctness. Code and data are on GitHub.\footnote{\url{\repourl} (tag \texttt{\repotag}, commit \texttt{\repocommit}).}
 
 \keywords{Blockchain \and Smart contracts \and Ponzi scheme detection \and Clone leakage \and On-chain provenance}
 \end{abstract}
@@ -199,7 +199,7 @@ with Holm--Bonferroni correction~\cite{holm1979simple} over eight pre-registered
 Random/exact/near comparisons use different partitions and are reported separately from paired feature tests. Exact-grouped baseline CSVs exist for LightGBM only; XGBoost, Random Forest, and MLP cover random, near, near + \texttt{F-BIGRAM}, and near + \texttt{F-GSEM}. The post-hoc audit uses within-family Holm correction ($m=3$) and cross-family comparisons with LightGBM ($m=6$).
 
 \subsection{Blockchain Environment, Hypotheses, and Reproducibility}\label{sec:repro}
-Evaluation uses Vyper \texttt{0.4.3}, local PyEVM Cancun (native \texttt{anvil.exe} blocked), Sepolia (\texttt{11155111}) and Arbitrum Sepolia (\texttt{421614}), with 1-block receipts. Mainnet USD estimates use blocks \texttt{26463858..26463957} (21 November 2026; median $0.971057\text{ gwei}$, Ether $\$1{,}704.05$) and a $20\text{ gwei}$ reference. Full hardware/software versions accompany the frozen environment record. \texttt{make results} regenerates derived presentation files; manifest-only validation uses \texttt{reproduce\_\allowbreak all.py} with \texttt{--validate-only}. \texttt{make verify} executes refit/gas/tests and is separate from saved-artifact verification.
+Evaluation uses Vyper \texttt{0.4.3}, local PyEVM Cancun (native \texttt{anvil.exe} blocked), Sepolia (\texttt{11155111}) and Arbitrum Sepolia (\texttt{421614}), with 1-block receipts. Mainnet USD estimates use blocks \texttt{26463858..26463957} (21 November 2026; median $0.971057\text{ gwei}$, Ether $\$1{,}704.05$) and a $20\text{ gwei}$ reference. Release \texttt{\repotag} (commit \texttt{\repocommit}) identifies the submitted sources and environment. \texttt{make results} regenerates derived presentation files; manifest-only validation uses \texttt{reproduce\_\allowbreak all.py} with \texttt{--validate-only}. \texttt{make verify} executes refit/gas/tests and is separate from saved-artifact verification.
 
 \label{tab:hyp}
 The five registered hypotheses retain their Week~4 IDs (\texttt{RQ1}, \texttt{RQ2a}, \texttt{RQ2b}, \texttt{RQ3a}, \texttt{RQ3b}); \Cref{tab:verdict} states the original criteria and verdicts. Component-specific bigram/CFG outcomes are analyses of \texttt{RQ2a}, rather than additional registered hypotheses. Full scenario counts, deviations, and measurement scopes accompany the repository.
@@ -439,7 +439,7 @@ Across 7,446 Ethereum contracts and live testnets, X-SPIDE-G reports findings fo
 
 % =====================================================================
 \begin{credits}
-\subsubsection{Code and Data Availability.} Code, contracts, splits, and raw CSVs are available at \url{\repourl}; datasets follow X-SPIDE~\cite{pennella2025repo} (MIT, downloaded 13 Nov 2026), PonziGuard~\cite{liang2024repo}, and Unica~\cite{unica2021ponzi}.
+\subsubsection{Code and Data Availability.} Code, contracts, splits, and raw CSVs: \url{\repourl}, tag \texttt{\repotag}, commit \texttt{\repocommit}. Data follow X-SPIDE~\cite{pennella2025repo} (MIT, downloaded 13 Nov 2026), PonziGuard~\cite{liang2024repo}, and Unica~\cite{unica2021ponzi}.
 
 \subsubsection{Author Contributions.} Pham Vu Gia Minh: lead, ML, nested CV, stats, writing. Vu The Vinh: corpus audit, CBOR trim, MinHash, \texttt{F-GSTAT}/\texttt{F-GSEM}. Hoang Phan Anh Son: Vyper \texttt{D1}--\texttt{D3}, \texttt{T1}--\texttt{T13}, \texttt{E5} gas/latency. Nguyen Thien Nhan: Canonical JSON, TreeSHAP, \texttt{E0}, manifest. Vo Minh Quan: MetaMask signer, UI, \texttt{T6} E2E, threats.
 

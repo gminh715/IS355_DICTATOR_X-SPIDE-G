@@ -18,8 +18,10 @@ import xml.etree.ElementTree as E
 
 try:
     from .submission_provenance import validate_source, validate_paper, validate_slide_export, validate_visual_review
+    from .release_metadata import release_identity
 except ImportError:
     from submission_provenance import validate_source, validate_paper, validate_slide_export, validate_visual_review
+    from release_metadata import release_identity
 
 ROOT = Path(__file__).resolve().parents[1]
 PAPER = ROOT / "build/release/1.0/report"
@@ -52,6 +54,9 @@ def main():
         checks.append(name)
 
     tex = (PAPER / "main.tex").read_text(encoding="utf-8")
+    submission_tag, submission_commit = release_identity(ROOT)
+    release_info = (PAPER / "release-info.tex").read_text(encoding="utf-8")
+    check("{" + submission_commit[:7] + "}" in release_info, "Report metadata identifies the submitted source commit")
     with zipfile.ZipFile(FINAL / "X-SPIDE-G-1.0_Slides.pptx") as z:
         relationships = {r.get("Id"): r.get("Target") for r in E.fromstring(z.read("ppt/_rels/presentation.xml.rels"))}
         order = E.fromstring(z.read("ppt/presentation.xml")).find("p:sldIdLst", NS)
@@ -59,6 +64,7 @@ def main():
         slide_paths = [posixpath.normpath(posixpath.join("ppt", relationships[item.get(rel_key)])) for item in order]
         slides = [E.fromstring(z.read(name)) for name in slide_paths]
         slide_text = [text(s) for s in slides]
+        check(f"{submission_tag} · commit {submission_commit[:7]}" in slide_text[16], "Paper and reproducibility slide identify the same submission")
         check("T11 fuzz (250)" in slide_text[10] and "T11 fuzz (25)" not in slide_text[10], "C01: current slide fuzz count is 250")
         fuzz = rows(ROOT / "results/raw/T4-05_fuzz_rerun.csv")[0]
         check(fuzz["n_traces"] == "250" and fuzz["run_date"] == "2026-12-03", "C01: slide confirmation agrees with raw repetition metadata")

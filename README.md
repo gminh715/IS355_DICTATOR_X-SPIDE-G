@@ -2,7 +2,7 @@
 
 Clone-aware evaluation of smart Ponzi detection and on-chain risk attestation. IS355 · Group 4 – DICTATOR · UIT, VNU-HCM.
 
-Version **1.0** includes the data/ML pipeline, frozen experiment outputs, Vyper registries, React/Starlette demonstration, LNCS manuscript and editable slides. The Git tag is `1.0`.
+Version **1.0** includes the data/ML pipeline, frozen experiment outputs, Vyper registries, React/Starlette demonstration, LNCS manuscript and editable slides. The Week 5 submission tag is `v1.0-report`; the earlier `1.0` tag is retained unchanged.
 
 Start with the [documentation index](doc/README.md), [research report](doc/reports/final_report.md), [reproduction guide](doc/reproducibility.md), or [demo guide](doc/guides/defi_firewall_demo_guide.md).
 

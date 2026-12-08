@@ -4,6 +4,8 @@ Edit [main.tex](main.tex), [references.bib](references.bib) and [slides_source.p
 
 The manuscript reads canonical figures from `results/figures/`; tables are backed by `results/tables/`. Build outputs belong under `build/release/1.0/`.
 
+The software version is **1.0**; the Week 5 submission tag is **`v1.0-report`**. The earlier `1.0` tag is retained unchanged. Build from the submission checkout: both builders resolve its actual Git commit, populate the report's `release-info.tex` and the slides' reproducibility line, and reject a checkout that differs from an existing submission tag. The generated LaTeX sources include `release-info.tex` for Overleaf. The report prints the tag and seven-character commit in its abstract footnote, reproducibility subsection and availability statement.
+
 ## Build
 
 Run from the repository root after the [artifact checks](../reproducibility.md#1-check-existing-artifacts):
@@ -26,6 +28,6 @@ Compilation requires `pdflatex`, `bibtex` and `pdfinfo` on PATH. The builder cal
 
 `prepare_release.py` recreates its generated report and results-kit directories. `--kit-only` keeps the compiled report. Validate the portable kit from its own directory with `python scripts/reproduce_all.py --validate-only`.
 
-The submission ZIP contains report PDF, editable slides and slide PDF, LaTeX ZIP, results-kit ZIP, `SOURCE_PROVENANCE.json` and `SUBMISSION_MANIFEST.json`. The manifest names release `1.0` and hashes every member. The builder rejects changed compiled inputs, mismatched slide exports and incomplete or outdated visual reviews. Source provenance identifies actual input bytes and the base commit.
+The submission ZIP contains report PDF, editable slides and slide PDF, LaTeX ZIP, results-kit ZIP, `SOURCE_PROVENANCE.json` and `SUBMISSION_MANIFEST.json`. The manifest names submission tag `v1.0-report`, software version `1.0`, and hashes every member. The builder rejects changed compiled inputs, mismatched slide exports and incomplete or outdated visual reviews. Source provenance identifies actual input bytes and the base commit.
 
 Recorded outcomes and limitations are stated in [validation](../research/validation.md) and [limitations](../research/limitations.md). Packaging does not add ML, contract or UI evidence.

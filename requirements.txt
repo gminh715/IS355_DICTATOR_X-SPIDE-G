@@ -24,6 +24,7 @@ cramjam==2.14.0
 cycler==0.12.1
 cytoolz==1.2.0
 datasketch==2.0.0
+defusedxml==0.7.1
 eth-account==0.14.0
 eth-bloom==4.0.0
 eth-hash==0.8.0

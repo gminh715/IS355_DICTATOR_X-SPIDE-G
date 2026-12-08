@@ -13,9 +13,11 @@ from pathlib import Path
 
 try:
     from .prepare_release import stage_paper
+    from .release_metadata import release_identity
     from .submission_provenance import capture_source, paper_inputs, sha256, validate_paper, validate_slide_export, validate_visual_review
 except ImportError:
     from prepare_release import stage_paper
+    from release_metadata import release_identity
     from submission_provenance import capture_source, paper_inputs, sha256, validate_paper, validate_slide_export, validate_visual_review
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -67,7 +69,7 @@ def package(commit: str, slides_receipt: Path, visual_review: Path) -> Path:
         "source_tree_dirty": snapshot["dirty"],
         "release_kind": "X-SPIDE-G 1.0",
         "release_tag": re.search(r"\\newcommand\{\\repotag\}\{([^}]+)\}", (PAPER / "main.tex").read_text(encoding="utf-8")).group(1),
-        "release_tag_role": "Release version identifier",
+        "release_tag_role": "Immutable Week 5 submission tag",
         "report_page_limit": 15,
         "repository": "https://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G",
         "compilation": "Local pdfLaTeX/BibTeX via repository compile skill driver, shell escape disabled",
@@ -92,7 +94,7 @@ def main() -> None:
     parser.add_argument("--visual-review", type=Path, default=ROOT / "build/release/1.0/visual_review.json")
     args = parser.parse_args()
     assert not (args.package_only and args.compile_only), "Choose compile-only or package-only"
-    commit = args.commit or subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    tag, commit = release_identity(ROOT, args.commit)
     if not args.package_only:
         stage_paper()
         (PAPER / "release-info.tex").write_text("\\newcommand{\\repocommit}{" + commit[:7] + "}\n", encoding="utf-8")
@@ -113,7 +115,7 @@ def main() -> None:
         log = (PAPER / "main.log").read_text(encoding="utf-8", errors="replace")
         assert "There were undefined references" not in log and "Citation" not in "\n".join(l for l in log.splitlines() if "undefined" in l)
         (FINAL / "BUILD_RECEIPT.json").write_text(json.dumps({"inputs": paper_inputs(PAPER), "pdf_sha256": sha256(PAPER / "main.pdf"), "pages": pages, "references_resolved": True, "driver": driver.relative_to(ROOT).as_posix(), "driver_sha256": sha256(driver), "command": command, "exit_code": proc.returncode, "shell_escape": False}, indent=2) + "\n", encoding="utf-8", newline="\n")
-        print(f"LNCS report: {pages} pages, no unresolved references")
+        print(f"LNCS report: {pages} pages, no unresolved references; {tag}, commit {commit[:7]}")
     if not args.compile_only:
         package(commit, args.slides_receipt, args.visual_review)
 
