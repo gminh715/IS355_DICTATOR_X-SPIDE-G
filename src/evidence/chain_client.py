@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import json
 import os
+import socket
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlparse
 
 from dotenv import load_dotenv
 from eth_account import Account
@@ -90,6 +91,13 @@ def get_network_rpc_url(network: str) -> str:
 def connect_web3(network: str, *, rpc_url: str | None = None) -> Web3:
     """Connect read-only Web3 provider and verify chain_id matches the selected network."""
     url = rpc_url or get_network_rpc_url(network)
+    parsed = urlparse(url)
+    if parsed.hostname in {"127.0.0.1", "localhost", "::1"} and parsed.port is not None:
+        try:
+            with socket.create_connection((parsed.hostname, parsed.port), timeout=0.04):
+                pass
+        except OSError as exc:
+            raise ConnectionError(f"Unable to connect to {network} RPC at {url}") from exc
     w3 = Web3(Web3.HTTPProvider(url, request_kwargs={"timeout": 8}))
     if not w3.is_connected():
         raise ConnectionError(f"Unable to connect to {network} RPC at {url}")

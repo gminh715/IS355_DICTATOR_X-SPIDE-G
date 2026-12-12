@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-11-13T06:36:23Z",
+  "generated_at_utc": "2026-12-12T12:12:33Z",
   "xspide_commit": "dcf6027c2bd15cb1833cca3fc86265df4394b05a",
   "s_code_ponzi": 880,
   "r1_triggered": false,
@@ -329,6 +329,60 @@
         "total": 2,
         "ponzi": 1,
         "non_ponzi": 1
+      },
+      {
+        "group_id": "near_01691",
+        "total": 2,
+        "ponzi": 1,
+        "non_ponzi": 1
+      },
+      {
+        "group_id": "near_01781",
+        "total": 2,
+        "ponzi": 1,
+        "non_ponzi": 1
+      },
+      {
+        "group_id": "near_01841",
+        "total": 3,
+        "ponzi": 1,
+        "non_ponzi": 2
+      },
+      {
+        "group_id": "near_01953",
+        "total": 3,
+        "ponzi": 2,
+        "non_ponzi": 1
+      },
+      {
+        "group_id": "near_02127",
+        "total": 8,
+        "ponzi": 7,
+        "non_ponzi": 1
+      },
+      {
+        "group_id": "near_02183",
+        "total": 3,
+        "ponzi": 1,
+        "non_ponzi": 2
+      },
+      {
+        "group_id": "near_02774",
+        "total": 2,
+        "ponzi": 1,
+        "non_ponzi": 1
+      },
+      {
+        "group_id": "near_04041",
+        "total": 2,
+        "ponzi": 1,
+        "non_ponzi": 1
+      },
+      {
+        "group_id": "near_04417",
+        "total": 3,
+        "ponzi": 2,
+        "non_ponzi": 1
       }
     ],
     "ponzi_in_multi": 520,
@@ -380,7 +434,47 @@
   "splits_summary": [
     "`S_code_group_near_seed{42..46}_fold{0..4}.json`: **25** files (`StratifiedGroupKFold(5)` \u00d7 5 repeats on `group_near`, `|S_code|=7446`).",
     "`S_code_group_exact_seed{42..46}_fold{0..4}.json`: **25** files (for sensitivity analysis `S1`).",
+    "`S_code_random_seed{42..46}_fold{0..4}.json`: **25** files (`StratifiedKFold(5)` \u00d7 5 repeats for matched-budget random baseline `E1_S0_random_5x5`).",
     "`S_full_E0_random_seed42_fold{0..4}.json`: **5** files (for `E0` paper-style random baseline reference only, `|S_full|=7446`).",
-    "`S_code_temporal_holdout.json` (`S3`): **not generated** \u2014 `block_number` is absent in X-SPIDE CSV/archives and Google BigQuery credentials (`bq_available=False`) are not configured locally."
-  ]
+    "`S_code_temporal_holdout.json` (`S3`): **generated** (`7446/7446` = `100.0%` coverage, `cutoff_block=5,025,677`, `n_train=5,956` [`437` Ponzi], `n_test=1,490` [`443` Ponzi, `29.73%`]; `242` cross-time `group_near` overlap / `1,248` near-isolated [`403` Ponzi])."
+  ],
+  "block_number_coverage": {
+    "total_contracts": 7446,
+    "covered_count": 7446,
+    "missing_count": 0,
+    "coverage_pct": 100.0,
+    "block_number_min": 49880,
+    "block_number_max": 10311201,
+    "timestamp_min_utc": "2015-08-07T20:48:27Z",
+    "timestamp_max_utc": "2020-06-21T20:22:15Z",
+    "rpc_cross_check": {
+      "checked": 100,
+      "match_rate_pct": 100.0,
+      "matched": 100,
+      "mismatch_examples": [],
+      "mismatched": 0,
+      "requested": 100,
+      "rpc_unavailable": 0,
+      "seed": 42
+    }
+  },
+  "temporal_holdout": {
+    "split_name": "S_code_temporal_holdout",
+    "cutoff_block": 5025677,
+    "coverage_rows": 7446,
+    "total_rows": 7446,
+    "n_train": 5956,
+    "train_pos": 437,
+    "n_test": 1490,
+    "test_pos": 443,
+    "test_pos_rate": 0.2973154362416107,
+    "train_block_min": 49880,
+    "train_block_max": 5025640,
+    "test_block_min": 5025677,
+    "test_block_max": 10311201,
+    "test_near_overlap_count": 242,
+    "test_near_overlap_pos": 40,
+    "test_near_isolated_count": 1248,
+    "test_near_isolated_pos": 403
+  }
 }

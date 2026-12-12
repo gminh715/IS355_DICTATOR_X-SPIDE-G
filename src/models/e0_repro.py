@@ -24,6 +24,162 @@ from src.models.data_prep import (
 from src.models.metrics import evaluate_predictions
 
 
+# Frequency-sorted 99-feature column names from X-SPIDE's official notebook
+# (1009_best_features_SHAP.ipynb, cell 3: transaction_frequency_opcode[1:-1]).
+# Assigning this list onto CSV-ordered features misaligns 0/23 account columns and 72/76 opcode columns.
+NOTEBOOK_1009_MISALIGNED_99_COLUMNS: tuple[str, ...] = (
+    "balance",
+    "lifetime",
+    "tx_in",
+    "tx_out",
+    "investment_in",
+    "payment_out",
+    "investment_to_contract/tx_in",
+    "payment_from_contract/tx_out",
+    "#addresses_paying_contract",
+    "#addresses_paid_by_contract",
+    "mean_v1",
+    "sdev_v1",
+    "mean_v2",
+    "sdev_v2",
+    "paid_rate",
+    "paid_one",
+    "percentage_some_tx_in",
+    "sdev_tx_in",
+    "percentage_some_tx_out",
+    "sdev_tx_out",
+    "owner_gets_eth_Wo_investing",
+    "owner_gets_eth_investing",
+    "owner_no_eth",
+    "PUSH",
+    "DUP",
+    "JUMPDEST",
+    "STOP",
+    "MSTORE",
+    "JUMPI",
+    "REVERT",
+    "CALLVALUE",
+    "ISZERO",
+    "CODECOPY",
+    "RETURN",
+    "LOG",
+    "SHA3",
+    "MSTORE8",
+    "SWAP",
+    "POP",
+    "ADD",
+    "MLOAD",
+    "AND",
+    "SUB",
+    "CALLDATALOAD",
+    "EXP",
+    "MUL",
+    "SLOAD",
+    "EQ",
+    "JUMP",
+    "DIV",
+    "CALLER",
+    "CALLDATACOPY",
+    "SSTORE",
+    "NOT",
+    "CALL",
+    "LT",
+    "GT",
+    "OR",
+    "ADDRESS",
+    "TIMESTAMP",
+    "GASLIMIT",
+    "GAS",
+    "ORIGIN",
+    "BALANCE",
+    "CALLDATASIZE",
+    "SAR",
+    "MSIZE",
+    "CODESIZE",
+    "COINBASE",
+    "CREATE2",
+    "EXTCODESIZE",
+    "CALLCODE",
+    "SHL",
+    "BLOCKHASH",
+    "RETURNDATASIZE",
+    "SHR",
+    "GETPC",
+    "DELEGATECALL",
+    "MOD",
+    "ADDMOD",
+    "NUMBER",
+    "XOR",
+    "SLT",
+    "EXTCODECOPY",
+    "MULMOD",
+    "CREATE",
+    "SELFDESTRUCT",
+    "STATICCALL",
+    "RETURNDATACOPY",
+    "SGT",
+    "DIFFICULTY",
+    "SMOD",
+    "BYTE",
+    "SIGNEXTEND",
+    "CHAINID",
+    "SELFBALANCE",
+    "GASPRICE",
+    "EXTCODEHASH",
+    "SDIV",
+)
+
+
+def build_notebook_1009_misaligned_features(X_99: pd.DataFrame) -> pd.DataFrame:
+    """Replicate the 72/76 opcode column-name misalignment from 1009_best_features_SHAP.ipynb (cells 5-8)."""
+    if X_99.shape[1] != len(NOTEBOOK_1009_MISALIGNED_99_COLUMNS):
+        raise ValueError(
+            f"Expected {len(NOTEBOOK_1009_MISALIGNED_99_COLUMNS)} features, got {X_99.shape[1]}"
+        )
+    return pd.DataFrame(
+        X_99.to_numpy(copy=True),
+        index=X_99.index,
+        columns=list(NOTEBOOK_1009_MISALIGNED_99_COLUMNS),
+    )
+
+
+def run_e0_1009_notebook_bug_control(
+    X_99: pd.DataFrame,
+    y: np.ndarray,
+    tr_85: np.ndarray,
+    te_15: np.ndarray,
+) -> dict[str, Any]:
+    """Run the diagnostic bug-replication control for 1009_best_features_SHAP.ipynb."""
+    X_bug = build_notebook_1009_misaligned_features(X_99)
+    clf_1009_bug = lgb.LGBMClassifier(
+        boosting_type="gbdt",
+        objective="binary",
+        is_unbalance=True,
+        learning_rate=0.1,
+        n_estimators=140,
+        max_depth=15,
+        colsample_bytree=0.5,
+        reg_alpha=0.2,
+        reg_lambda=1.0,
+        random_state=42,
+        n_jobs=4,
+        importance_type="split",
+        verbose=-1,
+    )
+    return _eval_single_fit(
+        clf_1009_bug,
+        X_bug.iloc[tr_85][list(PAPER_47_FEATURES)],
+        y[tr_85],
+        X_bug.iloc[te_15][list(PAPER_47_FEATURES)],
+        y[te_15],
+        run_id="E0_1009_47feats_notebook_bug",
+        split_type="random_85_15_stratified",
+        seed=42,
+        fold="holdout_15pct",
+        notes="Diagnostic control replicating 72/76 opcode column-name misalignment in official 1009_best_features_SHAP.ipynb (cells 5-7)",
+    )
+
+
 def _deltas_vs_published(metrics: dict[str, Any]) -> dict[str, float]:
     return {
         "delta_Accuracy": float(metrics["accuracy"] - PAPER_PUBLISHED_E0_METRICS["accuracy"]),
@@ -150,6 +306,9 @@ def run_e0_reproduction(repo_root: Path) -> pd.DataFrame:
             notes="Exact code/1009_best_features_SHAP.ipynb config (47 feats, is_unbalance=True)",
         )
     )
+
+    # 1b. Diagnostic control replicating the 72/76 opcode column-name misalignment in 1009_best_features_SHAP.ipynb
+    rows.append(run_e0_1009_notebook_bug_control(X_99, y, tr_85, te_15))
 
     # 2. Same 47 features with is_unbalance=False
     clf_1009_no_unbal = lgb.LGBMClassifier(

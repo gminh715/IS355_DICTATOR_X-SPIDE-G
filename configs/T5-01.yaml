@@ -11,7 +11,7 @@ contracts:
 batch_sizes: [1, 10, 100, 1000]
 networks:
   - {name: anvil_pyevm, chain_id: 131277322940537, evm: Cancun}
-  - {name: sepolia, chain_id: 11155111, note: "EIP-8037 state/gas pricing active"}
+  - {name: sepolia, chain_id: 11155111, note: "Measured Sepolia live gas (3.47x-3.88x vs Cancun; fork attribution unverified)"}
   - {name: arbitrum-sepolia, chain_id: 421614}
 week4_cancun_estimates_gas:
   deploy: 1070000

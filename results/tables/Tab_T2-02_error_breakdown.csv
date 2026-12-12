@@ -1,8 +1,8 @@
 error_type,error_category,sampled_count,seed42_oof_total,mixed_cluster_total,s3_gate
-FP,benign_contract_with_payout_loop_motif,3,99,13,SKIPPED_NO_TIMESTAMPS
-FP,mixed_label_near_clone_cluster,2,99,13,SKIPPED_NO_TIMESTAMPS
-FP,acct_tx_asymmetry_mimicking_ponzi,6,99,13,SKIPPED_NO_TIMESTAMPS
-FP,high_unresolved_dynamic_jumps,1,99,13,SKIPPED_NO_TIMESTAMPS
-FN,atypical_ponzi_without_static_call_loop,9,202,38,SKIPPED_NO_TIMESTAMPS
-FN,low_activity_or_early_ponzi_tx_signal,1,202,38,SKIPPED_NO_TIMESTAMPS
-FN,mixed_label_near_clone_cluster,2,202,38,SKIPPED_NO_TIMESTAMPS
+FP,benign_contract_with_payout_loop_motif,3,99,13,COMPLETED
+FP,mixed_label_near_clone_cluster,2,99,13,COMPLETED
+FP,acct_tx_asymmetry_mimicking_ponzi,6,99,13,COMPLETED
+FP,high_unresolved_dynamic_jumps,1,99,13,COMPLETED
+FN,atypical_ponzi_without_static_call_loop,9,202,38,COMPLETED
+FN,low_activity_or_early_ponzi_tx_signal,1,202,38,COMPLETED
+FN,mixed_label_near_clone_cluster,2,202,38,COMPLETED

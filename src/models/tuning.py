@@ -1,4 +1,4 @@
-"""Leakage-free nested CV, Optuna tuning parity, and in-fold RFE pipeline."""
+"""Clone-aware in-fold nested CV, Optuna tuning parity, and in-fold RFE pipeline."""
 
 from __future__ import annotations
 

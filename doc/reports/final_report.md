@@ -3,9 +3,9 @@
 **Course:** IS355 – Blockchain Technology (`IS355.R11.CTTT.2`)
 **Institution:** University of Information Technology – VNU-HCM, Faculty of Information Systems
 **Group:** 4 – DICTATOR
-**Repository:** https://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G (Version: `1.0`)
+**Repository:** https://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G (Version: `2.0`, tag `v2.0-final`)
 
-**Companion Artifacts:** [LNCS Manuscript](../paper/main.tex) · [Traceability Matrix](traceability_matrix.md) · [Defense Q&A](defense_qa.md)
+**Companion Artifacts:** [LNCS Manuscript](../paper/main.tex) · [Deviation Log](../../results/DEVIATIONS.md) · [Traceability Matrix](traceability_matrix.md) · [Defense Q&A](defense_qa.md)
 
 | No. | Full Name | Student ID | Role | Primary Project Contributions |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@
 | 4 | Nguyễn Thiện Nhân | 23521084 | Member (`23521084@gm.uit.edu.vn`) | 25-fold ablations, Nadeau–Bengio & Holm stats, S1–S4 sensitivity, OOF SHAP & error audit |
 | 5 | Võ Minh Quân | 23521274 | Member (`23521274@gm.uit.edu.vn`) | Canonical JSON, IPFS CIDv1 + Git mirror, wallet signer and demo |
 
-> **Academic Integrity & Pre-Registration Disclosure:** All hypotheses, Minimum Detectable Effect thresholds ($\Delta\text{PR-AUC} \ge 0.02$), Holm–Bonferroni families, and on-chain gas/latency pass criteria were frozen in [doc/research/preregistration.md](../research/preregistration.md) before ML and on-chain experiments. Negative or constrained results—specifically `F-GSEM` failing MDE/significance (`E4c`, `E4d`), `S3` temporal holdout infeasibility due to missing `block_number`, Risk `R6` downgrade of PonziGuard `E6` to sanity check, and `D1` exceeding the 250,000-gas single-case ceiling—alongside testnet boundaries (`owner_type='eoa_demo_limit'`, `gasUsedForL1=0x0`, and measured Sepolia gas differences (fork attribution unverified)) are reported verbatim without post-hoc threshold modifications.
+> **Academic Integrity & Pre-Registration Disclosure:** All hypotheses, Minimum Detectable Effect thresholds ($\Delta\text{PR-AUC} \ge 0.02$), Holm–Bonferroni families, and on-chain gas/latency pass criteria were frozen in [doc/research/preregistration.md](../research/preregistration.md) before ML and on-chain experiments. Negative or constrained results—specifically `F-GSEM` failing MDE/significance (`E4c`, `E4d`), Risk `R6` downgrade of PonziGuard `E6` to sanity check, and `D1` exceeding the 250,000-gas single-case ceiling—alongside single-cut `S3` temporal holdout boundaries (`test_pos_rate = 29.73%`), testnet boundaries (`owner_type='eoa_demo_limit'`, `gasUsedForL1=0x0`, and measured Sepolia gas differences with fork attribution unverified) are reported verbatim without post-hoc threshold modifications.
 
 ---
 
@@ -23,7 +23,7 @@
 
 ### Version scope and contributions
 
-**Version 1.0.** The release contains clone-aware evaluation, representation comparisons, explainability and a multi-auditor risk-attestation application using the recorded datasets, frozen splits/models, ML results, gas/latency measurements and evidence. Source checks and release builds are separate from research measurements.
+**Version 2.0 (`v2.0-final`).** The release contains clone-aware evaluation, the X-SPIDE `E0` column-swap diagnostic control, full `block_number` recovery and `S3` 80/20 temporal holdout, representation comparisons, explainability, and a multi-auditor risk-attestation application using the recorded datasets, frozen splits/models, ML results, gas/latency measurements, and evidence. Source checks and release builds are separate from research measurements.
 
 The study makes three contributions within the recorded evidence:
 
@@ -35,9 +35,9 @@ The research areas are RQ1–RQ3. The five registered hypothesis IDs are **RQ1, 
 
 | Registered hypothesis | Recorded verdict | Evidence and interpretation |
 |---|---|---|
-| RQ1 | Inconclusive | The primary E0 unbalanced 47-feature holdout exceeds its F1 rejection bound; alternative reproductions pass tolerance. The random/grouped comparison is a separate sub-result; see [RQ1](rq1_reproduction.md). |
+| RQ1 | Inconclusive | Clean primary `E0` unbalanced 47-feature holdout (`F1 = 0.8340`) exceeds its `-0.03` F1 rejection bound; diagnostic control `E0_1009_47feats_notebook_bug` (`F1 = 0.8669`, `ROC-AUC = 0.9773`) isolates the gap to a `72/76` opcode column-name swap in X-SPIDE's notebook while alternative clean reproductions pass tolerance. The random/grouped comparison is a separate sub-result; see [RQ1](rq1_reproduction.md). |
 | RQ2a | Supported | E4b meets the registered improvement gate against E1. CFG additions retain their negative/non-significant findings; see [statistical results](../../results/stat_tests.csv). |
-| RQ2b | Inconclusive | The global top-5 CFG acceptance condition fails, while the registered top-10/parse-failure rejection condition is not met. S3 is unrun and E6 remains a sanity check; see [RQ2](rq2_results.md). |
+| RQ2b | Inconclusive | The global top-5 CFG acceptance condition fails (`rank 5–8`, mean `6.2`), while the registered top-10/parse-failure rejection condition is not met. `S3` 80/20 temporal holdout is completed (`E1 = 0.8451`, `E4c = 0.8646`; single cut, not rolling-origin CV) and `E6` remains a sanity check; see [RQ2](rq2_results.md). |
 | RQ3a | Supported | Support is scoped to the recorded invariants/tests and the 3 December confirmation: 61 tests, 250 fuzz traces, zero counterexamples; see the [recorded validation log](../../results/logs/week5_validation.json). |
 | RQ3b | Rejected | D3 N=100 exceeds the registered gas bound on Sepolia L1. Cancun/L2 success and D1.attest receipt latency are conditional sub-results; manual UI remains 1/5; see [RQ3](rq3_onchain.md). |
 
@@ -117,9 +117,9 @@ Auditing X-SPIDE commit `dcf6027c2bd1` (`[9]`), PonziGuard (`[10]`), and Blockch
 
 - **Bytecode Completeness (`DATA-01`):** `7,446` unique valid contracts (`880` Ponzi, `6,566` non-Ponzi, `0` label conflicts). Runtime hex achieved `100.0%` non-empty coverage (`|S_code| = |S_full| = 7,446`), clearing Risk `R1` (`> 400` Ponzis).
 - **Selection Bias in 8k Table (`Risk R2`):** Comparing kept `7,446` contracts against `516` dropped rows from `bytecode_opcode_8k.csv` shows significant distribution shifts (e.g., `lifetime` median `15.0` vs. `2.0` days, `KS = 0.1384`, `p = 1.58e-08`; `tx_out` median `0.0` vs. `1.0`, `KS = 0.2467`, `p = 2.50e-26`).
-- **CBOR & Clone Clustering (`DATA-02`, `DATA-03`, `DATA-04`):** Stripping Solidity CBOR trailers trimmed `6,417` contracts (`1,029` pre-`0.4.7` unaffected). Exact `keccak256` grouped contracts into `6,145` clusters (`225/880 = 25.57%` Ponzi in multi-groups; `10` mixed-label clusters). MinHash LSH (5-gram opcodes, $t=0.90$, `128` permutations) collapsed the corpus into `4,711` groups (max size `99`, `24` mixed-label clusters), uncovering that **`520/880` (`59.09%`) Ponzi contracts** share near-duplicate code.
+- **CBOR & Clone Clustering (`DATA-02`, `DATA-03`, `DATA-04`):** Stripping Solidity CBOR trailers trimmed `6,417` contracts (`1,029` pre-`0.4.7` unaffected). Exact `keccak256` grouped contracts into `6,145` clusters (`225/880 = 25.57%` Ponzi in multi-groups; `10` mixed-label clusters). MinHash LSH (5-gram opcodes, $t=0.90$, `128` permutations) collapsed the corpus into `4,711` groups (max size `99`, all `24/24` mixed-label clusters exported in `results/data_audit_summary.json`), uncovering that **`520/880` (`59.09%`) Ponzi contracts** share near-duplicate code.
 - **Cross-Dataset Overlap (`DATA-05`):** Blockchain@Unica overlapped `161/182` addresses; PonziGuard's `.bin` corpus overlapped X-SPIDE on `78/89` extracted Ponzi runtimes by near-clone cluster, leaving only `10` unique non-overlapping Ponzis (`+ 97` non-Ponzi = `107`), triggering Risk `R6` downgrade of `E6` to `SANITY_CHECK_ONLY`.
-- **Frozen Partitions:** `80` split JSONs are frozen (`25` `S_code_group_near`, `25` `S_code_group_exact`, `25` `S_code_random` for the matched-budget `S0` protocol comparison, and `5` `S_full_E0_random`). `S3` temporal holdout could not run because `block_number` is `100% <NA>` and BigQuery access was unavailable.
+- **Frozen Partitions & Deployment Blocks (`DATA-06`):** `80` CV split JSONs are frozen untouched (`25` `S_code_group_near`, `25` `S_code_group_exact`, `25` `S_code_random` for the matched-budget `S0` protocol comparison, and `5` `S_full_E0_random`), supplemented by `splits/S_code_temporal_holdout.json` (`100.0%` `block_number` coverage across `7,446/7,446` contracts via Etherscan API V2, blocks `49,880`–`10,311,201`, `100/100` Mainnet RPC cross-check match; `cutoff_block = 5,025,677`, `n_train = 5,956` [`437` Ponzi], `n_test = 1,490` [`443` Ponzi, `29.73%`]).
 
 ---
 
@@ -161,13 +161,15 @@ Three Vyper `0.4.3` contracts implement $k$-of-$n$ governance (`k=2` of `n=3`) w
 | Run / Configuration | Split Scheme & Protocol | Features | PR-AUC | ROC-AUC | F1 | P | R |
 |---|---|---|---|---|---|---|---|
 | Published X-SPIDE `[1]` | Paper 85/15 random | 47 | — | `0.9770` | `0.8670` | `0.8700` | `0.8640` |
+| `E0_1009_47feats_unbal` *(clean primary)* | 85/15 random (`seed=42`) | 47 | `0.9173` | `0.9772` | `0.8340` | `0.8504` | `0.8182` |
+| `E0_1009_47feats_notebook_bug` (`RQ1-E0-BUG`) | 85/15 random (72/76 col swap ctrl) | 47 | `0.9259` | `0.9773` | `0.8669` | `0.8702` | `0.8636` |
 | `E0` Random 5-fold (GridBest, `RQ1-01`) | `S_full` random 5-fold (`0.5` cutoff) | 99 | `0.9149` | `0.9768` | `0.8589` | `0.9158` | `0.8091` |
 | `E1_S0_random_5x5` (`RQ1-S0`, control) | `S_code_random` 5×5 Nested Optuna + $\tau^*$ | 99 | `0.9251 ± 0.0110` | `0.9785` | `0.8679 ± 0.0149` | `0.8858` | `0.8518` |
 | `E1_S1_group_exact` (`SENS-S1`) | `S_code` 5×5 `group_exact` Nested Optuna + $\tau^*$ | 99 | `0.9051 ± 0.0197` | `0.9730` | `0.8379 ± 0.0243` | `0.8777` | `0.8045` |
 | `E1` Main Grouped Baseline (`RQ1-02`) | `S_code` 5×5 `group_near` Nested Optuna + $\tau^*$ | 99 | `0.8767 ± 0.0254` | `0.9631` | `0.8118 ± 0.0275` | `0.8374` | `0.7909` |
 | `E2` In-Fold RFECV (`RQ1-04`) | `S_code` 5×5 `group_near` Nested Optuna + $\tau^*$ | `71.4 [39–99]` | `0.8768 ± 0.0237` | `0.9638` | `0.8095 ± 0.0264` | `0.8392` | `0.7848` |
 
-Matching the 5×5 nested Optuna budget and $\tau^*$ selection rule across `E1_S0_random_5x5` → `E1_S1_group_exact` → `E1` records a **-0.0484 PR-AUC** (`-0.0561 F1`) random-to-near difference (`-0.0201` random-to-exact + `-0.0283` exact-to-near, `RQ1-S0`). The paper-style `E0` (`GridSearch + 0.5`) to `E1_S0` random-protocol difference is `+0.0102` PR-AUC; the net `E0` → `E1` difference is `-0.0382` (`-0.0471 F1`, `RQ1-03`). Frozen `models/baseline_v1` (seed 42 fold 0, $\tau^* = 0.256746$) achieves `PR-AUC = 0.8956`, `F1 = 0.8222` (`MOD-01`).
+Replicating the `72/76` opcode column-name misalignment in X-SPIDE's `1009_best_features_SHAP.ipynb` (cells 5–7) reproduces published metrics to four decimals (`E0_1009_47feats_notebook_bug`: `F1 = 0.8669`, `ROC-AUC = 0.9773`, $\Delta\text{F1} = -0.0001$), isolating why clean `E0_1009_47feats_unbal` (`F1 = 0.8340`) deviates by `-0.0330` while retaining `RQ1 = Inconclusive`. Matching the 5×5 nested Optuna budget and $\tau^*$ selection rule across `E1_S0_random_5x5` → `E1_S1_group_exact` → `E1` records a **-0.0484 PR-AUC** (`-0.0561 F1`) random-to-near difference (`-0.0201` random-to-exact + `-0.0283` exact-to-near, `RQ1-S0`). The paper-style `E0` (`GridSearch + 0.5`) to `E1_S0` random-protocol difference is `+0.0102` PR-AUC; the net `E0` → `E1` difference is `-0.0382` (`-0.0471 F1`, `RQ1-03`). Frozen `models/baseline_v1` (seed 42 fold 0, $\tau^* = 0.256746$) achieves `PR-AUC = 0.8956`, `F1 = 0.8222` (`MOD-01`).
 
 ### 6.2 RQ2: Feature Ablations, Statistical Tests, Sensitivity & XAI
 
@@ -196,7 +198,11 @@ Matching the 5×5 nested Optuna budget and $\tau^*$ selection rule across `E1_S0
 
 ![PR Curves](../../figures/pr_curves.png) ![Delta PR-AUC CI](../../figures/delta_pr_auc_ci.png)
 
-- **Sensitivity & E6 Sanity Check:** Weakening grouping from `group_near` to `group_exact` (`S1`) under identical 5×5 nested tuning is associated with higher PR-AUC by `+0.0283` on `E1` (`0.9051`) and `+0.0261` on `E4c` (`0.9104`). Both `S2` (CBOR metadata recomputation, max $|\Delta| = 0.0032$) and `S4` (raw vs. normalized opcodes, max $|\Delta| = 0.0025$) show negligible sensitivity. External code-only `E6` on `107` non-overlapping PonziGuard contracts (`10` Ponzi / `97` non-Ponzi) yields `PR-AUC = 0.6169` (95% bootstrap CI `[0.3497, 0.8784]`, `F1 = 0.5882`, `TP=5, FP=2, TN=95, FN=5`, `RQ2-E6`).
+- **Sensitivity, `S3` Temporal Holdout & `E6` Sanity Check:** Weakening grouping from `group_near` to `group_exact` (`S1`) under identical 5×5 nested tuning is associated with higher PR-AUC by `+0.0283` on `E1` (`0.9051`) and `+0.0261` on `E4c` (`0.9104`). Both `S2` (CBOR metadata recomputation, max $|\Delta| = 0.0032$) and `S4` (raw vs. normalized opcodes, max $|\Delta| = 0.0025$) show negligible sensitivity. On the registered 80/20 `S3` temporal holdout (`SENS-S3`, `cutoff_block = 5,025,677`, `n_train = 5,956` [`437` Ponzi], `n_test = 1,490` [`443` Ponzi, `29.73%` base rate]; 1,000× stratified bootstrap 95% CI):
+  - `E1_S3_temporal`: `PR-AUC = 0.8451 [0.8170, 0.8745]` (`F1 = 0.5723 [0.5265, 0.6166]`, `ROC-AUC = 0.9222`); cross-time `group_near`-isolated (`n = 1,248`, `403` Ponzi, `32.29%`): `PR-AUC = 0.8334 [0.7996, 0.8676]`.
+  - `E4c_S3_temporal`: `PR-AUC = 0.8646 [0.8366, 0.8930]` (`F1 = 0.4610 [0.4133, 0.5066]`, `ROC-AUC = 0.9361`); `near_isolated`: `PR-AUC = 0.8536 [0.8202, 0.8868]`.
+  - `E4b_S3_temporal` *(appendix)*: `PR-AUC = 0.8655 [0.8405, 0.8903]` (`F1 = 0.5633 [0.5186, 0.6074]`, `ROC-AUC = 0.9328`); `near_isolated`: `PR-AUC = 0.8569 [0.8315, 0.8821]`.
+  - External code-only `E6` on `107` non-overlapping PonziGuard contracts (`10` Ponzi / `97` non-Ponzi) yields `PR-AUC = 0.6169` (95% bootstrap CI `[0.3497, 0.8784]`, `F1 = 0.5882`, `TP=5, FP=2, TN=95, FN=5`, `RQ2-E6`).
 - **XAI & Error Audit (`XAI-01`, `XAI-02`):** OOF TreeExplainer on seed-42 `E4c` shows `call_block_ratio` (`0.2796`), `n_loops_with_call` (`0.2205`), `unresolved_jump_ratio` (`0.1582`), and `n_blocks_with_call` (`0.1493`) are actively weighted by the model (`has_loop_with_call` mean SHAP `+0.3906` when present vs. `-0.0424` when absent), though `has_loop_with_call` is a static `CALL`-in-SCC heuristic rather than proof of a Ponzi payout loop. Error breakdown yields `TP=678, FP=99, TN=6467, FN=202`, with FPs linked to transaction-asymmetry mimics, legitimate distributor loops (`xspide_06872`), and mixed-label near-clone clusters (`13` FPs, `38` FNs).
 
 #### Post-Hoc Multi-Family Robustness Audit (`MBL-01`–`MBL-04`)
@@ -247,7 +253,7 @@ Manual wallet evidence covers **1/5** planned flows. Interactive React/Starlette
 | `D3` `MerkleBatch` (`N=1,000`, `/case`) | `414.82` | — | `$0.000686` | `$0.0212` | **PASS** (`<= 10,000`) |
 
 - **Receipt Inclusion Latency (`RQ3-04`, $n=30$ sequential `D1.attest` transactions):** Sepolia confirms in median `10.560 s` (`p95 = 11.699 s`, **`1.00 block`**, **PASS** `<= 2` blocks); Arbitrum Sepolia confirms in median **`1.212 s`** (`p95 = 1.756 s`, `4.0 L2 blocks`, `$0.016593` `D1` / `$0.000142/case` `D3` testnet reference only since `gasUsedForL1 = 0x0`).
-- **Live Security Proofs & E2E DApp (`RQ3-05`):** All `5/5` Sepolia `T1`/`T6` exploit attempts reverted (`status=0`, e.g., owner attempting `attest` tx `0x686750805433...`), `T8` `verify_evidence` passes exact canonical JSON (`True`) and rejects 1-byte mutation (`False`), and live Sepolia `T13` confirmed post-creation Sybil rejection (`"Auditor added after case creation"`, tx `0x56d73080cfed...`) plus permissionless `revoke_removed_auditor_vote` (`63,402` gas, tx `0xcdf735c325aa...`). Recorded manual evidence covers one wallet flow (1/5 planned), with for `xspide_00439` (recorded `demo/screenshots/` capture; screenshots are not included in this checkout).
+- **Live Security Proofs & E2E DApp (`RQ3-05`):** All `5/5` Sepolia `T1`/`T6` exploit attempts reverted (`status=0`, e.g., owner attempting `attest` tx `0x686750805433...`), `T8` `verify_evidence` passes exact canonical JSON (`True`) and rejects 1-byte mutation (`False`), and live Sepolia `T13` confirmed post-creation Sybil rejection (`"Auditor added after case creation"`, tx `0x56d73080cfed...`) plus permissionless `revoke_removed_auditor_vote` (`63,402` gas, tx `0xcdf735c325aa...`). Recorded manual evidence covers one wallet flow (1/5 planned) for `xspide_00439`, logged in `results/raw/T6-01_e2e.csv` (`T6-01`).
 
 ![Gas Scaling: Cancun PyEVM 1.0 and measured Sepolia](../../figures/gas_vs_batch.png)
 
@@ -265,7 +271,7 @@ Manual wallet evidence covers **1/5** planned flows. Interactive React/Starlette
 - **Protocol and Attribution Limits:** Random/exact/near comparisons produce OOF predictions on the same corpus per seed with different training contexts. Approximate LSH retrieval and connected components do not establish exhaustive clone detection. The post-hoc audit covers four tested families, with exact-grouped baseline results for LightGBM only. Neither SHAP stability nor mixed-label clustering verifies labels or causal behavior.
 - **Mixed-Label Clone Clusters:** `10` exact-clone and `24` near-clone groups contain both Ponzi and non-Ponzi labels (`13` FPs and `38` FNs in seed-42 `E4c`), identifying candidates for independent label auditing. Jaccard is computed over opcode-shingle sets and connected components may link pairs transitively; it is not a bound on bytecode variation. Label errors and post-deployment behavioral differences remain possible explanations that the current audit has not resolved.
 - **Construct & Governance Limits:** Linear-sweep static disassembly lacks symbolic path resolution (`7.06%` high unresolved-jump rate); multi-component complexity uses $M_C = |E_C|-|V_C|+2P \ge 1$. On-chain, `T13` prevents mid-case threshold drops, post-creation Sybil injection, tie precedence bias, and stale open-case votes in bytecode; remaining risks include >=k auditor compromise/collusion, RPC trust/availability, loss of IPFS/Git JSON or Merkle data, removal-driven participation disruption, and testnet EOA ownership (`owner_type='eoa_demo_limit'`) for *future* cases, which production deployments must replace with a Safe multisig + timelock. Testnet accounting also differs from mainnet via measured Sepolia gas differences (fork attribution unverified) and zero testnet L1 fee calldata (`Arbitrum Sepolia`).
-- **Temporal & External Scope:** S3 was not run because recorded creation-block coverage is 0/7,446 (0%); collecting timestamps and temporal testing are outside this version. Temporal generalization to modern proxy/upgradeable Ponzi designs remains unverified. The `bytecode_opcode_8k.csv` filtering boundary has the recorded `Risk R2` shift, and `E6` contains only `10` independent Ponzis (`Risk R6`).
+- **Temporal & External Scope:** `S3` evaluates a single 80/20 deployment-block holdout (`cutoff_block = 5,025,677`, higher test base rate `29.73%` vs `11.82%`, `242/1,490` cross-time near-clones; `near_isolated` `E1 = 0.8334`, `E4c = 0.8536`) rather than multi-origin rolling-origin CV. Temporal generalization to modern proxy/upgradeable Ponzi designs remains unverified. The `bytecode_opcode_8k.csv` filtering boundary has the recorded `Risk R2` shift, and `E6` contains only `10` independent Ponzis (`Risk R6`).
 
 ---
 
@@ -277,11 +283,11 @@ The corpus audit supports clone-aware protocol comparisons, with an observed ran
 
 ## 8. Limitations & Future Work
 
-The following evidence gaps limit version 1.0 and define possible research or deployment extensions.
+The following evidence gaps limit version 2.0 (`v2.0-final`) and define possible research or deployment extensions.
 
 | Evidence limit | Possible extension outside the current version |
 |---|---|
-| Creation-block coverage is 0/7,446; S3 was not run | Recover creation timestamps/blocks, creator/factory provenance, or reconcile Etherscan–BigQuery–Blockscout; conduct P4/P4a, rolling-origin, temporal, or PA2 leave-cluster-out evaluation |
+| `S3` evaluates a single 80/20 deployment-block cut (`cutoff_block = 5,025,677`) rather than rolling-origin CV | Conduct multi-origin rolling temporal (`P4`/`P4a`) or leave-cluster-out evaluation with creator/factory provenance |
 | Grouping uses one recorded Jaccard setting and approximate LSH retrieval | Sweep 0.80/0.85/0.90/0.95, measure residual similarity, construct a common test set T*, or perform cluster bootstrap for a stronger attribution analysis |
 | P2 baseline coverage is LightGBM-only | Add exact-grouped XGBoost/Random Forest/MLP runs or expand/retrain the model matrix |
 | Mixed-label groups have no independent label audit; E6 has 10 Ponzi and remains sanity-only | Audit labels independently, estimate Cohen's kappa, or collect a broader external corpus |

@@ -11,6 +11,8 @@ data/processed/
 # Local draft backups & course deliverables
 backup/
 lab/
+# Lecturer feedback PDFs (kept locally; excluded from git commits & release packages)
+doc/comments/
 
 # Python / pytest / notebooks
 __pycache__/

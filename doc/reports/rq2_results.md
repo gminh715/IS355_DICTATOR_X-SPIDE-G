@@ -1,6 +1,6 @@
 # RQ2 Results — Static Bytecode Feature Engineering, Statistical Evaluation, Sensitivity Analysis, and Explainability
 
-**Version:** 1.0
+**Version:** 2.0 (`v2.0-final`)
 **Scope:** `E1`–`E4d` main comparison, pre-registered Holm-Bonferroni hypothesis tests, `S0`–`S4` sensitivity checks, conditional `E6` PonziGuard sanity check, feature extraction benchmarking, OOF SHAP explainability, and manual FP/FN error analysis
 **Benchmark Dataset:** `S_code` (`|S_code| = 7,446` deployed contracts: `880` Ponzi [11.82%], `6,566` Non-Ponzi [88.18%])
 **Evaluation Protocol:** 5-repeat × 5-fold `StratifiedGroupKFold` (`group_near`, 4,711 clusters; seeds `42..46`), 30-trial inner Optuna TPE tuning (3-fold inner `StratifiedGroupKFold`) per outer fold, LightGBM, OOF `F1`-maximizing threshold `tau*` (primary metric: `PR-AUC`, MDE `ΔPR-AUC >= 0.02`, Nadeau–Bengio corrected resampled t-test + Wilcoxon signed-rank + Holm–Bonferroni over 8 pre-registered comparisons per `doc/research/preregistration.md`).
@@ -17,7 +17,8 @@
    - However, adding `F-GSEM` to `E1` (`E4c`: `PR-AUC = 0.8842 ± 0.0237`, `Δ = +0.0075`) still does **not** achieve statistical significance under Nadeau–Bengio (`95% NB CI [-0.0029, +0.0179]`, `NB p = 0.1509`, `p_Holm,NB = 0.6036`) and falls short of the pre-registered MDE (`0.02`). Furthermore, `E4c` trails `E4b` (`Δ = -0.0152`, `95% NB CI [-0.0275, -0.0030]`, `p_Holm,NB = 0.0853`, **Inconclusive** relative to `E4b`), and combining `F-GSEM` on top of `99 + F-BIGRAM` (`E4d`: `PR-AUC = 0.9011 ± 0.0191`) yields virtually no marginal gain over `E4b` (`Δ = +0.0017`, `95% NB CI [-0.0091, +0.0125]`, **No Significant Difference**).
 3. **Methodology & Robustness (`S0`–`S4`, `R4`, `R6`):**
    - Under an identical 5×5 nested Optuna + $\tau^*$ protocol (`S0` + `S1`), random splitting (`E1_S0_random_5x5`: `0.9251 ± 0.0110`) inflates `PR-AUC` by `+0.0484` over `group_near` (`0.8767`), decomposing into `+0.0201` exact-clone leakage (`E1_S0 -> E1_S1_group_exact`) and `+0.0283` near-clone leakage (`E1_S1 -> E1`; `E4c_S1`: `0.9104` vs `0.8842`, `+0.0261`).
-   - Results are invariant to CBOR metadata stripping (`S2`, `|ΔPR-AUC| <= 0.0032`, all `NB p >= 0.53`) and normalized vs raw mnemonics (`S4`, `|ΔPR-AUC| <= 0.0025`, all `NB p >= 0.59`). `S3` (temporal holdout) is documented as N/A because `block_number` is absent and BigQuery credentials are unavailable locally.
+   - Results are invariant to CBOR metadata stripping (`S2`, `|ΔPR-AUC| <= 0.0032`, all `NB p >= 0.53`) and normalized vs raw mnemonics (`S4`, `|ΔPR-AUC| <= 0.0025`, all `NB p >= 0.59`).
+   - On the registered `S3` 80/20 deployment-block temporal holdout (`100.0%` coverage across `7,446/7,446` contracts via Etherscan API V2; `cutoff_block = 5,025,677`, `n_train = 5,956` [`437` Ponzi], `n_test = 1,490` [`443` Ponzi, `29.73%`]), `E1` attains `PR-AUC = 0.8451 [0.8170, 0.8745]`, `E4c` attains `0.8646 [0.8366, 0.8930]`, and `E4b` attains `0.8655 [0.8405, 0.8903]` (`near-isolated` `n = 1,248` [`403` Ponzi]: `0.8334`, `0.8536`, `0.8569`).
    - GSEM static CFG resolution is healthy (`unresolved_jump_ratio`: median `0.1918`, mean `0.2498`, `526 / 7,446 = 7.06% > 0.50`), so Risk `R4` (`> 0.50` in `> 30%`) is **not** triggered. End-to-end bytecode feature extraction succeeds with `0` errors across all `7,446` contracts (median `13.885 ms/contract`, `p95 = 50.839 ms`, total `136.94 s`).
    - On external PonziGuard contracts (`E6`), Risk `R6` is triggered (`10` unique non-overlapping Ponzi hashes `< 30`), yielding a wide-CI sanity check of `PR-AUC = 0.6169 [0.3497, 0.8784]`, `F1 = 0.5882 [0.2857, 0.8240]` (`TP=5, FP=2, TN=95, FN=5`).
 
@@ -88,9 +89,24 @@ Statistical inference uses the **Nadeau–Bengio (1999/2003) corrected resampled
 | `S2_cbor_metadata` | `E1_S2_cbor_stripped` | `E1` | `True` | `0.8792 ± 0.0258` | `0.8767` | `+0.0024` | `0.8096` | `-0.0022` | `0.5360` | 76 opcodes recomputed from stripped bytecode match raw CSV baseline |
 | `S2_cbor_metadata` | `E4c_S2_raw_cbor` | `E4c` | `True` | `0.8811 ± 0.0251` | `0.8842` | `-0.0032` | `0.8180` | `+0.0036` | `0.5414` | `F-GSEM` on raw vs stripped bytecode shows negligible difference |
 | `S2_cbor_metadata` | `E4c_S2_cbor_stripped` | `E4c` | `True` | `0.8851 ± 0.0266` | `0.8842` | `+0.0009` | `0.8189` | `+0.0045` | `0.8375` | Full CBOR-stripped pipeline preserves `E4c` performance |
-| `S3_temporal_holdout` | `N/A` | `E1/E4c` | `False` | `—` | `—` | `—` | `—` | `—` | `—` | **Not run:** `block_number` is 100% `<NA>` in X-SPIDE archives and the recorded local audit has `bq_available=False` |
+| `S3_temporal_holdout` | `E1_S3_temporal` | `E1` | `False` | `0.8451 [0.8170, 0.8745]` | `0.8767` | `-0.0317` | `0.5723` | `-0.2395` | `unpaired` | Registered 80/20 temporal holdout (`cutoff=5,025,677`, `n_test=1,490`, `29.73%` Ponzi; `near_isolated=0.8334`) |
+| `S3_temporal_holdout` | `E4c_S3_temporal` | `E4c` | `False` | `0.8646 [0.8366, 0.8930]` | `0.8842` | `-0.0197` | `0.4610` | `-0.3534` | `unpaired` | Registered 80/20 temporal holdout (`cutoff=5,025,677`, `n_test=1,490`, `29.73%` Ponzi; `near_isolated=0.8536`) |
+| `S3_temporal_holdout` | `E4b_S3_temporal` | `E4b` | `False` | `0.8655 [0.8405, 0.8903]` | `0.8995` | `-0.0339` | `0.5633` | `-0.2630` | `unpaired` | Appendix temporal holdout (`cutoff=5,025,677`, `n_test=1,490`, `29.73%` Ponzi; `near_isolated=0.8569`) |
 | `S4_mnemonic_norm` | `E4b_S4_raw_opcodes` | `E4b` | `True` | `0.8969 ± 0.0217` | `0.8995` | `-0.0025` | `0.8226` | `-0.0037` | `0.5906` | Normalized opcodes slightly outperform raw (`+0.0025`, n.s.) |
 | `S4_mnemonic_norm` | `E4c_S4_raw_opcodes` | `E4c` | `True` | `0.8843 ± 0.0247` | `0.8842` | `+0.0000` | `0.8216` | `+0.0072` | `0.9920` | Opcode PageRank in `F-GSEM` is insensitive to family normalization |
+
+#### 4.1.1 `S3` Temporal Holdout & Cross-Time Clone Diagnostics (`results/S3_temporal_holdout.csv`)
+
+Using deployment `block_number` (`7,446/7,446 = 100.0%` coverage via Etherscan API V2; `100/100` Mainnet RPC cross-check match), `splits/S_code_temporal_holdout.json` splits chronologically at `cutoff_block = 5,025,677` (`n_train = 5,956` [`437` Ponzi, `7.34%`, blocks `49,880`–`5,025,640`]; `n_test = 1,490` [`443` Ponzi, `29.73%`, blocks `5,025,677`–`10,311,201`]). In the test window, `242/1,490` contracts (`40` Ponzi) share `group_near` with pre-cutoff training contracts; excluding them defines the `temporal_near_isolated` subset (`n_test = 1,248`, `403` Ponzi, `32.29%`). Each model uses 30 inner Optuna TPE trials over 3-fold `StratifiedGroupKFold(groups=group_near)` inside `train`, inner OOF `tau*`, and 1,000-resample stratified bootstrap 95% CIs (`seed = 42`):
+
+| Experiment | Subset | `n_test` (`pos`, rate) | `PR-AUC` [95% Boot CI] | `F1` [95% Boot CI] | `P` | `R` | `ROC-AUC` | `R@P>=0.9` |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| `E1_S3_temporal` | `temporal_full` | `1,490` (`443`, `29.73%`) | `0.8451 [0.8170, 0.8745]` | `0.5723 [0.5265, 0.6166]` | `0.9200` | `0.4153` | `0.9222` | `0.5418` |
+| `E1_S3_temporal_near_isolated` | `near_isolated` | `1,248` (`403`, `32.29%`) | `0.8334 [0.7996, 0.8676]` | `0.5333 [0.4790, 0.5822]` | `0.9102` | `0.3772` | `0.9127` | `0.5012` |
+| `E4c_S3_temporal` | `temporal_full` | `1,490` (`443`, `29.73%`) | `0.8646 [0.8366, 0.8930]` | `0.4610 [0.4133, 0.5066]` | `0.9252` | `0.3070` | `0.9361` | `0.5982` |
+| `E4c_S3_temporal_near_isolated` | `near_isolated` | `1,248` (`403`, `32.29%`) | `0.8536 [0.8202, 0.8868]` | `0.4023 [0.3473, 0.4578]` | `0.9123` | `0.2581` | `0.9287` | `0.5385` |
+| `E4b_S3_temporal` *(appendix)* | `temporal_full` | `1,490` (`443`, `29.73%`) | `0.8655 [0.8405, 0.8903]` | `0.5633 [0.5186, 0.6074]` | `0.9418` | `0.4018` | `0.9328` | `0.5169` |
+| `E4b_S3_temporal_near_isolated` | `near_isolated` | `1,248` (`403`, `32.29%`) | `0.8569 [0.8315, 0.8821]` | `0.5224 [0.4664, 0.5704]` | `0.9359` | `0.3623` | `0.9189` | `0.4516` |
 
 ### 4.2 Feature Extraction Latency & Risk `R4` Audit (`results/feature_extraction_cost.csv`)
 

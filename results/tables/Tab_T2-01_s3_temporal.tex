@@ -1,0 +1,16 @@
+\begin{table}
+\caption{T2-01 S3: 80/20 deployment-block temporal holdout (cutoff block 5,025,677; 100\% block coverage) and cross-time near-clone-isolated diagnostic (excludes 242 test contracts sharing group_near with pre-cutoff train) with 1,000x stratified bootstrap 95\% CIs.}
+\label{tab:Tab_T2-01_s3_temporal}
+\begin{tabular}{lllrrrrrlrlrrrrr}
+\toprule
+experiment & base\_config & evaluation\_subset & n\_train & n\_test & test\_pos & test\_pos\_rate & PR\_AUC & PR\_AUC\_boot\_ci95 & F1 & F1\_boot\_ci95 & P & R & ROC\_AUC & Recall\_at\_P90 & Delta\_PR\_AUC\_vs\_group\_near\_unpaired \\
+\midrule
+E1_S3_temporal & E1 & temporal_full & 5956 & 1490 & 443 & 0.2973 & 0.8451 & [0.8170, 0.8745] & 0.5723 & [0.5265, 0.6166] & 0.92 & 0.4153 & 0.9222 & 0.5418 & -0.03165 \\
+E1_S3_temporal_near_isolated & E1 & temporal_near_isolated & 5956 & 1248 & 403 & 0.3229 & 0.8334 & [0.7996, 0.8676] & 0.5333 & [0.4790, 0.5822] & 0.9102 & 0.3772 & 0.9127 & 0.5012 & -0.04333 \\
+E4c_S3_temporal & E4c & temporal_full & 5956 & 1490 & 443 & 0.2973 & 0.8646 & [0.8366, 0.8930] & 0.461 & [0.4133, 0.5066] & 0.9252 & 0.307 & 0.9361 & 0.5982 & -0.01966 \\
+E4c_S3_temporal_near_isolated & E4c & temporal_near_isolated & 5956 & 1248 & 403 & 0.3229 & 0.8536 & [0.8202, 0.8868] & 0.4023 & [0.3473, 0.4578] & 0.9123 & 0.2581 & 0.9287 & 0.5385 & -0.03063 \\
+E4b_S3_temporal & E4b & temporal_full & 5956 & 1490 & 443 & 0.2973 & 0.8655 & [0.8405, 0.8903] & 0.5633 & [0.5186, 0.6074] & 0.9418 & 0.4018 & 0.9328 & 0.5169 & -0.03393 \\
+E4b_S3_temporal_near_isolated & E4b & temporal_near_isolated & 5956 & 1248 & 403 & 0.3229 & 0.8569 & [0.8315, 0.8821] & 0.5224 & [0.4664, 0.5704] & 0.9359 & 0.3623 & 0.9189 & 0.4516 & -0.04256 \\
+\bottomrule
+\end{tabular}
+\end{table}

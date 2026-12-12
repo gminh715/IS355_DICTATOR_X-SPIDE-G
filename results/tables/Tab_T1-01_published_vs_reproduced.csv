@@ -1,6 +1,7 @@
 run_or_paper,split,n_runs,n_features,pr_auc_mean_sd,f1_mean_sd,roc_auc_mean_sd,delta_f1_vs_paper,delta_roc_auc_vs_paper,within_0.02_tol
 "Published X-SPIDE (Pennella et al., 2025)",random_85_15 (paper),1,47,--,0.867,0.977,0.0,0.0,Reference
 E0_1009_47feats_unbal,random_85_15_stratified,1,47,0.9173,0.8340,0.9772,-0.033,0.0002,Fail (F1)
+E0_1009_47feats_notebook_bug,random_85_15_stratified,1,47,0.9259,0.8669,0.9773,-0.0001,0.0003,Pass (diagnostic bug control)
 E0_1009_47feats_default,random_85_15_stratified,1,47,0.9204,0.8583,0.9808,-0.0087,0.0038,Pass
 E0_2710_43feats,random_85_15_stratified,1,43,0.9214,0.8525,0.9806,-0.0145,0.0036,Pass
 E0_gridsearch10cv_99feats,random_85_15_stratified,1,99,0.9224,0.8421,0.9736,-0.0249,-0.0034,Fail (F1)

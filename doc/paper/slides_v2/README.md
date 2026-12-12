@@ -1,26 +1,23 @@
-# X-SPIDE-G Week 5 slides, revision 2
+# X-SPIDE-G 2.0 Official Slides (`slides_v2`)
 
 Open [the editable deck](X-SPIDE-G_Slides_v2.pptx) or [the presentation PDF](X-SPIDE-G_Slides_v2.pdf).
 
-The deck has **16 main slides** for a suggested **12-minute talk**, followed by **17 appendix slides**. It follows the Part 5 sequence of the Week 5 requirements. Headings use Trebuchet MS and body text uses Calibri, with the navy/blue palette, light panels and academic cover treatment of the supplied SeRel-LightFM PDF. The two institutional marks come from that reference's cover. Tables, text and the workflow remain editable; the eight result figures embed the canonical PNGs unchanged.
+The deck has **16 main slides** for a suggested **12-minute talk**, followed by **17 appendix slides**. It follows the Part 5 sequence of the Week 5 requirements and serves as the sole official deck for release `v2.0-final`. Headings use Trebuchet MS and body text uses Calibri, with the navy/blue palette, light panels and academic cover treatment of the supplied SeRel-LightFM PDF. Tables, text and the workflow remain editable; the eight result figures embed the canonical PNGs unchanged.
 
-The research evidence comes from **`v1.0-report`, commit `d3e3523`**. This is a slide revision, not a new experiment release. The original slide deck, research results, paper and Git tags remain unchanged. The audited deck corrects **RQ1 to Rejected**: the primary E0 F1 gap is 0.033, above the original Week 4 rejection threshold of 0.03. The frozen paper still says Inconclusive; alternative E0 settings do not replace the primary reproduction. The deck therefore reports two Supported, one Inconclusive and two Rejected hypotheses.
+The `v2.0-final` build synchronizes **RQ1 = `Inconclusive`** with `doc/paper/main.tex` after isolating X-SPIDE's `-0.033` primary F1 gap to the 72/76 opcode column-name swap in `1009_best_features_SHAP.ipynb` (`E0_1009_47feats_notebook_bug`: `F1 = 0.8669`, `ROC-AUC = 0.9773`), incorporates the completed **`S3` temporal holdout** (`100%` creation-block coverage, `E1 PR-AUC = 0.8451`, `E4c PR-AUC = 0.8646`), exports all `24/24` mixed-label near-clone groups, drops unverified `EIP-8037` causal attribution, and links directly to the dated [results/DEVIATIONS.md](../../../results/DEVIATIONS.md). The deck therefore reports two Supported (`RQ2a`, `RQ3a`), two Inconclusive (`RQ1`, `RQ2b`) and one Rejected (`RQ3b`) hypotheses.
 
-The audit also adds an actual T6 result table, separates heterogeneous backend checks from the registered independent UI/batch targets, restores cold/warm gas operations, and adds full T1 metrics (PR-AUC, F1 and positive recall with mean/SD/95% CI), T2 sensitivity and canonical functional groups. A proposed documentation schedule is clearly distinguished from completed work.
-
-**Remaining source gaps:** feedback priorities, deviation decision dates and milestone completion dates are unrecorded in the supplied sources. A dated `results/DEVIATIONS.md` is still absent. S3 is unrun, manual UI is 1/5 planned and the batch records are heterogeneous; these are not repaired by reformatting slides. E6 is a registered sanity-only screen. The deck discloses these limits and does not claim complete Week 5 compliance for the underlying project records.
+**Remaining boundaries:** no separate Week 4 lecturer feedback file was archived (tracked via `4_DICTATOR_IS355_Week4.docx`); `S3` is a single 80/20 deployment-block cut rather than multi-origin rolling CV; manual UI remains `1/5` planned and `T6-02` batch records span heterogeneous environments; `E6` remains a registered sanity-only screen (`10` unseen Ponzi); and `D3` batch-accumulation latency remains unmeasured.
 
 ## Rebuild
 
-Run `scripts/build_slides_v2.cjs` from the repository with Node.js and PptxGenJS available. `SLIDES_NODE_MODULES` may point to a directory containing `pptxgenjs`; `SLIDES_THEME_HELPER` may point to the PPTX skill's `scripts/apply_theme.js` with that module directory also on `NODE_PATH`.
+Run `scripts/build_slides_v2.cjs` from the repository root with Node.js and `pptxgenjs` available (`SLIDES_NODE_MODULES`, global/local Node modules, or `build/tools/slides-deps/node_modules`):
 
 ```powershell
 node scripts/build_slides_v2.cjs
-.\.venv\Scripts\python.exe -B scripts/export_slides.py --input doc/paper/slides_v2/X-SPIDE-G_Slides_v2.pptx --pdf doc/paper/slides_v2/X-SPIDE-G_Slides_v2.pdf --images build/slides-v2/render
+.\.venv\Scripts\python.exe -B scripts/verify_slides_v2.py
+.\.venv\Scripts\python.exe -B scripts/export_slides.py --input doc/paper/slides_v2/X-SPIDE-G_Slides_v2.pptx --pdf doc/paper/slides_v2/X-SPIDE-G_Slides_v2.pdf --images build/release/2.0/render/slides
 ```
 
-Export uses Microsoft PowerPoint read-only with macros disabled. Rebuilding replaces only revision 2 outputs and does not fit models or send transactions. The builder checks that tracked results, configurations, contracts and implementation still match the research tag.
+Export uses Microsoft PowerPoint read-only with macros disabled. Rebuilding updates `slides_v2` outputs and does not fit models or send transactions.
 
-Run `python scripts/verify_slides_v2.py` to compare generated PPTX tables and key numbers with canonical evidence, check slide structure and verify all eight embedded result figures. [AUDIT_v2.json](AUDIT_v2.json) records those checks and the remaining source gaps. Office schema, native PowerPoint text-fit and rendered-page inspections complement the data checks.
-
-[RESULTS_MANIFEST_v2.csv](RESULTS_MANIFEST_v2.csv) preserves every original manifest field and adds the v2 slide map. [BUILD_RECEIPT_v2.json](BUILD_RECEIPT_v2.json) records the evidence commit, source hashes, slide plan and suggested presentation durations. Native export and validation records live under `build/slides-v2/`.
+`verify_slides_v2.py` compares generated PPTX tables and key numbers with canonical evidence, checks slide structure and verifies all eight embedded result figures. [AUDIT_v2.json](AUDIT_v2.json) records those checks and remaining boundaries. [RESULTS_MANIFEST_v2.csv](RESULTS_MANIFEST_v2.csv) preserves all 32 canonical manifest fields and adds the `v2` slide positions. [BUILD_RECEIPT_v2.json](BUILD_RECEIPT_v2.json) records the release tag, evidence commit, source hashes, slide plan and suggested presentation durations.

@@ -11,8 +11,8 @@ endif
 help:
 	@echo "X-SPIDE-G Reproducibility Targets:"
 	@echo "  make install           Install pinned dependencies from requirements.txt"
-	@echo "  make results           Regenerate all version 1.0 paper/slide tables & figures from results/raw/"
-	@echo "  make validate-results  Validate all 31 RESULTS_MANIFEST.csv entries"
+	@echo "  make results           Regenerate all paper/slide tables & figures from results/raw/"
+	@echo "  make validate-results  Validate all RESULTS_MANIFEST.csv entries"
 	@echo "  make verify            Research checks: E1 refit, fresh local E5 gas, contract/evidence tests; may bootstrap data"
 	@echo "  make clean-clone-e1    Bootstrap raw data (if absent), rebuild Phase 1, verify E1 + contract tests"
 	@echo "  make test              Run full pytest suite"

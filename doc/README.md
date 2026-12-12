@@ -1,4 +1,4 @@
-# X-SPIDE-G 1.0 documentation
+# X-SPIDE-G 2.0 documentation
 
 | Purpose | Document |
 |---|---|
@@ -18,6 +18,7 @@
 - [Claim–evidence matrix](research/CLAIM_EVIDENCE.md)
 - [Validation status](research/validation.md)
 - [Limitations and protocol deviations](research/limitations.md)
+- [Deviation log and Part 0 governance record](../results/DEVIATIONS.md)
 
 ## Results
 
@@ -29,4 +30,4 @@
 - [Traceability matrix](reports/traceability_matrix.md)
 - [Defense Q&A](reports/defense_qa.md)
 
-Run commands from the repository root. Scientific outputs live in `results/`, `figures/`, `models/` and `evidence/`; generated release files live in `build/release/1.0/`. Check local links and manuscript assets with `python -B scripts/check_documentation.py`.
+Run commands from the repository root. Scientific outputs live in `results/`, `figures/`, `models/` and `evidence/`; generated release files live in `build/release/2.0/`. Check local links and manuscript assets with `python -B scripts/check_documentation.py`.

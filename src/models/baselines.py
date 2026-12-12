@@ -1,4 +1,4 @@
-"""Multi-family baseline model registry and leakage-free preprocessing for X-SPIDE-G.
+"""Multi-family baseline model registry and in-fold preprocessing for X-SPIDE-G.
 
 Supports four distinct tabular model families under identical 30-trial Optuna TPE
 tuning budgets inside nested cross-validation:
@@ -68,7 +68,7 @@ def _import_xgboost() -> Any:
 
 
 class ClippedYeoJohnsonScaler(BaseEstimator, TransformerMixin):
-    """Leakage-free Yeo-Johnson power transform + standardization with output clipping.
+    """In-fold Yeo-Johnson power transform + standardization with output clipping.
 
     Designed for heavy-tailed Ethereum account features (e.g., ``balance``, ``tx_in``,
     ``tx_out``, ``lifetime``). Fits strictly on each training slice and clips
@@ -492,7 +492,7 @@ def build_classifier_for_family(
 
 
 def get_default_pre_steps(model_family: str) -> tuple[tuple[str, Any], ...]:
-    """Return mandatory leakage-free preprocessing steps required by ``model_family``."""
+    """Return mandatory in-fold preprocessing steps required by ``model_family``."""
     family = normalize_model_family(model_family)
     if family == "mlp":
         return (("scale_yj", ClippedYeoJohnsonScaler(clip_value=10.0, standardize=True)),)

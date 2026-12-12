@@ -1,4 +1,4 @@
-"""Build the LNCS PDF and the single version 1.0 hand-in archive from frozen sources."""
+"""Build the LNCS PDF and the single version 2.0 hand-in archive from current sources."""
 from __future__ import annotations
 
 import argparse
@@ -21,9 +21,9 @@ except ImportError:
     from submission_provenance import capture_source, paper_inputs, sha256, validate_paper, validate_slide_export, validate_visual_review
 
 ROOT = Path(__file__).resolve().parents[1]
-FINAL = ROOT / "build/release/1.0"
+FINAL = ROOT / "build/release/2.0"
 PAPER = FINAL / "report"
-STEM = "X-SPIDE-G-1.0"
+STEM = "X-SPIDE-G-2.0"
 
 
 def package(commit: str, slides_receipt: Path, visual_review: Path) -> Path:
@@ -36,6 +36,13 @@ def package(commit: str, slides_receipt: Path, visual_review: Path) -> Path:
     shutil.copy2(ROOT / "doc/paper/README.md", PAPER / "README.md")
     slides = FINAL / f"{STEM}_Slides.pptx"
     slide_pdf = FINAL / f"{STEM}_Slides.pdf"
+    release_v2 = FINAL / "slides_v2"
+    v2_dir = release_v2 if (release_v2 / "X-SPIDE-G_Slides_v2.pptx").is_file() and (release_v2 / "X-SPIDE-G_Slides_v2.pdf").is_file() else ROOT / "doc/paper/slides_v2"
+    v2_pptx = v2_dir / "X-SPIDE-G_Slides_v2.pptx"
+    v2_pdf = v2_dir / "X-SPIDE-G_Slides_v2.pdf"
+    if v2_pptx.is_file() and v2_pdf.is_file():
+        shutil.copy2(v2_pptx, slides)
+        shutil.copy2(v2_pdf, slide_pdf)
     rendered = json.loads(slides_receipt.read_text(encoding="utf-8"))
     validate_slide_export(slides, slide_pdf, rendered)
     review = json.loads(visual_review.read_text(encoding="utf-8"))
@@ -67,13 +74,13 @@ def package(commit: str, slides_receipt: Path, visual_review: Path) -> Path:
         "source_commit_role": "Base revision label, not a claim that HEAD alone represents dirty source bytes",
         "source_snapshot_sha256": snapshot["sha256"],
         "source_tree_dirty": snapshot["dirty"],
-        "release_kind": "X-SPIDE-G 1.0",
+        "release_kind": "X-SPIDE-G 2.0",
         "release_tag": re.search(r"\\newcommand\{\\repotag\}\{([^}]+)\}", (PAPER / "main.tex").read_text(encoding="utf-8")).group(1),
-        "release_tag_role": "Immutable Week 5 submission tag",
+        "release_tag_role": "Immutable final course project submission tag",
         "report_page_limit": 15,
         "repository": "https://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G",
         "compilation": "Local pdfLaTeX/BibTeX via repository compile skill driver, shell escape disabled",
-        "evidence_boundaries": "See report Discussion and doc/research/limitations.md: manual UI 1/5; S3 not run; local timing diagnostics separate from live latency.",
+        "evidence_boundaries": "See report Discussion, results/DEVIATIONS.md, and doc/research/limitations.md: S3 single 80/20 deployment-block holdout (not rolling-origin); manual UI 1/5; E6 sanity-only (10 unseen Ponzi); D3 batch latency unmeasured.",
         "files": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in members},
     }
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
@@ -90,8 +97,8 @@ def main() -> None:
     parser.add_argument("--commit")
     parser.add_argument("--package-only", action="store_true")
     parser.add_argument("--compile-only", action="store_true")
-    parser.add_argument("--slides-receipt", type=Path, default=ROOT / "build/release/1.0/render/slides/export_receipt.json")
-    parser.add_argument("--visual-review", type=Path, default=ROOT / "build/release/1.0/visual_review.json")
+    parser.add_argument("--slides-receipt", type=Path, default=ROOT / "build/release/2.0/render/slides/export_receipt.json")
+    parser.add_argument("--visual-review", type=Path, default=ROOT / "build/release/2.0/visual_review.json")
     args = parser.parse_args()
     assert not (args.package_only and args.compile_only), "Choose compile-only or package-only"
     tag, commit = release_identity(ROOT, args.commit)
@@ -102,13 +109,13 @@ def main() -> None:
             if not (PAPER / name).exists():
                 location = subprocess.check_output(["kpsewhich", name], text=True).strip()
                 if location: shutil.copy2(location, PAPER / name)
-        logs = ROOT / "build/release/1.0"; logs.mkdir(parents=True, exist_ok=True)
+        logs = ROOT / "build/release/2.0"; logs.mkdir(parents=True, exist_ok=True)
         driver = ROOT / ".agents/skills/latex-paper-en/scripts/compile.py"
         command = [sys.executable, "-B", str(driver), str(PAPER / "main.tex"), "--recipe", "pdflatex-bibtex"]
         proc = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
         (logs / "compile-current.txt").write_text(proc.stdout + proc.stderr, encoding="utf-8")
         if proc.returncode:
-            raise RuntimeError("Compilation failed; see build/release/1.0/compile-current.txt")
+            raise RuntimeError("Compilation failed; see build/release/2.0/compile-current.txt")
         info = subprocess.check_output(["pdfinfo", str(PAPER / "main.pdf")], text=True)
         pages = int(re.search(r"Pages:\s+(\d+)", info).group(1))
         assert pages <= 15, f"LNCS report is {pages} pages, exceeding 15"

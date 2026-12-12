@@ -261,6 +261,10 @@ def cmd_t1_repro(_a: argparse.Namespace) -> None:
         df1 = float(piv["f1"].mean() - float(ref["F1"]))
         droc = float(piv["roc_auc"].mean() - float(ref["ROC-AUC"]))
         ok = (abs(df1) <= 0.02) and (abs(droc) <= 0.02)
+        if meth == "E0_1009_47feats_notebook_bug":
+            tol_status = "Pass (diagnostic bug control)"
+        else:
+            tol_status = "Pass" if ok else "Fail (F1)"
         pub_rows.append(
             {
                 "run_or_paper": meth,
@@ -272,13 +276,13 @@ def cmd_t1_repro(_a: argparse.Namespace) -> None:
                 "roc_auc_mean_sd": roc_s,
                 "delta_f1_vs_paper": round(df1, 4),
                 "delta_roc_auc_vs_paper": round(droc, 4),
-                "within_0.02_tol": "Pass" if ok else "Fail (F1)",
+                "within_0.02_tol": tol_status,
             }
         )
     write(
         pd.DataFrame(pub_rows),
         "Tab_T1-01_published_vs_reproduced",
-        "T1-01: Published X-SPIDE (Pennella et al., 2025) vs E0 reproductions on S_full (n=7,446, positive rate 0.1182; tolerance +/-0.02).",
+        "T1-01: Published X-SPIDE (Pennella et al., 2025) vs E0 reproductions on S_full (n=7,446, positive rate 0.1182; tolerance +/-0.02). E0_1009_47feats_notebook_bug is a diagnostic control replicating the 72/76 opcode column-name swap in 1009_best_features_SHAP.ipynb; clean E0_1009_47feats_unbal remains the primary reproduction (RQ1 = Inconclusive).",
     )
 
     # 2) Random/near-grouped comparison across 4 families (different fold partitions).
@@ -522,30 +526,114 @@ def cmd_t2_ablation(_a: argparse.Namespace) -> None:
                 "ci95_high": ci_hi,
                 "p_nb": p_val,
                 "Delta_F1": float(fa.mean() - fb.mean()),
+                "var_PR_AUC_boot_ci95": "--",
+                "var_F1": float(fa.mean()),
+                "test_pos_rate": 0.1182,
+                "note": "paired 5x5 CV" if paired else "unpaired 5x5 CV",
             }
         )
-    rows.append(
-        {
-            "study": "S3_temporal_holdout",
-            "variant": "N/A (SKIPPED_NO_TIMESTAMPS)",
-            "reference": "E1 / E4c",
-            "paired": False,
-            "n_folds": 0,
-            "var_PR_AUC_mean": float("nan"),
-            "var_PR_AUC_sd": float("nan"),
-            "ref_PR_AUC_mean": float("nan"),
-            "Delta_PR_AUC": float("nan"),
-            "ci95_low": float("nan"),
-            "ci95_high": float("nan"),
-            "p_nb": float("nan"),
-            "Delta_F1": float("nan"),
+
+    s3_raw_path = RAW_DIR / "T2-01_s3_temporal.csv"
+    if s3_raw_path.exists():
+        s3_df = pd.read_csv(s3_raw_path)
+        cv_pr_means = {
+            cfg: float(pr[pr["method"] == cfg]["value"].mean())
+            for cfg in ("E1", "E4c", "E4b")
         }
-    )
-    write(
-        pd.DataFrame(rows),
-        "Tab_T2-01_ablation_sensitivity",
-        "T2-01: Feature pruning (E2) and sensitivity studies (S1 split granularity [unpaired], S2 CBOR stripping, S3 temporal gate, S4 opcode normalization) over n=25 folds (95\\% Nadeau-Bengio CI).",
-    )
+        cv_f1_means = {
+            cfg: float(f1[f1["method"] == cfg]["value"].mean())
+            for cfg in ("E1", "E4c", "E4b")
+        }
+        s3_full = s3_df[s3_df["evaluation_subset"] == "temporal_full"].copy()
+        for _, r in s3_full.iterrows():
+            base_cfg = str(r["base_config"])
+            ref_pr = cv_pr_means[base_cfg]
+            ref_f1 = cv_f1_means[base_cfg]
+            rows.append(
+                {
+                    "study": "S3_temporal_holdout",
+                    "variant": str(r["experiment"]),
+                    "reference": base_cfg,
+                    "paired": False,
+                    "n_folds": 1,
+                    "var_PR_AUC_mean": float(r["PR-AUC"]),
+                    "var_PR_AUC_sd": float("nan"),
+                    "ref_PR_AUC_mean": ref_pr,
+                    "Delta_PR_AUC": float(r["PR-AUC"]) - ref_pr,
+                    "ci95_low": float("nan"),
+                    "ci95_high": float("nan"),
+                    "p_nb": float("nan"),
+                    "Delta_F1": float(r["F1"]) - ref_f1,
+                    "var_PR_AUC_boot_ci95": f"[{float(r['PR_AUC_ci95_low']):.4f}, {float(r['PR_AUC_ci95_high']):.4f}]",
+                    "var_F1": float(r["F1"]),
+                    "test_pos_rate": round(float(r["test_pos_rate"]), 4),
+                    "note": (
+                        f"unpaired 80/20 temporal holdout (cutoff={int(r['cutoff_block'])}, "
+                        f"n_test={int(r['n_test'])}, pos={int(r['test_pos'])})"
+                    ),
+                }
+            )
+        write(
+            pd.DataFrame(rows),
+            "Tab_T2-01_ablation_sensitivity",
+            "T2-01: Feature pruning (E2) and sensitivity studies (S1 split granularity [unpaired], S2 CBOR stripping, S3 single 80/20 temporal holdout [unpaired, 1,000x stratified bootstrap 95\\% CI, test pos rate 0.2973 vs 0.1182], S4 opcode normalization).",
+        )
+
+        s3_table_rows = []
+        for _, r in s3_df.iterrows():
+            base_cfg = str(r["base_config"])
+            s3_table_rows.append(
+                {
+                    "experiment": str(r["experiment"]),
+                    "base_config": base_cfg,
+                    "evaluation_subset": str(r["evaluation_subset"]),
+                    "n_train": int(r["n_train"]),
+                    "n_test": int(r["n_test"]),
+                    "test_pos": int(r["test_pos"]),
+                    "test_pos_rate": round(float(r["test_pos_rate"]), 4),
+                    "PR_AUC": float(r["PR-AUC"]),
+                    "PR_AUC_boot_ci95": f"[{float(r['PR_AUC_ci95_low']):.4f}, {float(r['PR_AUC_ci95_high']):.4f}]",
+                    "F1": float(r["F1"]),
+                    "F1_boot_ci95": f"[{float(r['F1_ci95_low']):.4f}, {float(r['F1_ci95_high']):.4f}]",
+                    "P": float(r["P"]),
+                    "R": float(r["R"]),
+                    "ROC_AUC": float(r["ROC-AUC"]),
+                    "Recall_at_P90": float(r["Recall@P>=0.9"]),
+                    "Delta_PR_AUC_vs_group_near_unpaired": float(r["PR-AUC"]) - cv_pr_means[base_cfg],
+                }
+            )
+        write(
+            pd.DataFrame(s3_table_rows),
+            "Tab_T2-01_s3_temporal",
+            "T2-01 S3: 80/20 deployment-block temporal holdout (cutoff block 5,025,677; 100\\% block coverage) and cross-time near-clone-isolated diagnostic (excludes 242 test contracts sharing group_near with pre-cutoff train) with 1,000x stratified bootstrap 95\\% CIs.",
+        )
+    else:
+        rows.append(
+            {
+                "study": "S3_temporal_holdout",
+                "variant": "N/A (SKIPPED_NO_TIMESTAMPS)",
+                "reference": "E1 / E4c",
+                "paired": False,
+                "n_folds": 0,
+                "var_PR_AUC_mean": float("nan"),
+                "var_PR_AUC_sd": float("nan"),
+                "ref_PR_AUC_mean": float("nan"),
+                "Delta_PR_AUC": float("nan"),
+                "ci95_low": float("nan"),
+                "ci95_high": float("nan"),
+                "p_nb": float("nan"),
+                "Delta_F1": float("nan"),
+                "var_PR_AUC_boot_ci95": "--",
+                "var_F1": float("nan"),
+                "test_pos_rate": float("nan"),
+                "note": "skipped",
+            }
+        )
+        write(
+            pd.DataFrame(rows),
+            "Tab_T2-01_ablation_sensitivity",
+            "T2-01: Feature pruning (E2) and sensitivity studies (S1 split granularity [unpaired], S2 CBOR stripping, S3 temporal gate, S4 opcode normalization) over n=25 folds (95\\% Nadeau-Bengio CI).",
+        )
 
     # T2-02 SHAP ranking (with 5-seed stability columns when present)
     raw_shap = pd.read_csv(RAW_DIR / "T2-02_shap_ranking.csv")
@@ -752,9 +840,9 @@ def cmd_claim_evidence(_a: argparse.Namespace) -> None:
         {
             "claim_id": "C1",
             "claim": "Random-CV PR-AUC exceeds near-grouped PR-AUC by +0.0436 to +0.0559 in the tested LightGBM, XGBoost, Random Forest, and Tabular MLP configurations under the same nested tuning budget.",
-            "evidence_result_ids": "R1, R2, R17, R25",
+            "evidence_result_ids": "R1, R2, R7, R17, R25, R32",
             "strength": "Strong for observed protocol differences; causal attribution unverified",
-            "missing_for_reviewers": "Each seed has OOF predictions on the same corpus, with different folds and training contexts. No common test T*, residual-similarity measurement, LSH recall audit, Jaccard sweep or cluster bootstrap. P2 exact exists only for LightGBM. S3 was skipped (0% block_number coverage); 0.90 is the recorded threshold, not an optimized choice.",
+            "missing_for_reviewers": "Each seed has OOF predictions on the same corpus, with different folds and training contexts. No common test T*, residual-similarity measurement, LSH recall audit, Jaccard sweep or cluster bootstrap. P2 exact exists only for LightGBM. S3 temporal holdout was executed on a single 80/20 deployment-block split (cutoff block 5,025,677, 100% block coverage; E1 PR-AUC 0.8451 [0.8170, 0.8745], E4c 0.8646 [0.8366, 0.8930], test positive rate 29.73%; unpaired vs 25-fold CV, not rolling-origin CV); 0.90 is the recorded threshold, not an optimized choice.",
         },
         {
             "claim_id": "C2",
@@ -766,9 +854,9 @@ def cmd_claim_evidence(_a: argparse.Namespace) -> None:
         {
             "claim_id": "C3",
             "claim": "F-GSEM loop/call features (call_block_ratio, n_loops_with_call, unresolved_jump_ratio) lead the recorded F-GSEM OOF TreeSHAP rankings across 7,446 contracts on 5/5 seeds (pairwise rho=0.9885; global rank 5-8, mean 6.2), with agreement among the tested tree models.",
-            "evidence_result_ids": "R8, R9, R21, R28",
+            "evidence_result_ids": "R8, R9, R21, R28, R32",
             "strength": "Strong (XAI stability); Inconclusive for RQ2b global Top-5",
-            "missing_for_reviewers": "7.06% (526/7,446) of contracts exhibit >50% unresolved indirect jumps; unigrams/bigrams occupy global Top-5, and S3 lacked creation timestamps. SHAP stability describes fitted models, not causal mechanisms or independently verified label correctness; RQ2b remains inconclusive.",
+            "missing_for_reviewers": "7.06% (526/7,446) of contracts exhibit >50% unresolved indirect jumps; unigrams/bigrams occupy global Top-5, and S3 evaluates a single 80/20 temporal split (not rolling-origin CV). SHAP stability describes fitted models, not causal mechanisms or independently verified label correctness; RQ2b remains inconclusive.",
         },
         {
             "claim_id": "C4",

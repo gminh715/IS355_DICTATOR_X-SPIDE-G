@@ -1,4 +1,4 @@
-"""Unit tests for clone clustering and leakage-free grouped splitting."""
+"""Unit tests for clone clustering and clone-aware grouped splitting."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import pandas as pd
 
 from src.data.bytecode import strip_cbor_metadata
 from src.data.clones import cluster_clones
-from src.data.splits import generate_grouped_cv_splits, generate_random_cv_splits
+from src.data.splits import generate_grouped_cv_splits, generate_random_cv_splits, generate_temporal_holdout
 
 
 def test_clone_clustering_exact_near_and_missing() -> None:
@@ -94,3 +94,32 @@ def test_random_cv_splits_stratified_and_disjoint(tmp_path: Path) -> None:
         assert len(tr_ids) + len(te_ids) == 50
         assert data["test_pos"] == 2
         assert data["train_pos"] == 8
+
+
+def test_temporal_holdout_strict_block_ordering_and_clone_diagnostics(tmp_path: Path) -> None:
+    rows = []
+    for i in range(120):
+        # Assign repeated near-clone group to one test contract so overlap diagnostics are exercised.
+        grp = "near_shared" if i in (10, 110) else f"near_{i:03d}"
+        rows.append(
+            {
+                "sample_id": f"s_{i:03d}",
+                "address": f"0x{i:040x}",
+                "label": 1 if (i % 6 == 0) else 0,
+                "block_number": 1_000_000 + (i // 2) * 10,
+                "group_near": grp,
+                "group_exact": f"exact_{i:03d}",
+            }
+        )
+    df = pd.DataFrame(rows)
+    fp = generate_temporal_holdout(df, out_dir=tmp_path)
+    assert fp is not None
+    payload = json.loads(fp.read_text(encoding="utf-8"))
+    assert payload["train_block_max"] < payload["cutoff_block"] <= payload["test_block_min"]
+    tr_ids = set(payload["train_sample_ids"])
+    te_ids = set(payload["test_sample_ids"])
+    assert tr_ids.isdisjoint(te_ids)
+    assert payload["n_train"] + payload["n_test"] == 120
+    assert payload["test_pos"] > 0
+    assert payload["test_near_overlap_count"] >= 1
+    assert payload["test_near_isolated_count"] + payload["test_near_overlap_count"] == payload["n_test"]

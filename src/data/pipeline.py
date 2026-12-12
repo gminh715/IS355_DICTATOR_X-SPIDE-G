@@ -17,7 +17,7 @@ from src.data.audit import audit_clone_groups, check_cross_dataset_overlap, comp
 from src.data.bytecode import parse_hex_bytecode, strip_cbor_metadata
 from src.data.clones import cluster_clones
 from src.data.download import run_download, verify_manifest
-from src.data.parquet_io import write_parquet
+from src.data.parquet_io import read_parquet, write_parquet
 from src.data.recovery import batch_eth_get_code, has_bigquery_credentials
 from src.data.splits import (
     DEFAULT_SEEDS,
@@ -64,6 +64,20 @@ def _summarize_csv_schema(path: Path, *, sep: str = ",", addr_col: str = "addres
         "unique_valid_addrs": int(valid_addrs.nunique()),
         "label_conflicts": conflicts,
     }
+
+
+def _load_creation_blocks_cache(raw_dir: Path) -> dict[str, int]:
+    """Load address -> block_number from creation_blocks_cache.json if present."""
+    cache_path = raw_dir / "creation_blocks_cache.json"
+    if not cache_path.exists():
+        return {}
+    raw = json.loads(cache_path.read_text(encoding="utf-8"))
+    out: dict[str, int] = {}
+    if isinstance(raw, dict):
+        for addr, rec in raw.items():
+            if isinstance(rec, dict) and rec.get("status") == "ok" and rec.get("block_number") is not None:
+                out[str(addr).strip().lower()] = int(rec["block_number"])
+    return out
 
 
 def _load_or_update_rpc_cache(cache_path: Path, addresses: list[str], *, skip_rpc: bool) -> dict[str, str]:
@@ -183,6 +197,12 @@ def run_phase1(repo_root: Path, *, skip_rpc: bool = False) -> None:
     # 1.5 Two-level clone clustering
     clones = cluster_clones(code_hash_list, stripped_bytes_list)
 
+    block_map = _load_creation_blocks_cache(raw_dir)
+    block_series = pd.Series(
+        [block_map.get(str(addr).strip().lower(), pd.NA) for addr in df["address"]],
+        dtype="Int64",
+    )
+
     extra_df = pd.DataFrame(
         {
             "bytecode_hex": pd.Series(bytecode_hex_list, dtype="object"),
@@ -192,7 +212,7 @@ def run_phase1(repo_root: Path, *, skip_rpc: bool = False) -> None:
             "code_hash": pd.Series(code_hash_list, dtype="object"),
             "group_exact": pd.Series(clones.group_exact, dtype="object"),
             "group_near": pd.Series(clones.group_near, dtype="object"),
-            "block_number": pd.Series([pd.NA] * len(df), dtype="Int64"),
+            "block_number": block_series,
         },
         index=df.index,
     )
@@ -332,11 +352,152 @@ def run_phase1(repo_root: Path, *, skip_rpc: bool = False) -> None:
     print(f"Phase 1 pipeline completed: |S_code|={len(df_code)} (Ponzi={s_code_ponzi}), report={report_path}")
 
 
+def run_temporal_only(repo_root: Path) -> Path:
+    """Update only block_number in contracts.parquet and freeze S_code_temporal_holdout.json without touching CV splits."""
+    processed_path = repo_root / "data" / "processed" / "contracts.parquet"
+    if not processed_path.exists():
+        raise FileNotFoundError(f"Missing processed contracts parquet: {processed_path}")
+    cache_path = repo_root / "data" / "raw" / "creation_blocks_cache.json"
+    if not cache_path.exists():
+        raise FileNotFoundError(f"Missing creation blocks cache: {cache_path}")
+
+    block_map = _load_creation_blocks_cache(repo_root / "data" / "raw")
+    df = read_parquet(processed_path)
+    df["block_number"] = pd.Series(
+        [block_map.get(str(addr).strip().lower(), pd.NA) for addr in df["address"]],
+        index=df.index,
+        dtype="Int64",
+    )
+    write_parquet(df, processed_path, index=False)
+
+    df_code = df[df["bytecode_source"] != "missing"].copy().reset_index(drop=True)
+    temporal_fp = generate_temporal_holdout(df_code, out_dir=repo_root / "splits")
+    if temporal_fp is None:
+        raise RuntimeError("Failed to generate S_code_temporal_holdout.json (insufficient block_number coverage or positives).")
+
+    payload = json.loads(temporal_fp.read_text(encoding="utf-8"))
+    print(
+        f"Temporal holdout generated: {temporal_fp.name} | coverage={payload['coverage_rows']}/{payload['total_rows']} | "
+        f"cutoff_block={payload['cutoff_block']} | n_train={payload['n_train']} (pos={payload['train_pos']}) | "
+        f"n_test={payload['n_test']} (pos={payload['test_pos']}, rate={payload['test_pos_rate']:.4f}) | "
+        f"near_overlap={payload['test_near_overlap_count']} | near_isolated={payload['test_near_isolated_count']} "
+        f"(pos={payload['test_near_isolated_pos']})",
+        flush=True,
+    )
+    return temporal_fp
+
+
+def refresh_data_audit(repo_root: Path) -> None:
+    """Refresh results/data_audit_summary.json and doc/reports/data_audit.md without touching parquet or splits."""
+    processed_path = repo_root / "data" / "processed" / "contracts.parquet"
+    audit_json_path = repo_root / "results" / "data_audit_summary.json"
+    if not processed_path.exists():
+        raise FileNotFoundError(f"Missing processed contracts parquet: {processed_path}")
+    if not audit_json_path.exists():
+        raise FileNotFoundError(f"Missing existing audit summary: {audit_json_path}")
+
+    audit_payload = json.loads(audit_json_path.read_text(encoding="utf-8"))
+    df = read_parquet(processed_path)
+    df_code = df[df["bytecode_source"] != "missing"].copy().reset_index(drop=True)
+
+    audit_payload["clones_exact"] = audit_clone_groups(df_code, "group_exact")
+    audit_payload["clones_near"] = audit_clone_groups(df_code, "group_near")
+
+    blocks_audit_path = repo_root / "results" / "logs" / "creation_blocks_audit.json"
+    if blocks_audit_path.exists():
+        bnc = json.loads(blocks_audit_path.read_text(encoding="utf-8"))
+        audit_payload["block_number_coverage"] = {
+            "total_contracts": int(bnc["total_contracts"]),
+            "covered_count": int(bnc["covered_count"]),
+            "missing_count": int(bnc["missing_count"]),
+            "coverage_pct": float(bnc["coverage_pct"]),
+            "block_number_min": int(bnc["block_number_min"]),
+            "block_number_max": int(bnc["block_number_max"]),
+            "timestamp_min_utc": str(bnc["timestamp_min_utc"]),
+            "timestamp_max_utc": str(bnc["timestamp_max_utc"]),
+            "rpc_cross_check": bnc.get("rpc_cross_check", {}),
+        }
+
+    splits_dir = repo_root / "splits"
+    near_count = len(list(splits_dir.glob("S_code_group_near_seed*_fold*.json")))
+    exact_count = len(list(splits_dir.glob("S_code_group_exact_seed*_fold*.json")))
+    random_count = len(list(splits_dir.glob("S_code_random_seed*_fold*.json")))
+    e0_count = len(list(splits_dir.glob("S_full_E0_random_seed*_fold*.json")))
+
+    temporal_path = splits_dir / "S_code_temporal_holdout.json"
+    if temporal_path.exists():
+        th = json.loads(temporal_path.read_text(encoding="utf-8"))
+        audit_payload["temporal_holdout"] = {
+            "split_name": str(th["split_name"]),
+            "cutoff_block": int(th["cutoff_block"]),
+            "coverage_rows": int(th["coverage_rows"]),
+            "total_rows": int(th["total_rows"]),
+            "n_train": int(th["n_train"]),
+            "train_pos": int(th["train_pos"]),
+            "n_test": int(th["n_test"]),
+            "test_pos": int(th["test_pos"]),
+            "test_pos_rate": float(th["test_pos_rate"]),
+            "train_block_min": int(th["train_block_min"]),
+            "train_block_max": int(th["train_block_max"]),
+            "test_block_min": int(th["test_block_min"]),
+            "test_block_max": int(th["test_block_max"]),
+            "test_near_overlap_count": int(th["test_near_overlap_count"]),
+            "test_near_overlap_pos": int(th["test_near_overlap_pos"]),
+            "test_near_isolated_count": int(th["test_near_isolated_count"]),
+            "test_near_isolated_pos": int(th["test_near_isolated_pos"]),
+        }
+        s3_line = (
+            f"`S_code_temporal_holdout.json` (`S3`): **generated** (`{th['coverage_rows']}/{th['total_rows']}` "
+            f"= `{100.0 * th['coverage_rows'] / th['total_rows']:.1f}%` coverage, `cutoff_block={th['cutoff_block']:,}`, "
+            f"`n_train={th['n_train']:,}` [`{th['train_pos']}` Ponzi], `n_test={th['n_test']:,}` "
+            f"[`{th['test_pos']}` Ponzi, `{100.0 * th['test_pos_rate']:.2f}%`]; `{th['test_near_overlap_count']}` "
+            f"cross-time `group_near` overlap / `{th['test_near_isolated_count']:,}` near-isolated [`{th['test_near_isolated_pos']}` Ponzi])."
+        )
+    else:
+        s3_line = "`S_code_temporal_holdout.json` (`S3`): **not generated**."
+
+    audit_payload["splits_summary"] = [
+        f"`S_code_group_near_seed{{42..46}}_fold{{0..4}}.json`: **{near_count}** files (`StratifiedGroupKFold(5)` × 5 repeats on `group_near`, `|S_code|={len(df_code)}`).",
+        f"`S_code_group_exact_seed{{42..46}}_fold{{0..4}}.json`: **{exact_count}** files (for sensitivity analysis `S1`).",
+        f"`S_code_random_seed{{42..46}}_fold{{0..4}}.json`: **{random_count}** files (`StratifiedKFold(5)` × 5 repeats for matched-budget random baseline `E1_S0_random_5x5`).",
+        f"`S_full_E0_random_seed42_fold{{0..4}}.json`: **{e0_count}** files (for `E0` paper-style random baseline reference only, `|S_full|={len(df)}`).",
+        s3_line,
+    ]
+    audit_payload["generated_at_utc"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    report_path = repo_root / "doc" / "reports" / "data_audit.md"
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(render_data_audit_md(audit_payload, df_code), encoding="utf-8")
+    audit_json_path.write_text(json.dumps(audit_payload, indent=2) + "\n", encoding="utf-8")
+    print(
+        f"Refreshed data audit: exact_mixed={audit_payload['clones_exact']['mixed_label_groups_count']} "
+        f"(exported={len(audit_payload['clones_exact']['mixed_label_groups'])}), "
+        f"near_mixed={audit_payload['clones_near']['mixed_label_groups_count']} "
+        f"(exported={len(audit_payload['clones_near']['mixed_label_groups'])})"
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run Phase 1 data audit, clone grouping, and splitting.")
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--skip-rpc", action="store_true", help="Use cached RPC results only.")
+    parser.add_argument(
+        "--temporal-only",
+        action="store_true",
+        help="Update block_number in contracts.parquet and write S_code_temporal_holdout.json without touching 80 CV splits.",
+    )
+    parser.add_argument(
+        "--audit-only",
+        action="store_true",
+        help="Refresh data_audit_summary.json and data_audit.md without modifying parquet or splits.",
+    )
     args = parser.parse_args()
+    if args.audit_only:
+        refresh_data_audit(args.root)
+        return
+    if args.temporal_only:
+        run_temporal_only(args.root)
+        return
     run_phase1(args.root, skip_rpc=args.skip_rpc)
 
 

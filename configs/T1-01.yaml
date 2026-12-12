@@ -19,7 +19,7 @@ split:
   e1_s0_control: "S_code_random (5x5 nested CV)"
   e1_grouped: "S_code_group_near (5x5 MinHash StratifiedGroupKFold, t=0.90, 128 perms, 5-gram)"
 methods:
-  E0_repro: {model: lightgbm, features: [47, 43, 99], tuning: "notebook / 10-fold GridSearchCV"}
+  E0_repro: {model: lightgbm, features: [47, 43, 99], tuning: "notebook / 10-fold GridSearchCV", diagnostic_control: E0_1009_47feats_notebook_bug}
   E1_S0_random: {families: [lgbm, xgb, rf, mlp], features: 99, split: S_code_random}
   E1_group_near: {families: [lgbm, xgb, rf, mlp], features: 99, split: S_code_group_near}
 tuning: {method: optuna-tpe, trials_per_fold: 30, inner_folds: 3, objective: pr_auc}

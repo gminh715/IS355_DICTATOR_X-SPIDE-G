@@ -1,2 +1,2 @@
 scenario_id,hypothesis,seed,total_contracts,tp,fp,tn,fn,fp_mixed_cluster_count,fn_mixed_cluster_count,gsem_unresolved_jump_median,gsem_unresolved_jump_mean,gsem_unresolved_jump_gt50_count,s3_temporal_gate_status,s3_block_number_coverage_pct,git_commit,run_date
-T2-02,RQ2b,42,7446,678,99,6467,202,13,38,0.1917808219178082,0.24978033439453076,526,SKIPPED_NO_TIMESTAMPS,0.0,9f9a032,2026-11-21
+T2-02,RQ2b,42,7446,678,99,6467,202,13,38,0.1917808219178082,0.24978033439453076,526,COMPLETED,100.0,50cab5b,2026-12-11

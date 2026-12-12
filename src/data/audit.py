@@ -65,7 +65,7 @@ def audit_clone_groups(df: pd.DataFrame, group_col: str) -> dict[str, Any]:
         "size_6_plus": size_6_plus,
         "max_size": max_size,
         "mixed_label_groups_count": len(mixed_groups),
-        "mixed_label_groups": mixed_groups[:15],
+        "mixed_label_groups": mixed_groups,
         "ponzi_in_multi": ponzi_in_multi,
         "total_ponzi": total_ponzi,
         "ponzi_in_multi_pct": ponzi_in_multi_pct,
@@ -390,6 +390,24 @@ def render_data_audit_md(audit: dict[str, Any], df_s_code: pd.DataFrame) -> str:
     lines.append("")
     for line in audit["splits_summary"]:
         lines.append(f"- {line}")
+    if audit.get("block_number_coverage"):
+        bnc = audit["block_number_coverage"]
+        rpc_cc = bnc.get("rpc_cross_check", {})
+        lines.append(
+            f"- **Deployment `block_number` coverage:** `{bnc['covered_count']:,}/{bnc['total_contracts']:,}` "
+            f"(`{bnc['coverage_pct']:.2f}%`), blocks `{bnc['block_number_min']:,}`–`{bnc['block_number_max']:,}` "
+            f"(`{bnc['timestamp_min_utc']}` to `{bnc['timestamp_max_utc']}`), RPC cross-check "
+            f"`{rpc_cc.get('matched', 0)}/{rpc_cc.get('checked', 0)}` (`{rpc_cc.get('match_rate_pct', 0.0):.1f}%`)."
+        )
+    if audit.get("temporal_holdout"):
+        th = audit["temporal_holdout"]
+        lines.append(
+            f"- **`S3` Temporal Holdout (`S_code_temporal_holdout.json`):** `cutoff_block={th['cutoff_block']:,}`, "
+            f"`n_train={th['n_train']:,}` (`{th['train_pos']:,}` Ponzi, blocks `{th['train_block_min']:,}`–`{th['train_block_max']:,}`), "
+            f"`n_test={th['n_test']:,}` (`{th['test_pos']:,}` Ponzi, rate `{th['test_pos_rate']:.4f}`, blocks `{th['test_block_min']:,}`–`{th['test_block_max']:,}`); "
+            f"cross-time `group_near` overlap=`{th['test_near_overlap_count']}` (`{th['test_near_overlap_pos']}` Ponzi), "
+            f"near-isolated=`{th['test_near_isolated_count']:,}` (`{th['test_near_isolated_pos']}` Ponzi)."
+        )
     lines.append("")
 
     lines.append("## 6. Real Contract Samples (5 Ponzi + 5 non-Ponzi, Phase 1.2)")

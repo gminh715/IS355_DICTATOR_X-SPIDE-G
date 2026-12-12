@@ -21,6 +21,20 @@ studies:
     references: [E1, E4c]
     paired: true
     desc: "CBOR metadata stripping sensitivity across 6417 post-0.4.7 and 1029 pre-0.4.7 contracts"
+  S3_temporal_holdout:
+    split: "splits/S_code_temporal_holdout.json"
+    cutoff_block: 5025677
+    block_number_coverage_pct: 100.0
+    n_train: 5956
+    n_test: 1490
+    train_pos: 437
+    test_pos: 443
+    test_pos_rate: 0.297315
+    variants: [E1_S3_temporal, E4c_S3_temporal, E4b_S3_temporal, E1_S3_temporal_near_isolated, E4c_S3_temporal_near_isolated, E4b_S3_temporal_near_isolated]
+    references: [E1, E4c, E4b]
+    paired: false
+    bootstrap: {method: stratified_bootstrap, n_resamples: 1000, seed: 42, ci_level: 0.95}
+    desc: "Registered 80/20 deployment-block temporal holdout (Etherscan API V2 block_number) plus cross-time group_near-isolated diagnostic"
   S4_mnemonic_norm:
     variants: [E4b_S4_raw_opcodes, E4c_S4_raw_opcodes]
     references: [E4b, E4c]

@@ -10,6 +10,7 @@
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `published_xspide_paper` | `paper_reported` | 47 | 0.9690 | 0.8700 | 0.8640 | 0.8670 | 0.9770 | — | +0.0000 | +0.0000 |
 | `E0_1009_47feats_unbal` | `random_85_15_stratified` | 47 | 0.9615 | 0.8504 | 0.8182 | 0.8340 | 0.9772 | 0.9173 | -0.0330 | +0.0002 |
+| `E0_1009_47feats_notebook_bug` *(diagnostic control)* | `random_85_15_stratified` | 47 | 0.9687 | 0.8702 | 0.8636 | 0.8669 | 0.9773 | 0.9259 | -0.0001 | +0.0003 |
 | `E0_1009_47feats_default` | `random_85_15_stratified` | 47 | 0.9687 | 0.9217 | 0.8030 | 0.8583 | 0.9808 | 0.9204 | -0.0087 | +0.0038 |
 | `E0_2710_43feats` | `random_85_15_stratified` | 43 | 0.9678 | 0.9286 | 0.7879 | 0.8525 | 0.9806 | 0.9214 | -0.0145 | +0.0036 |
 | `E0_gridsearch10cv_99feats` | `random_85_15_stratified` | 99 | 0.9651 | 0.9043 | 0.7879 | 0.8421 | 0.9736 | 0.9224 | -0.0249 | -0.0034 |
@@ -17,9 +18,10 @@
 | `E0_random5fold_99feats_gridbest_mean` | `S_full_E0_random_5fold_mean` | 99 | 0.9686 | 0.9158 | 0.8091 | 0.8589 | 0.9768 | 0.9149 | -0.0081 | -0.0002 |
 
 **Reproduction gap analysis ($|\Delta| > 0.02$ check):**
-- **`E0_1009_47feats_unbal`** (exact `code/1009_best_features_SHAP.ipynb` 47-feature list + `is_unbalance=True` on 85/15 stratified split): `ROC-AUC = 0.9772` matches published `0.977` ($\Delta = +0.0002$), while `Recall = 0.8182` ($\Delta = -0.0458$) and `F1 = 0.8340` ($\Delta = -0.0330$) deviate by more than `0.02`.
+- **`E0_1009_47feats_unbal`** (clean column-aligned `code/1009_best_features_SHAP.ipynb` 47-feature list + `is_unbalance=True` on 85/15 stratified split): `ROC-AUC = 0.9772` matches published `0.977` ($\Delta = +0.0002$), while `Recall = 0.8182` ($\Delta = -0.0458$) and `F1 = 0.8340` ($\Delta = -0.0330$) deviate by more than `0.02`.
+- **`E0_1009_47feats_notebook_bug`** *(diagnostic bug-replication control)*: In `data/raw/x-spide/code/1009_best_features_SHAP.ipynb` (cells 5–7), `db.iloc[:, 24:100]` is normalized in CSV column order and then `X.columns` is overwritten with the frequency-sorted `transaction_frequency_opcode[1:-1]` list, misaligning `72/76` opcode columns (`0/23` account columns). Replicating that exact column-name misalignment reproduces the published metrics to four decimal places: `Accuracy = 0.9687` ($\Delta = -0.0003$), `Precision = 0.8702` ($\Delta = +0.0002$), `Recall = 0.8636` ($\Delta = -0.0004$), `F1 = 0.8669` ($\Delta = -0.0001$), and `ROC-AUC = 0.9773` ($\Delta = +0.0003$).
 - **`E0_2710_43feats`** (exact `code/2710_best_features_SHAP.ipynb` saved in the authors' repo): `ROC-AUC = 0.9806`, `Accuracy = 0.9678`, `F1 = 0.8525` ($\Delta = -0.0145$), with higher Precision (`0.9286`) and lower Recall (`0.7879`, $\Delta = -0.0761$) at the default `0.5` cutoff.
-- **Cause undetermined:** The recorded alternatives use different feature sets and configurations, but do not isolate the cause of the primary F1 gap. LightGBM environment differences (`4.7.0` vs the authors' 2024/2025 notebooks), the `47`-feature / `43`-feature lists, and fixed `threshold=0.5` are candidate explanations. No controlled environment/seed/threshold comparison establishes which explains the published F1 discrepancy. The report includes all recorded runs, and RQ1 is inconclusive.
+- **Root cause isolated & conservative `RQ1` verdict:** The `-0.0330` primary F1 discrepancy under clean column alignment is fully explained by the `72/76` opcode column-name misalignment in X-SPIDE's official `1009_best_features_SHAP.ipynb` notebook (cells 5–7). Clean `E0_1009_47feats_unbal` remains the official primary reproduction (`|ΔF1| = 0.0330 > 0.02`, while clean `default` and 5-fold configurations pass `±0.02`), so `RQ1` remains conservatively rated **`Inconclusive`**.
 
 ## 2. RQ1 – Matched-Budget Protocol Comparison: Random Split (`E0` / `E1_S0`) to Clone-Grouped 5×5 CV (`E1_S1` / `E1`)
 

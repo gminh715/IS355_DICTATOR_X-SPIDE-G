@@ -8,13 +8,13 @@ import pytest
 from scripts import submission_provenance as provenance
 
 
-def write_deck(path, count=23):
+def write_deck(path, count=33):
     with zipfile.ZipFile(path, "w") as package:
         for i in range(1, count + 1):
             package.writestr(f"ppt/slides/slide{i}.xml", "<slide/>")
 
 
-@pytest.mark.parametrize("count", [1, 21])
+@pytest.mark.parametrize("count", [1, 33])
 def test_slide_export_requires_one_render_per_actual_slide(tmp_path, count):
     pptx, pdf = tmp_path / "deck.pptx", tmp_path / "deck.pdf"
     write_deck(pptx, count)
@@ -57,7 +57,7 @@ def test_slide_pdf_rejects_rebuilt_pptx_with_old_render(tmp_path):
     pptx, pdf = tmp_path/"deck.pptx", tmp_path/"deck.pdf"
     write_deck(pptx)
     pdf.write_bytes(b"current PDF export")
-    receipt = {"pptx_sha256": provenance.sha256(pptx), "pdf_sha256": provenance.sha256(pdf), "images": {str(i): "image-hash" for i in range(23)}}
+    receipt = {"pptx_sha256": provenance.sha256(pptx), "pdf_sha256": provenance.sha256(pdf), "images": {str(i): "image-hash" for i in range(33)}}
     provenance.validate_slide_export(pptx, pdf, receipt)
     pptx.write_bytes(b"rebuilt deck after a correction")
     with pytest.raises(AssertionError, match="different PPTX"):
@@ -69,7 +69,7 @@ def test_visual_review_rejects_missing_pages_and_changed_report(tmp_path):
     for p in (report, pptx, slides_pdf):
         p.write_bytes(p.name.encode())
     write_deck(pptx)
-    review = {"report_sha256": provenance.sha256(report), "pptx_sha256": provenance.sha256(pptx), "slides_pdf_sha256": provenance.sha256(slides_pdf), "report_pages": 15, "report_pages_reviewed": list(range(1, 16)), "slides_reviewed": list(range(1, 24)), "status": "PASS"}
+    review = {"report_sha256": provenance.sha256(report), "pptx_sha256": provenance.sha256(pptx), "slides_pdf_sha256": provenance.sha256(slides_pdf), "report_pages": 15, "report_pages_reviewed": list(range(1, 16)), "slides_reviewed": list(range(1, 34)), "status": "PASS"}
     provenance.validate_visual_review(report, pptx, slides_pdf, review)
     review["report_pages_reviewed"].pop()
     with pytest.raises(AssertionError, match="review incomplete"):

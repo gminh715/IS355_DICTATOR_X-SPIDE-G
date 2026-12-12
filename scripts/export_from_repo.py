@@ -103,6 +103,8 @@ def export_t1_01() -> None:
         & (~e0_df["run_id"].astype(str).str.endswith("_mean"))
     ]
     for _, r in e0_runs.iterrows():
+        run_id_str = str(r["run_id"])
+        is_bug_ctrl = run_id_str == "E0_1009_47feats_notebook_bug"
         for src_col, met_name in METRIC_MAP.items():
             if src_col not in e0_runs.columns or pd.isna(r[src_col]):
                 continue
@@ -110,7 +112,7 @@ def export_t1_01() -> None:
                 {
                     "scenario_id": "T1-01",
                     "hypothesis": "RQ1",
-                    "method": str(r["run_id"]),
+                    "method": run_id_str,
                     "config_id": "M2-v1.1-T1-01",
                     "seed": int(r["seed"]),
                     "fold": str(r["fold"]),
@@ -118,8 +120,8 @@ def export_t1_01() -> None:
                     "value": float(r[src_col]),
                     "dataset": "S_full",
                     "split": str(r["split_type"]),
-                    "git_commit": "dec0538",
-                    "run_date": "2026-11-13",
+                    "git_commit": _git_short("HEAD") if is_bug_ctrl else "dec0538",
+                    "run_date": "2026-12-11" if is_bug_ctrl else "2026-11-13",
                     "machine": MACHINE_STR,
                     "model_family": "lgbm",
                     "n_features": int(r["n_features"]),
@@ -246,6 +248,17 @@ def export_t2() -> None:
         )
     pd.DataFrame(rows).to_csv(RAW_DIR / "T2-01_runs.csv", index=False)
 
+    s3_path = REPO_ROOT / "results" / "S3_temporal_holdout.csv"
+    if s3_path.exists():
+        s3_df = pd.read_csv(s3_path)
+        s3_df.insert(0, "scenario_id", "T2-01")
+        s3_df.insert(1, "hypothesis", "RQ1,RQ2b")
+        s3_df["config_id"] = "M2-v2.0-T2-01-S3"
+        s3_df["git_commit"] = _git_short("HEAD")
+        s3_df["run_date"] = "2026-12-11"
+        s3_df["machine"] = MACHINE_STR
+        s3_df.to_csv(RAW_DIR / "T2-01_s3_temporal.csv", index=False)
+
     # T2-02 TreeSHAP ranking (seed 42 OOF + 5-seed stability across seeds 42..46)
     xai = json.loads((REPO_ROOT / "results" / "xai_gsem_summary.json").read_text(encoding="utf-8"))
     stab_path = REPO_ROOT / "results" / "shap_seed_stability.json"
@@ -358,6 +371,13 @@ def export_t2() -> None:
     err_df.to_csv(RAW_DIR / "T2-02_error_cases.csv", index=False)
 
     audit = json.loads((REPO_ROOT / "results" / "data_audit_summary.json").read_text(encoding="utf-8"))
+    blocks_audit_path = REPO_ROOT / "results" / "logs" / "creation_blocks_audit.json"
+    s3_completed = (REPO_ROOT / "results" / "S3_temporal_holdout.csv").exists()
+    s3_cov_pct = 0.0
+    if blocks_audit_path.exists():
+        blocks_audit = json.loads(blocks_audit_path.read_text(encoding="utf-8"))
+        s3_cov_pct = float(blocks_audit.get("coverage_pct", 0.0))
+
     conf_row = {
         "scenario_id": "T2-02",
         "hypothesis": "RQ2b",
@@ -372,10 +392,10 @@ def export_t2() -> None:
         "gsem_unresolved_jump_median": float(xai["gsem_unresolved_jump_median"]),
         "gsem_unresolved_jump_mean": float(xai["gsem_unresolved_jump_mean"]),
         "gsem_unresolved_jump_gt50_count": int(xai["gsem_unresolved_jump_gt50_count"]),
-        "s3_temporal_gate_status": "SKIPPED_NO_TIMESTAMPS",
-        "s3_block_number_coverage_pct": 0.0,
-        "git_commit": "9f9a032",
-        "run_date": "2026-11-21",
+        "s3_temporal_gate_status": "COMPLETED" if s3_completed else "SKIPPED_NO_TIMESTAMPS",
+        "s3_block_number_coverage_pct": s3_cov_pct,
+        "git_commit": _git_short("HEAD") if s3_completed else "9f9a032",
+        "run_date": "2026-12-11" if s3_completed else "2026-11-21",
     }
     pd.DataFrame([conf_row]).to_csv(RAW_DIR / "T2-02_oof_confusion.csv", index=False)
 
@@ -858,7 +878,7 @@ def export_t6() -> None:
             "tx_hash_or_ref": "0x624487f2289ead7b30d5e6551a66c3da0c6afcfba96f00025e13ab9a521adec1; finalize=0xb94eb244a22afffbd1ad95715706c4b80a3fb8a4385350363ae03ea26a4e2889",
             "git_commit": "5120e68",
             "run_date": "2026-11-21",
-            "notes": "Live Sepolia D3 N=100 quorum batch (EIP-8037 state creation gas multiplier)",
+            "notes": "Live Sepolia D3 N=100 quorum batch (measured live gas; fork attribution unverified)",
         },
         {
             "scenario_id": "T6-02",

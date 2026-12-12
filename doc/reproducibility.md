@@ -1,4 +1,4 @@
-# X-SPIDE-G 1.0 reproducibility and development
+# X-SPIDE-G 2.0 reproducibility and development
 
 Run commands from the repository root. Use Python 3.12. Dependencies are pinned in [requirements.txt](../requirements.txt) and [pyproject.toml](../pyproject.toml). The research machine and environment are recorded in [environment_and_machine.json](../results/logs/environment_and_machine.json).
 
@@ -18,7 +18,7 @@ Use the existing environment when available. On Linux/macOS use `python3.12 -m v
 .\.venv\Scripts\python.exe -B -m pytest tests/stats tests/models/test_phase2_outputs.py tests/models/test_phase4_outputs.py tests/models/test_multi_baseline_outputs.py tests/data/test_phase1_outputs.py tests/contracts/test_phase7_outputs.py tests/test_submission_provenance.py tests/test_submission_staging.py -q -p no:cacheprovider
 ```
 
-These commands read saved outputs and exercise statistical/source checks without training or sending transactions. `make validate-results` checks 31 manifest entries and companion files. The frozen-model test evaluates the saved artifact. See [validation status](research/validation.md) for evidence boundaries.
+These commands read saved outputs and exercise statistical/source checks without training or sending transactions. `make validate-results` checks 32 manifest entries (`R1..R32`) and companion files. The frozen-model test evaluates the saved artifact. See [validation status](research/validation.md) for evidence boundaries.
 
 Build the frontend before deliverable tests:
 
@@ -46,9 +46,10 @@ The build runs TypeScript checking and Vite and replaces `web/dist/`. It does no
 | Workflow | Command | Effects |
 |---|---|---|
 | Data | `python -m src.data.download` then `python -m src.data.pipeline --skip-rpc` | Download/audit data and write splits |
-| Baselines | `python -m src.models.run_phase2` | Fit E0–E2 and write model/results |
+| Creation blocks & `S3` split | `python -B scripts/fetch_creation_blocks.py --verify-sample 100` then `python -m src.data.pipeline --skip-rpc --temporal-only` | Recover 7,446 `block_number`s via Etherscan V2 & freeze `S3` split |
+| Baselines | `python -m src.models.run_phase2` | Fit E0 (incl. bug control)–E2 and write model/results |
 | Features | `python -m src.features.pipeline` | Extract features and timing observations |
-| Main experiments | `python -m src.models.run_phase4_experiments` | Fit configurations, statistics, sensitivity and E6 |
+| Main experiments | `python -m src.models.run_phase4_experiments` (`--only-s3` for `S3` only) | Fit configurations, statistics, sensitivity, `S3` temporal holdout and E6 |
 | Other model families | `python -m src.models.run_multi_baselines --configs E1_S0_random_5x5 E1 E4b E4c` | Fit XGB/RF/MLP comparisons |
 | Explainability | `python -m src.models.phase4_xai` | Write SHAP, CFG and error diagnostics |
 | Contract tests | `python -m pytest tests/contracts --cov=src/contracts --cov-report=term-missing` | Execute EVM/fuzz tests and coverage |

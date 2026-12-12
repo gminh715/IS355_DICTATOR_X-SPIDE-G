@@ -47,6 +47,7 @@ def test_e0_reproduction_csv() -> None:
     for expected in (
         "published_xspide_paper",
         "E0_1009_47feats_unbal",
+        "E0_1009_47feats_notebook_bug",
         "E0_2710_43feats",
         "E0_random5fold_47feats_unbal_mean",
         "E0_random5fold_99feats_gridbest_mean",
@@ -56,6 +57,11 @@ def test_e0_reproduction_csv() -> None:
     row_1009 = df.loc[df["run_id"] == "E0_1009_47feats_unbal"].iloc[0]
     assert int(row_1009["n_features"]) == 47
     assert abs(float(row_1009["delta_ROC-AUC"])) < 0.01
+
+    row_bug = df.loc[df["run_id"] == "E0_1009_47feats_notebook_bug"].iloc[0]
+    assert int(row_bug["n_features"]) == 47
+    assert abs(float(row_bug["delta_F1"])) <= 0.001
+    assert abs(float(row_bug["delta_ROC-AUC"])) <= 0.001
 
 
 def test_e1_and_e2_fold_results_complete_and_consistent() -> None:

@@ -247,6 +247,7 @@ def stratified_bootstrap_ci(
     n_resamples: int = 1000,
     seed: int = 42,
     alpha: float = 0.05,
+    metric_keys: Sequence[str] | None = None,
 ) -> dict[str, dict[str, float]]:
     """Compute point estimates and stratified percentile bootstrap CIs."""
     y_t = np.asarray(y_true, dtype=int)
@@ -259,21 +260,21 @@ def stratified_bootstrap_ci(
         raise ValueError("Both classes must be present for stratified bootstrap")
 
     rng = np.random.default_rng(seed)
-    metric_keys = ("pr_auc", "roc_auc", "f1", "precision", "recall", "accuracy")
-    samples: dict[str, list[float]] = {k: [] for k in metric_keys}
+    selected_keys = tuple(metric_keys) if metric_keys is not None else ("pr_auc", "roc_auc", "f1", "precision", "recall", "accuracy")
+    samples: dict[str, list[float]] = {k: [] for k in selected_keys}
 
     for _ in range(n_resamples):
         b_pos = rng.choice(pos_idx, size=len(pos_idx), replace=True)
         b_neg = rng.choice(neg_idx, size=len(neg_idx), replace=True)
         b_idx = np.concatenate([b_pos, b_neg])
         m = evaluate_predictions(y_t[b_idx], y_s[b_idx], threshold=threshold)
-        for k in metric_keys:
+        for k in selected_keys:
             samples[k].append(float(m[k]))
 
     low_q = 100.0 * (alpha / 2.0)
     high_q = 100.0 * (1.0 - alpha / 2.0)
     summary: dict[str, dict[str, float]] = {}
-    for k in metric_keys:
+    for k in selected_keys:
         arr = np.asarray(samples[k], dtype=np.float64)
         summary[k] = {
             "point": float(point[k]),

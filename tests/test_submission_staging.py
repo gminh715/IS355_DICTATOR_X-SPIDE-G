@@ -16,8 +16,8 @@ def write(root: Path, name: str, content: str) -> Path:
 
 
 def configure(monkeypatch, root: Path) -> tuple[Path, Path]:
-    paper = root / "build/release/1.0/report"
-    kit = root / "build/release/1.0/results-kit"
+    paper = root / "build/release/2.0/report"
+    kit = root / "build/release/2.0/results-kit"
     monkeypatch.setattr(release, "ROOT", root)
     monkeypatch.setattr(release, "SOURCE", root / "doc/paper")
     monkeypatch.setattr(release, "PAPER", paper)
@@ -30,16 +30,16 @@ def test_stage_paper_resolves_figures_from_flat_source_folder(tmp_path, monkeypa
     write(tmp_path, "doc/paper/main.tex", r"\includegraphics{../../results/figures/chart.pdf}")
     for name in ("README.md", "references.bib", "llncs.cls", "splncs04-unsrt.bst"):
         write(tmp_path, f"doc/paper/{name}", name)
-    write(tmp_path, "doc/paper/slides_source.pptx", "editable slides")
+    write(tmp_path, "doc/paper/slides_v2/X-SPIDE-G_Slides_v2.pptx", "official slides")
     figure = write(tmp_path, "results/figures/chart.pdf", "canonical figure")
-    write(tmp_path, "build/release/1.0/report/stale.tex", "previous staging")
+    write(tmp_path, "build/release/2.0/report/stale.tex", "previous staging")
 
     release.stage_paper()
 
     assert (paper / "main.tex").read_text() == r"\includegraphics{figures/chart.pdf}"
     assert (paper / "figures/chart.pdf").read_bytes() == figure.read_bytes()
     assert (paper / "splncs04-unsrt.bst").is_file()
-    assert not (paper / "slides_source.pptx").exists()
+    assert not (paper / "slides_v2").exists()
     assert not (paper / "stale.tex").exists()
 
 
@@ -55,10 +55,11 @@ def test_kit_only_assembles_current_docs_and_preserves_compiled_report(tmp_path,
         write(tmp_path, name, name)
     write(tmp_path, "configs/T1.yaml", "frozen configuration")
     write(tmp_path, "results/RESULTS_MANIFEST.csv", "result_id,file")
+    write(tmp_path, "results/DEVIATIONS.md", "dated deviations log")
     write(tmp_path, "results/raw/observations.csv", "archived observations")
     write(tmp_path, "results/unrelated_model_output.csv", "outside portable kit")
-    write(tmp_path, "build/release/1.0/results-kit/doc/plans/stale.md", "old plan")
-    compiled = write(tmp_path, "build/release/1.0/report/main.pdf", "reviewed PDF")
+    write(tmp_path, "build/release/2.0/results-kit/doc/plans/stale.md", "old plan")
+    compiled = write(tmp_path, "build/release/2.0/report/main.pdf", "reviewed PDF")
 
     release.sync_package(stage_report=False)
 
@@ -66,6 +67,7 @@ def test_kit_only_assembles_current_docs_and_preserves_compiled_report(tmp_path,
     for category in ("design", "research", "reports", "guides"):
         assert (kit / f"doc/{category}/current.md").read_text() == category
     assert (kit / "results/raw/observations.csv").read_text() == "archived observations"
+    assert (kit / "results/DEVIATIONS.md").read_text() == "dated deviations log"
     assert not (kit / "results/unrelated_model_output.csv").exists()
     assert not (kit / "doc/plans").exists()
     assert not (kit / "doc/archive").exists()
@@ -79,15 +81,15 @@ def test_release_package_needs_only_current_sources(tmp_path, monkeypatch):
     monkeypatch.setattr(builder, "PAPER", paper)
     monkeypatch.setattr(builder, "FINAL", final)
     monkeypatch.setattr(builder, "capture_source", lambda root, commit: {"sha256": "test-source", "dirty": False})
-    write(tmp_path, "doc/paper/main.tex", r"\newcommand{\repotag}{1.0}")
-    write(tmp_path, "doc/paper/README.md", "Version 1.0")
+    write(tmp_path, "doc/paper/main.tex", r"\newcommand{\repotag}{v2.0-final}")
+    write(tmp_path, "doc/paper/README.md", "Version 2.0")
     release.stage_paper()
-    report = write(tmp_path, "build/release/1.0/report/main.pdf", "synthetic compiled test fixture")
-    write(tmp_path, "build/release/1.0/results-kit/results/RESULTS_MANIFEST.csv", "result_id,file")
-    slides = final / f"{builder.STEM}_Slides.pptx"
+    report = write(tmp_path, "build/release/2.0/report/main.pdf", "synthetic compiled test fixture")
+    write(tmp_path, "build/release/2.0/results-kit/results/RESULTS_MANIFEST.csv", "result_id,file")
+    slides = write(tmp_path, "doc/paper/slides_v2/X-SPIDE-G_Slides_v2.pptx", "")
     with zipfile.ZipFile(slides, "w") as package:
         package.writestr("ppt/slides/slide1.xml", "<slide/>")
-    slide_pdf = write(tmp_path, f"build/release/1.0/{builder.STEM}_Slides.pdf", "synthetic export fixture")
+    slide_pdf = write(tmp_path, "doc/paper/slides_v2/X-SPIDE-G_Slides_v2.pdf", "synthetic export fixture")
     build = {"inputs": provenance.paper_inputs(paper), "pdf_sha256": provenance.sha256(report), "pages": 1, "references_resolved": True}
     (final / "BUILD_RECEIPT.json").write_text(json.dumps(build))
     export = {"pptx_sha256": provenance.sha256(slides), "pdf_sha256": provenance.sha256(slide_pdf), "images": {"slide-01.png": "test-image"}}
@@ -99,7 +101,8 @@ def test_release_package_needs_only_current_sources(tmp_path, monkeypatch):
 
     with zipfile.ZipFile(archive) as package:
         receipt = json.loads(package.read("SUBMISSION_MANIFEST.json"))
-        assert receipt["release_tag"] == "1.0"
+        assert receipt["release_tag"] == "v2.0-final"
+        assert receipt["release_kind"] == "X-SPIDE-G 2.0"
         assert len(package.namelist()) == 7
         assert not any("Week4" in name or "FEEDBACK" in name for name in package.namelist())
         for name, digest in receipt["files"].items():

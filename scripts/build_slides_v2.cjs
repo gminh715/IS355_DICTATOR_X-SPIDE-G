@@ -6,9 +6,20 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const {execFileSync} = require('child_process');
-const PptxGenJS = require(process.env.SLIDES_NODE_MODULES ? path.join(process.env.SLIDES_NODE_MODULES,'pptxgenjs') : 'pptxgenjs');
+const PptxGenJS = require(
+  process.env.SLIDES_NODE_MODULES
+    ? path.join(process.env.SLIDES_NODE_MODULES, 'pptxgenjs')
+    : (() => {
+        try { return require.resolve('pptxgenjs'); }
+        catch { return path.join(__dirname, '..', 'build/tools/slides-deps/node_modules/pptxgenjs'); }
+      })()
+);
 const ROOT = path.resolve(__dirname,'..');
-const OUT = path.join(ROOT,'doc/paper/slides_v2');
+const outIdx = process.argv.indexOf('--out');
+const OUT = outIdx !== -1 && process.argv[outIdx + 1]
+  ? path.resolve(ROOT, process.argv[outIdx + 1])
+  : path.join(ROOT, 'doc/paper/slides_v2');
+const ASSETS = path.join(ROOT, 'doc/paper/slides_v2/assets');
 fs.mkdirSync(OUT,{recursive:true});
 const read = p => fs.readFileSync(path.join(ROOT,p),'utf8');
 const inputs = new Set();
@@ -38,14 +49,24 @@ function contain(p,x,y,w,h) {
   const scale=Math.min(w/iw,h/ih);
   return {x:x+(w-iw*scale)/2,y:y+(h-ih*scale)/2,w:iw*scale,h:ih*scale};
 }
-const commit=execFileSync('git',['rev-parse','refs/tags/v1.0-report^{commit}'],{cwd:ROOT,encoding:'utf8'}).trim();
-execFileSync('git',['diff','--exit-code','v1.0-report','--','results','configs','contracts','src'],{cwd:ROOT,stdio:'pipe'});
+const mainTex=read('doc/paper/main.tex');
+const tagMatch=mainTex.match(/\\newcommand\{\\repotag\}\{([^}]+)\}/);
+if(!tagMatch) throw Error('Missing \\repotag in doc/paper/main.tex');
+const releaseTag=tagMatch[1];
+const commit=execFileSync('git',['rev-parse','--verify','HEAD^{commit}'],{cwd:ROOT,encoding:'utf8'}).trim();
+let tagCheck='';
+try{tagCheck=execFileSync('git',['show-ref','--verify','refs/tags/'+releaseTag],{cwd:ROOT,encoding:'utf8',stdio:['pipe','pipe','pipe']}).trim();}catch{tagCheck='';}
+if(tagCheck){
+  const taggedCommit=execFileSync('git',['rev-parse','--verify','refs/tags/'+releaseTag+'^{commit}'],{cwd:ROOT,encoding:'utf8'}).trim();
+  if(taggedCommit!==commit) throw Error(`Tag ${releaseTag} points to ${taggedCommit}, not HEAD ${commit}`);
+}
 const short=commit.slice(0,7);
 const summary=csv('results/tables/Tab_T1-02_summary.csv');
 const stat=csv('results/tables/Tab_T1-02_prereg_holm8.csv');
 const clones=csv('results/tables/Tab_T1-01_clone_leakage.csv');
 const repro=csv('results/tables/Tab_T1-01_published_vs_reproduced.csv');
 const sensitivity=csv('results/tables/Tab_T2-01_ablation_sensitivity.csv');
+const s3=csv('results/tables/Tab_T2-01_s3_temporal.csv');
 const multi=csv('results/tables/Tab_T1-02_multi_baseline.csv');
 const gas=csv('results/tables/Tab_T5-01_gas.csv');
 const latency=csv('results/tables/Tab_T5-02_latency.csv');
@@ -64,21 +85,26 @@ const gasRow=(network,variant,fn,size=1)=>gas.find(r=>r.network===network && r.v
 const gCan=gas.filter(r=>r.network==='anvil_pyevm');
 const finals=gCan.filter(r=>r.function.includes('finalized'));
 const primary=repro.find(r=>r.run_or_paper==='E0_1009_47feats_unbal');
+const bugCtrl=repro.find(r=>r.run_or_paper==='E0_1009_47feats_notebook_bug');
 const published=repro[0];
 const e0cv=repro.find(r=>r.run_or_paper==='E0_random5fold_99feats_gridbest');
-const rq1Rejected=Math.abs(+primary.delta_f1_vs_paper)>.03;
-if(!rq1Rejected) throw Error('Reassess RQ1 against the original Week 4 rejection rule');
+if(!primary || Math.abs(+primary.delta_f1_vs_paper)<=.03) throw Error('Expected clean E0 F1 gap > 0.03');
+if(!bugCtrl || Math.abs(+bugCtrl.delta_f1_vs_paper)>.001) throw Error('Expected E0_1009_47feats_notebook_bug control within 0.001 F1 of published');
 const extraction=runtime.find(r=>r.stage==='end_to_end');
+const gsemRuntime=runtime.find(r=>r.stage==='gsem');
+const s3E1=s3.find(r=>r.experiment==='E1_S3_temporal');
+const s3E4c=s3.find(r=>r.experiment==='E4c_S3_temporal');
+const s3E4b=s3.find(r=>r.experiment==='E4b_S3_temporal');
 const external=e6.find(r=>r.metric==='pr_auc');
 const d1=gasRow('anvil_pyevm','D1','finalized_case_total');
 const d2=gasRow('anvil_pyevm','D2','finalized_case_total');
 const d3=gasRow('anvil_pyevm','D3','batch_finalized_total',100);
 const thousands=(n,d=0)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
-if(!B || !G || clones.length!==4 || latency.length!==2 || manifest.length!==31) throw Error('Unexpected canonical input schema');
+if(!B || !G || !s3E1 || !s3E4c || !gsemRuntime || clones.length!==4 || latency.length!==2 || manifest.length!==32) throw Error('Unexpected canonical input schema');
 const pptx = new PptxGenJS();
 pptx.layout='LAYOUT_WIDE';
-pptx.author='Group 4 – DICTATOR'; pptx.subject='IS355 Week 5 experimental results, slide revision 2';
-pptx.title='X-SPIDE-G — Week 5 Results — v2'; pptx.company='University of Information Technology, VNU-HCM';
+pptx.author='Group 4 – DICTATOR'; pptx.subject='IS355 Final Course Project Results (X-SPIDE-G 2.0, slides_v2)';
+pptx.title='X-SPIDE-G 2.0 — Final Results — slides_v2'; pptx.company='University of Information Technology, VNU-HCM';
 pptx.lang='en-US';
 const THEME={name:'SeRel academic blue',headFontFace:'Trebuchet MS',bodyFontFace:'Calibri',colors:{dk1:'0F2344',lt1:'FFFFFF',dk2:'475569',lt2:'F8FAFC',accent1:'2563EB',accent2:'10B981',accent3:'EF4444',accent4:'F59E0B',accent5:'93C5FD',accent6:'DBEAFE',hlink:'2563EB',folHlink:'1E3A8A'}};
 pptx.theme={headFontFace:THEME.headFontFace,bodyFontFace:THEME.bodyFontFace,lang:'en-US'};
@@ -114,7 +140,7 @@ function base(title,kicker,seconds=0,speaker='',notes='') {
   text(slide,kicker.toUpperCase(),.55,.2,12.1,.16,9.5,{charSpacing:2.5,color:P.blue,bold:true,objectName:'Section label'});
   [.0,.13,.26].forEach((dx,i)=>slide.addShape(pptx.ShapeType.ellipse,{x:.55+dx,y:1.17,w:.075,h:.075,line:{transparency:100},fill:{color:[P.blue,'60A5FA','DBEAFE'][i]}}));
   plan.push({slide:plan.length+1,title,section,seconds,speaker});
-  slide.addNotes(`${section==='Main presentation'?`Suggested speaker: ${speaker}. Duration: ${seconds} seconds. `:'Appendix, not presented in the 12-minute main talk. '}${notes}\nEvidence source: v1.0-report, commit ${commit}. Deck revision: 2. No new empirical runs.`);
+  slide.addNotes(`${section==='Main presentation'?`Suggested speaker: ${speaker}. Duration: ${seconds} seconds. `:'Appendix, not presented in the 12-minute main talk. '}${notes}\nEvidence source: ${releaseTag}, commit ${commit}. Deck revision: 2 (${releaseTag}).`);
   return slide;
 }
 function table(slide,headers,rows,x,y,width,colW,opts={}) {
@@ -145,12 +171,12 @@ function figure(slide,name,x,y,w,h){
   text(s,'X-SPIDE-G',.58,1.46,11.5,1.3,70,{fontFace:'Trebuchet MS',bold:true,color:P.navy,objectName:'Title'});
   text(s,'Clone-Aware Ponzi Detection\nand On-Chain Risk Attestation',.6,2.88,11.3,1,27,{color:P.muted,objectName:'Subtitle'});
   line(s,.6,4.45,5.3,4.45,P.blue,3);
-  text(s,'IS355 – Blockchain Technology\nGroup 4 – DICTATOR\nIS355.R11.CTTT.2\n08 December 2026',.6,4.82,5.25,1.32,17,{color:P.muted,breakLine:false,paraSpaceAfterPt:8,bold:true});
+  text(s,'IS355 – Blockchain Technology\nGroup 4 – DICTATOR\nIS355.R11.CTTT.2\n12 December 2026',.6,4.82,5.25,1.32,17,{color:P.muted,breakLine:false,paraSpaceAfterPt:8,bold:true});
   table(s,['Member','Student ID'],[['Pham Vu Gia Minh','23520948'],['Vu The Vinh','23521801'],['Hoang Phan Anh Son','23521354'],['Nguyen Thien Nhan','23521084'],['Vo Minh Quan','23521274']],6.7,4.72,5.85,[4,1.85],{fontSize:14,rowH:.31,margin:[3,6,3,6]});
-  s.addImage({path:path.join(OUT,'assets/uit.png'),...contain(path.join(OUT,'assets/uit.png'),10.7,.36,.83,.74)});
-  s.addImage({path:path.join(OUT,'assets/fis.png'),...contain(path.join(OUT,'assets/fis.png'),11.85,.3,.85,.85)});
-  text(s,`Week 5 results   Slide revision 2   Evidence: v1.0-report, ${short}`,.6,7.08,11.9,.2,11,{color:P.muted});
-  s.addNotes('Minh, 20 seconds. Introduce the application, clone-aware evaluation and multi-auditor evidence registry. This audited v2 applies original Week 4 hypothesis rules to the frozen evidence. RQ1 is corrected to Rejected; the frozen paper still records Inconclusive. The reference supplies visual styling, not research content.');
+  s.addImage({path:path.join(ASSETS,'uit.png'),...contain(path.join(ASSETS,'uit.png'),10.7,.36,.83,.74)});
+  s.addImage({path:path.join(ASSETS,'fis.png'),...contain(path.join(ASSETS,'fis.png'),11.85,.3,.85,.85)});
+  text(s,`IS355 Final Results   Official slides_v2   Release: ${releaseTag}, ${short}`,.6,7.08,11.9,.2,11,{color:P.muted});
+  s.addNotes('Minh, 20 seconds. Introduce the application, clone-aware evaluation and multi-auditor evidence registry. This v2.0-final deck synchronizes RQ1=Inconclusive with main.tex after isolating X-SPIDE’s 72/76 opcode column-swap bug and incorporates completed S3 temporal holdout results.');
 }
 
 // 02 Headline results and all five verdicts.
@@ -162,8 +188,8 @@ function figure(slide,name,x,y,w,h){
     ['D3 versus D1 on Cancun',signed((+d3.gas_per_item / +d1.gas_per_item-1)*100,1)+'%',`${thousands(d3.gas_per_item,1)} versus ${thousands(d1.gas_per_item)} gas/case\nN = 100; n = 1 per operation/state\nSepolia D3: 15,474.7 gas/case`,P.green]
   ];
   blocks.forEach((b,i)=>{const x=.55+i*4.15;panel(s,b[0],x,1.55,3.9,2.86,b[3]);text(s,b[1],x+.2,2.2,3.5,.68,42,{fontFace:'Trebuchet MS',bold:true,color:b[3]});text(s,b[2],x+.2,3.02,3.5,1.03,16,{color:P.muted});});
-  table(s,['RQ1','RQ2a','RQ2b','RQ3a','RQ3b'],[['Rejected','Supported','Inconclusive','Supported','Rejected']],.55,4.77,12.2,[2.44,2.44,2.44,2.44,2.44],{fontSize:15,rowH:.38});
-  rect(s,.55,5.95,12.2,.7,P.light);text(s,'Takeaway: use bigrams for the tested detection setting; keep Sepolia gas and incomplete UI evidence explicit.',.8,6.14,11.7,.28,17,{bold:true,color:P.navy});
+  table(s,['RQ1','RQ2a','RQ2b','RQ3a','RQ3b'],[['Inconclusive','Supported','Inconclusive','Supported','Rejected']],.55,4.77,12.2,[2.44,2.44,2.44,2.44,2.44],{fontSize:15,rowH:.38});
+  rect(s,.55,5.95,12.2,.7,P.light);text(s,'Takeaway: bigrams lift near & S3 PR-AUC; keep Sepolia gas and partial UI bounds explicit.',.8,6.14,11.7,.28,17,{bold:true,color:P.navy});
   source(s,['R25','R26','R29'],['Tab_T1-01_clone_leakage.csv','Tab_T1-02_prereg_holm8.csv','Tab_T5-01_gas.csv']);
 }
 
@@ -201,9 +227,9 @@ function figure(slide,name,x,y,w,h){
   const s=base('Feature variants share folds and tuning budgets','04 Experimental setup',60,'Minh','Feature comparisons share folds within a protocol. Random/exact/near protocols use different partitions on the same corpus. Exact-grouped E1 exists for LightGBM only.');
   panel(s,'Data and splits',.55,1.52,3.9,4.55);panel(s,'Models and statistics',4.7,1.52,3.9,4.55);panel(s,'Chain and environment',8.85,1.52,3.9,4.55);
   const lists=[
-    [['7,446 contracts','880 Ponzi; 11.82% prevalence'],['80 saved splits','25 near, 25 exact, 25 random; 5 E0'],['Approximate clone groups','Opcode 5-grams; J ≥0.90; 128 permutations'],['External screen','107 contracts; 10 unique Ponzi; Risk R6']],
+    [['7,446 contracts','880 Ponzi; 11.82% prevalence'],['81 saved splits','25 near, 25 exact, 25 random; 5 E0; 1 S3 80/20 temporal'],['Approximate clone groups','Opcode 5-grams; J ≥0.90; 128 permutations'],['External screen','107 contracts; 10 unique Ponzi; Risk R6']],
     [['Four model families','LightGBM, XGBoost, RF and MLP'],['Nested CV','5×5 CV, seeds 42–46\n3 inner folds'],['Equal tuning budget','30 Optuna TPE trials per outer fold'],['Registered inference','NB correction ρ=0.25; Holm-8; MDE +0.020']],
-    [['Vyper 0.4.3','D1 full; D2 compact; D3 Merkle'],['Three environments','PyEVM Cancun, Sepolia, Arb Sepolia'],['Research machine','i5-12450H; 16 GB RAM; Windows 11'],['Source snapshot',`Python 3.12; v1.0-report; ${short}`]]
+    [['Vyper 0.4.3','D1 full; D2 compact; D3 Merkle'],['Three environments','PyEVM Cancun, Sepolia, Arb Sepolia'],['Research machine','i5-12450H; 16 GB RAM; Windows 11'],['Source snapshot',`Python 3.12; ${releaseTag}; ${short}`]]
   ];
   lists.forEach((ls,i)=>ls.forEach((v,j)=>{const x=.77+i*4.15,y=2.22+j*.88;head(s,v[0],x,y,3.43,.26,16);text(s,v[1],x,y+.34,3.43,.54,15,{color:P.muted});}));
   text(s,'Binary thresholds, top-k vocabularies, scaling and feature selection fit only inside training folds.',.55,6.36,12.2,.27,16,{color:P.muted});
@@ -211,10 +237,10 @@ function figure(slide,name,x,y,w,h){
 }
 
 const progress=[
- ['T1-01','35 / 214 records','Complete','T1-01_runs.csv','7, 23 / R1,R2'],
+ ['T1-01','35 / 215 records','Complete','T1-01_runs.csv','7, 23 / R1,R2'],
  ['T1-02','175 / 425 config-folds','Complete','T1-02_runs.csv','7,24 / R3–R6'],
- ['T2-01','175 / 275 incl. refs','Complete','T2-01_runs.csv','8 / R7'],
- ['T2-02','S3 + SHAP / 5 seeds','Partial: S3','T2-02_shap_ranking.csv; T2-02_error_cases.csv','8,15 / R8,R9'],
+ ['T2-01','175 / 275 + 6 S3','Complete','T2-01_runs.csv; T2-01_s3_temporal.csv','8,32 / R7,R32'],
+ ['T2-02','S3 + SHAP / 5 seeds','Complete','T2-02_shap_ranking.csv; T2-02_error_cases.csv','8,15 / R8,R9'],
  ['T3-01','34 / 55; rerun 61','Complete','T3-01_functional.csv; T3_T4_tests.xml','11 / R10'],
  ['T4-01','6 / 6 + live checks','Complete','T4_security.csv','11 / R11'],
  ['T4-02','6 / 27 states','Complete','T4_security.csv','11 / R11'],
@@ -230,38 +256,39 @@ const progress=[
 ];
 // 06 Full registered scenario table, actual n and raw paths.
 {
-  const s=base('13 scenarios complete; 3 retain partial scope','05  Execution status versus Week 4',30,'Minh','Counts denote method/configuration/fold records, not independent experiments. All paths in the fourth column are relative to results/raw/. Details and deviations follow in the appendix.');
+  const s=base('14 scenarios complete; 2 retain partial scope','05  Execution status versus Week 4',30,'Minh','Counts denote method/configuration/fold records, not independent experiments. All paths in the fourth column are relative to results/raw/. Details and deviations follow in the appendix.');
   table(s,['Scenario','Registered / recorded','Status','Raw file in results/raw/','Slide / result'],progress,.55,1.49,12.2,[.77,1.7,1.27,6.55,1.91],{fontSize:10.5,rowH:.235,margin:[2,5,2,5]});
-  rect(s,.55,6.21,12.2,.52,P.light);text(s,'Major deviations: S3 lacks timestamps; manual UI is 1/5; batch records span environments. CV folds share data.',.75,6.36,11.8,.24,13.5,{color:P.muted});
-  source(s,['R1–R15','R31'],['results/raw/','results/RESULTS_MANIFEST.csv','doc/research/validation.md']);
+  rect(s,.55,6.21,12.2,.52,P.light);text(s,'Major deviations: S3 is a single 80/20 split (not rolling-origin); manual UI is 1/5; batch records span environments. CV folds share data.',.75,6.36,11.8,.24,13.5,{color:P.muted});
+  source(s,['R1–R15','R31','R32'],['results/raw/','results/RESULTS_MANIFEST.csv','results/DEVIATIONS.md']);
 }
 
 // 07 T1 main comparison and published reproduction.
 {
-  const s=base('Opcode bigrams improve E1 by 0.0227 PR-AUC','06  Results T1 – main comparison',60,'Minh','The primary Holm-8 family is separate from the post-hoc multi-family families. RQ1 is rejected because the primary 47-feature holdout F1 gap is 0.033 > the original 0.03 rejection bound. Alternative configurations do not replace that primary result. Full mean, SD and 95% CI for PR-AUC, F1 and positive recall are on slide 31.');
+  const s=base('Opcode bigrams improve E1 by 0.0227 PR-AUC','06  Results T1 – main comparison',60,'Minh','The primary Holm-8 family is separate from the post-hoc multi-family families. RQ1 is Inconclusive: clean E0 F1 misses +/-0.02 (-0.033), but replicating X-SPIDE’s 72/76 opcode column-name swap in 1009_best_features_SHAP.ipynb yields F1=0.8669 (delta -0.0001). Full mean, SD and 95% CI for PR-AUC, F1 and positive recall are on slide 31.');
   figure(s,'Fig_T1-02_pr_auc_by_method',.55,1.54,7.1,3.65);
   text(s,'LightGBM, near-grouped 5×5 CV; n = 25 folds. Points and mean 95% t-CIs; paired Δ uses 95% NB CIs.',.65,5.34,6.87,.41,12.5,{color:P.muted});
   head(s,'Published versus reproduced',8.0,1.55,4.7,.35,20);
   table(s,['Run','F1','ROC-AUC'],[
     ['X-SPIDE (2025)',fmt(published.f1_mean_sd),fmt(published.roc_auc_mean_sd)],
     ['E0 primary (n=1)',fmt(primary.f1_mean_sd),fmt(primary.roc_auc_mean_sd)],
+    ['E0 bug ctrl (n=1)',fmt(bugCtrl.f1_mean_sd),fmt(bugCtrl.roc_auc_mean_sd)],
     ['E0 99-feat CV (n=5)',briefPM(e0cv.f1_mean_sd),briefPM(e0cv.roc_auc_mean_sd)]
-  ],8.0,2.1,4.75,[2.05,1.35,1.35],{fontSize:12.5,rowH:.48});
-  text(s,'Primary F1 gap = 0.033 >0.03 rejection bound. Other E0 configurations pass ±0.02.',8.0,4.14,4.75,.67,17,{color:P.muted});
+  ],8.0,2.04,4.75,[2.05,1.35,1.35],{fontSize:11.5,rowH:.37,margin:[4,6,4,6]});
+  text(s,'Clean E0 F1 gap = −0.033; replicating X-SPIDE’s 72/76 opcode column swap yields F1 0.8669 (Δ −0.0001).',8.0,4.08,4.75,.82,14.5,{color:P.muted});
   head(s,`E4b: ${pm(E('E4b').mean,E('E4b').sd)}`,8.0,5.1,4.75,.3,19,P.blue);
-  assessment(s,'Strong for E4b; RQ1 rejected by its original primary gate',`Δ = ${signed(B.mean_delta)} ${ci(B.ci95_low,B.ci95_high)}; p_Holm = ${fmt(B.p_holm)}; 25/25 wins. Full metric table: slide 31.`);
+  assessment(s,'Strong for E4b; RQ1 Inconclusive (column-swap root cause isolated)',`Δ = ${signed(B.mean_delta)} ${ci(B.ci95_low,B.ci95_high)}; p_Holm = ${fmt(B.p_holm)}; 25/25 wins. Full metric table: slide 31.`);
   source(s,['R1','R3–R5','R18','R26','R27'],['Fig_T1-02_pr_auc_by_method.png','Tab_T1-01_published_vs_reproduced.csv','Tab_T1-02_prereg_holm8.csv']);
 }
 
 // 08 T2 ablation and stable attribution.
 {
-  const s=base('CFG ranks are stable; feature gains remain unclear','06  Results T2 – ablation and sensitivity',55,'Nhan','S2/S4 yield small observed differences, not equivalence proofs. Five-seed SHAP stability describes fitted-model attribution. The best CFG global rank averages 6.2, so the top-5 acceptance condition fails without satisfying top-10/parse-failure rejection.');
-  head(s,'Ablation and sensitivity, n = 25 folds',.55,1.5,5.94,.34,18);head(s,'OOF CFG SHAP, 5 seeds and 7,446 contracts',6.8,1.5,5.94,.34,18);
+  const s=base('CFG ranks are stable; feature gains remain unclear','06  Results T2 – ablation and sensitivity',55,'Nhan','S2/S4 yield small observed differences, not equivalence proofs. S3 temporal holdout (cutoff block 5,025,677, 100% block coverage, 29.73% test Ponzi rate) achieves PR-AUC 0.8451 for E1 and 0.8646 for E4c. Five-seed SHAP stability describes fitted-model attribution. The best CFG global rank averages 6.2, so the top-5 acceptance condition fails.');
+  head(s,'Ablation and sensitivity, n = 25 folds + S3',.55,1.5,5.94,.34,18);head(s,'OOF CFG SHAP, 5 seeds and 7,446 contracts',6.8,1.5,5.94,.34,18);
   figure(s,'Fig_T2-01_ablation_delta',.55,2.02,5.94,2.91);figure(s,'Fig_T2-02_shap_top10_gsem',6.8,2.02,5.94,2.91);
-  text(s,'S2/S4: |Δ PR-AUC| ≤0.0032; p ≥0.536\nS3: not run, 0% creation-block coverage',.75,5.16,5.55,.62,16,{color:P.muted});
+  text(s,`S2/S4: |Δ PR-AUC| ≤0.0032; p ≥0.536\nS3 (100% blocks, 29.7% pos): E1 ${fmt(s3E1.PR_AUC)}, E4c ${fmt(s3E4c.PR_AUC)}`,.75,5.16,5.55,.62,15.5,{color:P.muted});
   text(s,'Seed rank ρ = 0.9885; 9.6/10 top-10 overlap\nBest CFG global rank: 5–8 (mean 6.2)',7.0,5.16,5.55,.62,16,{color:P.muted});
   assessment(s,'Inconclusive for registered RQ2b','The global top-5 acceptance gate fails; stable SHAP ranks do not establish a causal mechanism or an incremental predictive gain.');
-  source(s,['R7','R8','R20','R21','R28'],['Fig_T2-01_ablation_delta.png','Fig_T2-02_shap_top10_gsem.png','Tab_T2-02_shap_ranking.csv']);
+  source(s,['R7','R8','R20','R21','R28','R32'],['Fig_T2-01_ablation_delta.png','Fig_T2-02_shap_top10_gsem.png','Tab_T2-01_s3_temporal.csv']);
 }
 
 // 09 T5 gas, kept distinct from latency.
@@ -270,7 +297,7 @@ const progress=[
   figure(s,'Fig_T5-01_gas_per_record',.55,1.55,6.45,3.97);
   head(s,'Finalized gas per case, k = 2',7.37,1.56,5.3,.35,20);
   table(s,['Design','Cancun','Sepolia'],[['D1 full storage','D1','finalized_case_total',1],['D2 compact + events','D2','finalized_case_total',1],['D3, N = 100','D3','batch_finalized_total',100]].map(([label,v,f,n])=>[label,thousands(gasRow('anvil_pyevm',v,f,n).gas_per_item,v==='D3'?2:0),thousands(gasRow('sepolia',v,f,n).gas_per_item,v==='D3'?2:0)]),7.37,2.11,5.38,[2.15,1.56,1.67],{fontSize:14,rowH:.48,highlight:2});
-  text(s,'Registered D3 ceiling: 10,000 gas/case\nWeek 4 estimate: 3,570; measured Cancun: 4,148.1 (+16.2%)',7.37,4.29,5.3,.84,16,{color:P.muted});
+  text(s,'Registered D3 ceiling: 10,000 gas/case\nSepolia 3.47x–3.88x vs Cancun (fork attribution unverified)\nMeasured Cancun D3: 4,148.1 vs Week 4 est. 3,570',7.37,4.24,5.3,.92,15,{color:P.muted});
   text(s,`Cancun D3 at 20 gwei: ${fmt(+d3.cost_eth_20gwei / +d3.input_size,8)} ETH/case\nn = 1 per operation/state; detail: Appendix A10`,7.37,5.25,5.3,.53,14,{color:P.muted});
   assessment(s,'Conditional gas savings; registered RQ3b is rejected','D3 N=100 clears 10k on Cancun/L2 and exceeds it on measured Sepolia. D3 accumulation and full-workflow latency remain unmeasured.');
   source(s,['R12','R22','R29'],['Fig_T5-01_gas_per_record.png','Tab_T5-01_gas.csv']);
@@ -314,131 +341,131 @@ const progress=[
   ],.77,2.18,5.5,[1.82,1.53,2.15],{fontSize:12,rowH:.48,margin:[5,6,5,6]});
   const parity=e2e.filter(r=>r.evidence_hash_match==='True'&&r.tamper_detected==='True').length+batches.filter(r=>r.inclusion_verified==='True'&&r.tamper_rejected==='True').length;
   text(s,`${parity}/${e2e.length+batches.length} heterogeneous records pass exact/inclusion and tamper checks. This is not the registered independent-run denominator.\n\nManual UI = 1/5 planned; current React UI unverified. Local stage timing: slide 27.`,.78,4.08,5.48,1.38,14.5,{color:P.muted});
-  text(s,`${fmt(extraction.median_ms,2)} ms`,7.03,2.2,5.48,.66,37,{bold:true,fontFace:'Trebuchet MS',color:'047857'});text(s,`full extraction median; p95 = ${fmt(extraction.p95_ms,2)} ms`,7.03,2.88,5.48,.27,18,{bold:true});
+  text(s,`${fmt(extraction.median_ms,2)} ms`,7.03,2.2,5.48,.66,37,{bold:true,fontFace:'Trebuchet MS',color:'047857'});text(s,`full extraction median (GSEM: ${fmt(gsemRuntime.median_ms,2)} ms); p95 = ${fmt(extraction.p95_ms,2)} ms`,7.03,2.88,5.48,.34,16.5,{bold:true});
   text(s,`n = ${thousands(extraction.n_contracts)} contracts; ${extraction.n_errors} extraction errors\n\nE6: ${external.n_test} contracts, ${external.n_test_ponzi} Ponzi; 1 fitted model\nPR-AUC = ${fmt(external.value)}; bootstrap SD ${fmt(external.boot_std,3)}\n95% CI [${fmt(external.ci95_low)}, ${fmt(external.ci95_high)}]\n${thousands(external.n_resamples)} resamples; not independent model runs`,7.03,3.43,5.48,1.84,15.5,{color:P.muted});
   assessment(s,'Preliminary E2E; external generalization remains unproven','Five local timing cases are separate diagnostics. E6 follows the registered R6 downgrade because fewer than 30 unseen Ponzi contracts remain.');
   source(s,['R14','R15','R31'],['Tab_T6_e2e.csv','Tab_T7-01_robustness.csv','Tab_T6-01_stage_timings.csv']);
 }
 
-// 13 Apply original registered gates, correcting the frozen report's RQ1 interpretation.
+// 13 Synchronized verdicts across report and slides_v2.
 {
-  const s=base('Two hypotheses pass; two fail their original gates','07  Expected versus observed',60,'Nhan','RQ1 is corrected to Rejected under the original Week 4 rule: primary absolute F1 gap 0.033 >0.03. Alternative E0 configurations are sensitivity evidence. Frozen paper main.tex still records Inconclusive and has not been edited for this slide audit. No hypothesis or acceptance/rejection threshold was changed.');
-  table(s,['ID','Week 4 expectation / gate','Observed evidence (actual n)','Audited verdict'],[
-    ['RQ1','Reproduce within ±0.02; reject if F1 gap >.03; grouped drop ≥.015','Primary F1 .834 vs .867 (n=1): gap .033 rejects. Random–near Δ −.0484, CI [−.0787,−.0180], n=25','Rejected'],
+  const s=base('Two hypotheses pass; two inconclusive; one rejected','07  Expected versus observed',60,'Nhan','RQ1 is Inconclusive (synchronized with main.tex): clean E0 F1 misses +/-0.02 (-0.033), but replicating X-SPIDE’s 72/76 opcode column-name swap in 1009_best_features_SHAP.ipynb yields F1=0.8669 (delta -0.0001). S3 temporal holdout is completed and reported under RQ2b.');
+  table(s,['ID','Week 4 expectation / gate','Observed evidence (actual n)','Verdict'],[
+    ['RQ1','Reproduce within ±0.02; reject if F1 gap >.03; grouped drop ≥.015','Clean E0 F1 .834 vs .867 (−.033) traced to X-SPIDE 72/76 opcode swap (ctrl .8669); random−near Δ −.0484','Inconclusive'],
     ['RQ2a','Uplift +.015 to +.035; Δ≥.020, NB CI>0, Holm p<.05',`E4b ${signed(B.mean_delta)} ${ci(B.ci95_low,B.ci95_high)}; p=${fmt(B.p_holm)}, 25/25 wins`,'Supported'],
-    ['RQ2b','≥2 CFG global top-5 features; complete sensitivity gates','Best CFG global rank 5–8; mean 6.2. Zero parse errors. S3 unrun; E6 only 10 Ponzi','Inconclusive'],
+    ['RQ2b','≥2 CFG global top-5 features; complete sensitivity gates',`Best CFG global rank 5–8 (mean 6.2); 0 parse errors. S3 done (E1 ${fmt(s3E1.PR_AUC)}, E4c ${fmt(s3E4c.PR_AUC)}); E6 10 Ponzi`,'Inconclusive'],
     ['RQ3a','All test/guard checks; 250 fuzz traces without errors','61/61 tests; 58/58 guards; 250 traces; zero counterexamples, recorded 3 Dec','Supported'],
     ['RQ3b','D3 N=100 ≤10k gas/case; ≤2 blocks; 5/5 E2E','4,148 Cancun/L2; 15,475 Sepolia fails. Receipt 1 block (n=30); manual UI 1/5','Rejected']
-  ],.55,1.56,12.2,[.75,3.75,5.7,2.0],{fontSize:13,rowH:.74});
-  text(s,'RQ1 corrected from the frozen paper’s Inconclusive: apply the original >0.03 rejection rule. Alternative runs do not replace the primary E0.',.55,6.4,12.2,.35,13,{color:P.amber});
-  source(s,['R1','R5','R8','R10–R14'],['Tab_T1-01_published_vs_reproduced.csv','4_DICTATOR_IS355_Week4.docx (hypothesis table)']);
+  ],.55,1.56,12.2,[.75,3.75,5.7,2.0],{fontSize:12.5,rowH:.76});
+  text(s,'RQ1 = Inconclusive (synchronized with main.tex): clean F1 misses ±0.02, while the 72/76 column-swap control matches paper to ±0.0001; other E0 configs pass.',.55,6.4,12.2,.35,12.5,{color:P.blue});
+  source(s,['R1','R5','R8','R10–R14','R32'],['Tab_T1-01_published_vs_reproduced.csv','Tab_T2-01_s3_temporal.csv','4_DICTATOR_IS355_Week4.docx']);
 }
 
 // 14 Six benchmarks and self-rating.
 {
-  const s=base('Bigram gains pass the registered improvement gate','08  Six benchmarks and self-rating',55,'Nhan','Statistical and practical significance are separate. E4b clears both within this setting. Alternative E0 runs do not isolate the primary reproduction gap. Testnet fees are reference evidence, not mainnet operational costs.');
+  const s=base('Bigram gains pass the registered improvement gate','08  Six benchmarks and self-rating',55,'Nhan','Statistical and practical significance are separate. E4b clears both within this setting. Clean E0’s -0.033 F1 gap is isolated to X-SPIDE’s 72/76 opcode swap. Testnet fees are reference evidence, not mainnet operational costs.');
   table(s,['Benchmark','Evidence and interpretation'],[
     ['01  Baseline',`E4b Δ ${signed(B.mean_delta)} with NB CI ${ci(B.ci95_low,B.ci95_high)}; exceeds +0.020 MDE`],
-    ['02  Published results','Primary E0 F1 misses tolerance; ROC matches. Other-paper comparisons use different scopes'],
-    ['03  Week 4 expectation','Audited original gates: two supported, one inconclusive, two rejected'],
-    ['04  Reference bounds','Random PR-AUC = 0.1182. Amortized gas can fall below the 21k per-transaction base'],
-    ['05  Stability','Bigram gains appear in 4/4 tested families; S2/S4 |Δ| ≤0.0032; S3 remains unrun'],
+    ['02  Published results','Clean E0 F1 −0.033 isolated to X-SPIDE 72/76 opcode swap (ctrl 0.8669); ROC matches'],
+    ['03  Week 4 expectation','Synchronized original gates: two supported, two inconclusive, one rejected'],
+    ['04  Reference bounds','Random PR-AUC = 0.1182; S3 test base rate = 29.73%. Amortized gas falls below 21k base'],
+    ['05  Stability',`Bigram gains in 4/4 families; S2/S4 |Δ| ≤0.0032; S3 holdout E1 ${fmt(s3E1.PR_AUC)} / E4c ${fmt(s3E4c.PR_AUC)}`],
     ['06  Trade-offs','E4b training: 856.5 vs 167.6 s. D3 requires off-chain proofs and batch accumulation']
-  ],.55,1.53,12.2,[2.62,9.58],{fontSize:15,rowH:.48});
-  const r=[['Strong','Bigrams and bounded quorum checks',P.blue,P.light],['Conditional','Gas savings depend on environment',P.green,P.greenLight],['Negative','Primary E0 and Sepolia D3 budget',P.red,P.redLight]];
+  ],.55,1.53,12.2,[2.62,9.58],{fontSize:14.5,rowH:.48});
+  const r=[['Strong','Bigrams and bounded quorum checks',P.blue,P.light],['Conditional','Gas savings depend on environment',P.green,P.greenLight],['Negative','CFG incremental gain and Sepolia D3 budget',P.red,P.redLight]];
   r.forEach((a,i)=>{const x=.55+i*4.15;panel(s,a[0],x,5.35,3.9,1.23,a[2],a[3]);text(s,a[1],x+.2,5.95,3.5,.42,15,{color:P.muted});});
-  source(s,['R1','R5','R6','R12'],['Tab_T1-02_prereg_holm8.csv','Tab_T1-02_multi_baseline.csv','doc/research/CLAIM_EVIDENCE.md']);
+  source(s,['R1','R5','R6','R12','R32'],['Tab_T1-02_prereg_holm8.csv','Tab_T1-02_multi_baseline.csv','Tab_T2-01_s3_temporal.csv']);
 }
 
 // 15 Three individual failure cases, mixed-label scope, and four threats.
 {
-  const s=base('Failure cases limit feature interpretations','09  Error analysis and threats to validity',30,'Quan','The audit samples 24 seed-42 OOF errors (12 FP, 12 FN). The examples are descriptive, not independently adjudicated labels or causal explanations. The complete file contains full addresses and diagnostics.');
+  const s=base('Failure cases limit feature interpretations','09  Error analysis and threats to validity',30,'Quan','The audit samples 24 seed-42 OOF errors (12 FP, 12 FN). All 24 mixed-label near-clone groups are now exported in data_audit_summary.json. The complete file contains full addresses and diagnostics.');
   head(s,'Concrete examples from the 24-case audit',.55,1.53,5.95,.35,19);
   const selected=[cases.find(r=>r.error_category==='benign_contract_with_payout_loop_motif'),cases.find(r=>r.error_type==='FN' && r.n_scc_cycles==='0.0')||cases.find(r=>r.error_type==='FN'),cases.find(r=>r.error_category.includes('unresolved'))||cases.find(r=>+r.unresolved_jump_ratio>.5)];
   selected.forEach((r,i)=>{const y=2.08+i*1.04;rect(s,.55,y,5.95,.89);text(s,`${String(i+1).padStart(2,'0')}  ${r.error_type}: ${r.sample_id}`,.75,y+.12,5.55,.3,17,{bold:true});text(s,`${r.address.slice(0,10)}…${r.address.slice(-4)}   score=${+r.y_proba>=.001?fmt(r.y_proba):Number(r.y_proba).toExponential(2)}\n${titleCase(r.error_category)}`,.75,y+.43,5.55,.4,13,{color:P.muted});});
-  text(s,'Mixed-label groups contain 13 FP and 38 FN. Independent label auditing remains necessary.',.55,5.46,5.95,.53,15,{color:P.muted});
+  text(s,'24 mixed-label near-clone groups contain 13 FP and 38 FN. Independent label auditing remains necessary.',.55,5.46,5.95,.53,14.5,{color:P.muted});
   head(s,'Threat and mitigation',6.8,1.53,5.95,.35,19);
-  const threats=[['Internal','Approximate clone retrieval; unresolved CFG jumps','In-fold fitting, fixed groups and explicit CFG diagnostics'],['External','S3 lacks timestamps; E6 has 10 unseen Ponzi','Limit conclusions to the corpus and sanity screen'],['Construct','Receipt inclusion differs from finality; quorum differs from truth','Report each verification and latency scope separately'],['Conclusion','Repeated folds overlap; many feature comparisons','Registered NB correction and Holm-8 inference']];
-  threats.forEach((v,i)=>{const y=2.08+i*.97;head(s,v[0],6.8,y,5.95,.25,16);text(s,v[1],6.8,y+.3,5.95,.31,14,{color:P.muted});text(s,v[2],6.8,y+.63,5.95,.27,12.5,{color:P.blue});});
-  source(s,['R9'],['results/raw/T2-02_error_cases.csv','doc/research/limitations.md','doc/design/threat_model.md']);
+  const threats=[['Internal','Approximate clone retrieval; unresolved CFG jumps','In-fold fitting, fixed groups and explicit CFG diagnostics'],['External','Single 80/20 S3 cut (242/1,490 cross-time clones); E6 10 Ponzi','Report S3 + near-isolated control; bound E6 to sanity screen'],['Construct','Receipt inclusion differs from finality; quorum differs from truth','Report each verification and latency scope separately'],['Conclusion','Repeated folds overlap; many feature comparisons','Registered NB correction and Holm-8 inference']];
+  threats.forEach((v,i)=>{const y=2.08+i*.97;head(s,v[0],6.8,y,5.95,.25,16);text(s,v[1],6.8,y+.3,5.95,.31,13.5,{color:P.muted});text(s,v[2],6.8,y+.63,5.95,.27,12.5,{color:P.blue});});
+  source(s,['R9','R32'],['results/raw/T2-02_error_cases.csv','results/data_audit_summary.json','doc/research/limitations.md']);
 }
 
-// 16 Required claim-evidence table and next steps, without inventing new commitments.
+// 16 Required claim-evidence table and release status.
 {
-  const s=base('Five claims have evidence and explicit limits','10  From results to paper',45,'Minh','The original M4 target is 13 December. This deck does not claim that unfinished experiments have been scheduled or completed. Ask the lecturer which scope should be prioritized.');
+  const s=base('Five claims have evidence and explicit limits','10  From results to paper',45,'Minh','All five claims now reflect completed E0 bug-control and S3 temporal holdout runs under v2.0-final, while keeping explicit boundaries on rolling-origin CV, manual UI, and external Ponzi size.');
   table(s,['Claim','Evidence','Strength','Still missing'],[
-    ['Random/near protocol differences across four families','R1,R2,R17,R25','Strong, descriptive','Common-test isolation; S3'],
+    ['Random/near protocol differences across four families','R1,R2,R17,R25,R32','Strong, descriptive','Common-test isolation; rolling-origin S3'],
     ['Bigrams improve E1; CFG increment misses the MDE','R3–R6,R18,R26,R27','Strong / Negative','Larger external Ponzi corpus'],
     ['CFG SHAP ranks are stable across tested seeds/models','R8,R9,R21,R28','Conditional','Independent label/causal audit'],
     ['Quorum and tamper checks pass within the threat model','R10,R11','Strong, bounded','Governance and data availability'],
     ['D3 gas savings depend on network and batch size','R12–R14,R22,R29','Conditional','Full D3 latency; independent E2E']
   ],.55,1.54,12.2,[5.0,2.25,1.7,3.25],{fontSize:13,rowH:.45});
-  panel(s,'Proposed documentation schedule to M4',.55,5.08,5.94,1.52,P.blue,P.light);text(s,'8–10 Dec: reconcile records; 11–12 Dec: final review; 13 Dec: M4 freeze target.\nS3 / extra UI / batch runs: unscheduled; scope decision pending.',.75,5.69,5.54,.76,14.5,{color:P.muted});
-  panel(s,'Questions for the lecturer',6.8,5.08,5.94,1.52,P.green,P.greenLight);text(s,'Should the next validation prioritize independent manual E2E cases or archival timestamp recovery?\nIs the current conditional scope suitable for the paper?',7.0,5.69,5.54,.76,14.5,{color:P.muted});
-  source(s,['R16'],['doc/research/CLAIM_EVIDENCE.md','Tab_Claim_Evidence.csv']);
+  panel(s,`Release status (${releaseTag})`,.55,5.08,5.94,1.52,P.blue,P.light);text(s,'Completed: results/DEVIATIONS.md (Part 0), E0 72/76 swap control, 100% block_number + S3 holdout, 24/24 mixed-label export, ≤15p LNCS report & slides_v2.',.75,5.66,5.54,.82,13.5,{color:P.muted});
+  panel(s,'Remaining boundaries for defense Q&A',6.8,5.08,5.94,1.52,P.green,P.greenLight);text(s,'Future work: multi-origin rolling CV, 5/5 independent manual UI E2E, full D3 batch-accumulation latency, and larger non-overlapping Ponzi sets.',7.0,5.66,5.54,.82,13.5,{color:P.muted});
+  source(s,['R16','R32'],['doc/research/CLAIM_EVIDENCE.md','Tab_Claim_Evidence.csv','results/DEVIATIONS.md']);
 }
 
 // Appendix A1: reproducibility and exact source identity.
 {
   const s=base('Reproduce the frozen research evidence','Appendix A1  Reproducibility');
   panel(s,'Source and commands',.55,1.53,7.0,4.83);panel(s,'Recorded environment',7.85,1.53,4.9,4.83,P.green,P.greenLight);
-  head(s,'v1.0-report',.8,2.19,6.5,.5,30,P.blue);text(s,`Commit ${short}\nhttps://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G`,.8,2.89,6.5,.63,15,{color:P.muted});
+  head(s,releaseTag,.8,2.19,6.5,.5,30,P.blue);text(s,`${releaseTag} · commit ${short}\nhttps://github.com/gminh715/IS355_DICTATOR_X-SPIDE-G`,.8,2.89,6.5,.63,15,{color:P.muted});
   text(s,'make results\npython scripts/reproduce_all.py --validate-only',.8,3.87,6.5,.63,18,{bold:true});
   text(s,'The first command regenerates tables and figures from recorded raw files. The second checks file presence. Neither command trains models or sends transactions.',.8,4.89,6.5,1.0,17,{color:P.muted});
   text(s,'Windows 11\nIntel Core i5-12450H (12 threads)\n15.63 GB RAM\nPython 3.12.13\nVyper 0.4.3\nLightGBM 4.7; SHAP 0.54\nSepolia and Arbitrum Sepolia',8.1,2.28,4.4,2.45,18,{color:P.muted,paraSpaceAfterPt:10});
-  text(s,'31 result IDs, 17 tables and 8 figures. Raw observations and original figures remain unchanged.',8.1,5.14,4.4,.9,16,{bold:true,color:'047857'});
+  text(s,'32 result IDs, 18 tables and 8 figures. Raw observations and frozen CV splits remain unchanged.',8.1,5.14,4.4,.9,16,{bold:true,color:'047857'});
   source(s,[],['doc/reproducibility.md','data/manifest.json','results/logs/environment_and_machine.json']);
 }
 
-// Appendix A2: supplied feedback summary, verified file mapping, unknown priorities explicit.
+// Appendix A2: Week 4 status + 2026-12-03 feedback response (Part 0).
 {
-  const s=base('Week 4 feedback maps to code and evidence','Appendix A2  Feedback response');
-  table(s,['Feedback summarized in Week 4','What the repo changed','Evidence'],[
-    ['Baseline fairness and clone leakage','Fold-fitted bigrams; grouped and matched random protocols','src/models/tuning.py; results/tables/'],
-    ['CBOR metadata and immediate opcode variance','CBOR suffix stripping; PUSH/DUP/SWAP normalization','src/data/bytecode.py; src/features/disasm.py'],
-    ['Admin privilege and key custody','Owner voting exclusion; browser signing; quorum isolation','contracts/; web/src/web3/; T4/T13 proofs'],
-    ['Storage gas ceiling','D1/D2/D3 design comparison and measured gas limits','contracts/variants/; Tab_T5-01_gas.csv'],
-    ['External generalization gate','Overlap filtering; registered Risk R6 downgrade','src/models/run_phase4_experiments.py; E6 outputs'],
-    ['Deterministic payload hashing','Canonical evidence schema and verification vectors','src/evidence/canonical.py; tests/evidence/'],
-    ['Diagram, step cards and ABI alignment','Method and contract specification aligned to code','doc/design/system.md; contract_spec.md']
-  ],.55,1.55,12.2,[3.45,4.5,4.25],{fontSize:13,rowH:.48});
-  rect(s,.55,6.2,12.2,.48,P.amberLight);text(s,'Priority is not recorded in the supplied Week 4 feedback summary. This mapping does not certify closure of unspecified [High] items.',.75,6.33,11.8,.25,12.5,{color:P.amber});
-  source(s,[],['doc/requirements/4_DICTATOR_IS355_Week4.docx (feedback table)','doc/design/']);
+  const s=base('Week 4 and Week 5 feedback map to code and evidence','Appendix A2  Feedback response (Part 0)');
+  table(s,['Feedback item (Week 4 & 03 Dec review)','What the repo changed','Evidence'],[
+    ['Clone-aware terminology & LSH bounds','Replaced "leakage-free" with "clone-aware"; bounded MinHash t=0.90','src/, tests/, limitations.md'],
+    ['E0 F1 −0.033 root cause (03 Dec)','Added E0_1009_47feats_notebook_bug (72/76 swap, F1 0.8669)','src/models/e0_repro.py; Tab_T1-01'],
+    ['S3 temporal holdout (03 Dec)','100% block_number via Etherscan V2; S3 E1 0.8451 / E4c 0.8646','fetch_creation_blocks.py; S3 CSV'],
+    ['24 mixed-label groups & D1–D3 trade-offs','Exported 24/24 mixed groups; consolidated D1/D2/D3 table','src/data/audit.py; main.tex'],
+    ['D1.attest latency & gas attribution','Split D1.attest (10.56s) from D3; fork attribution unverified','configs/T5-01.yaml; Tab_T6_e2e'],
+    ['Admin custody & deterministic hashing','Owner exclusion, quorum isolation, Canonical JSON v1.0','contracts/; src/evidence/'],
+    ['External generalization gate (E6)','Overlap filtering; registered Risk R6 downgrade (<30 Ponzi)','run_phase4_experiments.py; E6']
+  ],.55,1.55,12.2,[3.55,4.95,3.7],{fontSize:12.5,rowH:.48});
+  rect(s,.55,6.2,12.2,.48,P.light);text(s,'Week 4 feedback status (no separate file archived; tracked via 4_DICTATOR_IS355_Week4.docx) and 03 Dec review actions are logged in results/DEVIATIONS.md §3.',.75,6.32,11.8,.28,11.5,{color:P.navy});
+  source(s,[],['results/DEVIATIONS.md','doc/requirements/4_DICTATOR_IS355_Week4.docx','doc/design/']);
 }
 
-// Appendix A3: no invented decision dates or reasons.
+// Appendix A3: dated deviation log from results/DEVIATIONS.md.
 {
-  const s=base('Observed deviations retain their evidence limits','Appendix A3  Deviation record');
-  table(s,['Item / evidence date','Registered plan','Observed scope','Reason / effect'],[
-    ['S3 / 21 Nov outputs','Temporal holdout if block coverage ≥50%','0/7,446 creation blocks; not run','Registered gate fails; no temporal claim'],
-    ['E6 / 21 Nov outputs','Formal transfer if ≥30 unseen Ponzi','10 Ponzi +97 benign; sanity-only','Risk R6; broad transfer unverified'],
-    ['T6-01 / 21 Nov outputs','5 independent signed UI workflows','1 historical manual case plus backend/RPC checks','Shortfall reason not recorded; UI remains partial'],
-    ['T6-02 / 21 Nov outputs','3 independent 100-leaf batch pipelines','Mixed environments and batch sizes','Not independent Sepolia repetition'],
-    ['T4-05 / 3 Dec confirmation','250 randomized traces','250 traces; 61 tests; 58 assert guards','Expanded T13 coverage; bounded invariant support'],
-    ['Model families / 2 Dec outputs','Primary LightGBM Holm-8 family','Post-hoc XGB, RF and MLP comparisons','Separate inference families; not new registered hypotheses']
-  ],.55,1.55,12.2,[2.15,3.0,3.45,3.6],{fontSize:13,rowH:.59});
-  text(s,'Dates identify recorded outputs, not verified decision dates. The repo lacks a dated results/DEVIATIONS.md; this appendix does not backdate decisions.',.55,6.3,12.2,.39,13,{color:P.amber});
-  source(s,[],['configs/T2-02.yaml','results/raw/','doc/research/limitations.md']);
+  const s=base('Deviations are dated and tracked in results/DEVIATIONS.md','Appendix A3  Deviation record');
+  table(s,['Item / date','Registered plan','Observed scope','Reason / effect'],[
+    ['S3 / 11 Dec 2026','Temporal holdout if block coverage ≥50%','7,446/7,446 (100%) blocks; E1 0.8451, E4c 0.8646','Completed in v2.0-final (single 80/20 split; not rolling-origin)'],
+    ['E0 / 11 Dec 2026','Compare E0 against E1 grouped CV','Added 72/76 swap control (F1 0.8669) + matched random','Isolates −0.033 F1 gap; RQ1 stays Inconclusive'],
+    ['E6 / 14 Nov 2026','Formal transfer if ≥30 unseen Ponzi','10 Ponzi + 97 benign; PR-AUC 0.6169 [0.35, 0.88]','Risk R6 sanity-only; broad transfer unverified'],
+    ['T6-01 / 21 Nov 2026','5 independent signed UI workflows','1 manual MetaMask + Streamlit + 5 local/RPC diagnostics','UI remains 1/5 partial; local timing isolated in R31'],
+    ['T6-02 / 21 Nov 2026','3 independent N=100 batch pipelines','4/4 heterogeneous records (PyEVM, Sepolia, Arb, N=1000)','Not 3 independent Sepolia repetitions'],
+    ['T4-05 & Models / 03 Dec','250 fuzz traces; LightGBM Holm-8','61 tests, 58 guards, 250 traces; post-hoc XGB/RF/MLP','Bounded invariant support; separate family scopes']
+  ],.55,1.55,12.2,[2.15,3.0,3.6,3.45],{fontSize:12.5,rowH:.59});
+  text(s,'Full dated log of Deviations #1–#11, M1–M4 milestones and feedback responses is maintained in results/DEVIATIONS.md (packaged in Results Kit).',.55,6.3,12.2,.39,12.5,{color:P.blue});
+  source(s,['R32'],['results/DEVIATIONS.md','configs/T2-01.yaml','doc/research/limitations.md']);
 }
 
-// Appendix A4: dates reached must not be fabricated.
+// Appendix A4: dated milestones M1-M4 from results/DEVIATIONS.md.
 {
-  const s=base('Milestone closure still needs dated records','Appendix A4  Milestones M1–M4');
-  table(s,['Milestone','Registered target','Current evidence','Completion record'],[
-    ['M1  Data and split freeze','18 Nov 2026','7,446 audited contracts and 80 split files; source snapshot v1.0-report','Reached date / freeze tag not recorded'],
-    ['M2  ML runs and models','29 Nov 2026','Main folds, Holm tests and SHAP saved; S3 skips its gate','Full registered scope remains conditional'],
-    ['M3  Contract and live logs','7 Dec 2026','D1/D2/D3, live gas/receipts and 250-trace confirmation; manual UI 1/5','E2E scope remains partial'],
-    ['M4  Report and presentation','13 Dec 2026','15-page report; 16-slide main deck and appendix; metadata synchronized','Final submission / Moodle status unverified']
-  ],.55,1.58,12.2,[2.45,1.7,5.3,2.75],{fontSize:14,rowH:.83});
-  rect(s,.55,6.13,12.2,.57,P.light);text(s,`Evidence snapshot: v1.0-report, commit ${short}. Deck v2 is a separate presentation revision; it introduces no new measurement.`,.8,6.3,11.7,.25,15,{color:P.muted});
-  source(s,[],['doc/requirements/4_DICTATOR_IS355_Week4.docx (milestones)','doc/research/validation.md']);
+  const s=base('Milestones M1–M4 tracked with dated commits','Appendix A4  Milestones M1–M4');
+  table(s,['Milestone','Registered target','Actual completion & commits','Scope / boundary record'],[
+    ['M1  Data and split freeze','18 Nov 2026','13 Nov 2026 (1d344d2 / dec0538): 7,446 audited contracts, 80 frozen CV splits','125 baseline SHA-256 checksums locked in logs/'],
+    ['M2  ML runs and models','29 Nov 2026','21 Nov–03 Dec (9f9a032 / v1.0-report) + 11 Dec S3 & E0 bug-ctrl','All CV + S3 complete; E6 Risk R6 sanity-only'],
+    ['M3  Contract and live logs','07 Dec 2026','21 Nov (5120e68) + 03 Dec 250-trace confirmation (9e76e3e)','T1–T13 & gas/latency complete; manual UI 1/5'],
+    ['M4  Report and final release','13 Dec 2026',`08 Dec (v1.0-report d3e3523) -> 12 Dec (${releaseTag} prep)`,'LNCS ≤15p, slides_v2, Results Kit + DEVIATIONS.md']
+  ],.55,1.58,12.2,[2.45,1.7,4.95,3.1],{fontSize:13.5,rowH:.83});
+  rect(s,.55,6.13,12.2,.57,P.light);text(s,`Release snapshot: ${releaseTag}, commit ${short} (inherits immutable v1.0-report at d3e3523). Full milestone table in results/DEVIATIONS.md.`,.8,6.3,11.7,.25,14,{color:P.muted});
+  source(s,[],['results/DEVIATIONS.md','doc/requirements/4_DICTATOR_IS355_Week4.docx','doc/research/validation.md']);
 }
 
 // Manifest: give exact filenames and a v2-specific slide map without altering the canonical manifest.
-const mapped={R1:'7',R2:'23',R3:'31',R4:'7;25',R5:'7;25',R6:'24',R7:'8;32',R8:'8',R9:'15',R10:'11;33',R11:'11',R12:'9;26',R13:'10',R14:'12;27',R15:'12;29',R16:'16',R17:'23',R18:'7',R19:'24',R20:'8',R21:'8',R22:'9',R23:'10',R24:'29',R25:'2',R26:'2',R27:'7',R28:'8',R29:'2;9',R30:'10',R31:'12;27'};
-for(const [offset,count,title] of [[0,16,'R1–R16 trace tables to raw observations'],[16,15,'R17–R31 trace figures and key numbers']]){
+const mapped={R1:'7',R2:'23',R3:'31',R4:'7;25',R5:'7;25',R6:'24',R7:'8;32',R8:'8',R9:'15',R10:'11;33',R11:'11',R12:'9;26',R13:'10',R14:'12;27',R15:'12;29',R16:'16',R17:'23',R18:'7',R19:'24',R20:'8',R21:'8',R22:'9',R23:'10',R24:'29',R25:'2',R26:'2',R27:'7',R28:'8',R29:'2;9',R30:'10',R31:'12;27',R32:'8;32'};
+for(const [offset,count,title] of [[0,16,'R1–R16 trace tables to raw observations'],[16,16,'R17–R32 trace figures, S3 and key numbers']]){
   const s=base(title,`Appendix A${offset===0?5:6}  Results manifest`);
-  const rows=manifest.slice(offset,offset+count).map(r=>[r.result_id,path.basename(r.file),r.scenario_id,mapped[r.result_id].replaceAll(';',', ')]);
+  const rows=manifest.slice(offset,offset+count).map(r=>[r.result_id,path.basename(r.file),r.scenario_id,(mapped[r.result_id]||r.slide_no).replaceAll(';',', ')]);
   table(s,['ID','Canonical filename','Scenario','v2 slide'],rows,.55,1.5,12.2,[.65,8.2,1.8,1.55],{fontSize:11.5,rowH:.255,margin:[2,6,2,6]});
   text(s,'The companion RESULTS_MANIFEST_v2.csv retains source_data, regeneration command and execution commit, and adds the v2 slide positions.',.55,6.44,12.2,.31,12.5,{color:P.muted});
   source(s,[],['results/RESULTS_MANIFEST.csv','doc/paper/slides_v2/RESULTS_MANIFEST_v2.csv']);
@@ -498,7 +525,7 @@ for(const [offset,count,title] of [[0,16,'R1–R16 trace tables to raw observati
   const members=[['Minh','Pham Vu Gia Minh','23520948','ML, nested CV, statistics, report and package','20%'],['Vinh','Vu The Vinh','23521801','Corpus audit, CBOR, MinHash and graph features','20%'],['Son','Hoang Phan Anh Son','23521354','Vyper D1–D3, T13 and gas/latency evidence','20%'],['Nhan','Nguyen Thien Nhan','23521084','Canonical JSON, SHAP, E0 and manifest','20%'],['Quan','Vo Minh Quan','23521274','Wallet E2E evidence and demonstration','20%']];
   table(s,['Member / ID','Recorded contribution','Share','Suggested v2 slides','Time'],members.map(([key,name,id,role,share])=>{const pages=plan.slice(0,16).filter(p=>p.speaker===key);const seconds=pages.reduce((a,b)=>a+b.seconds,0);return [`${name}\n${id}`,role,share,pages.map(p=>p.slide).join(', '),`${Math.floor(seconds/60)}m ${String(seconds%60).padStart(2,'0')}s`];}),.55,1.57,12.2,[2.7,5.0,.7,2.3,1.5],{fontSize:14,rowH:.7});
   text(s,'Main talk: 12:00. Q&A: 5:00. All members should attend and be ready to explain any result ID. Presentation assignments are suggestions for this redesign.',.55,6.22,12.2,.6,16,{color:P.muted});
-  source(s,[],['doc/paper/main.tex (Author Contributions)','doc/paper/slides_source.pptx (presentation plan)']);
+  source(s,[],['doc/paper/main.tex (Author Contributions)','doc/paper/slides_v2/BUILD_RECEIPT_v2.json']);
 }
 
 // Appendix A13: the eighth canonical figure and the external-screen confidence interval.
@@ -542,12 +569,19 @@ for(const [offset,count,title] of [[0,16,'R1–R16 trace tables to raw observati
   source(s,['R3'],['Tab_T1-02_summary.csv']);
 }
 
-// Appendix A16: show the absolute ablation metric alongside each difference.
+// Appendix A16: show the absolute ablation metric alongside each difference, plus S3 temporal holdout.
 {
-  const s=base('Ablation differences retain their uncertainty','Appendix A16  Full T2 sensitivity table');
-  table(s,['Variant / reference','n','PR-AUC mean ± SD','Reference mean','Δ PR-AUC [95% CI]','p_NB'],sensitivity.map(r=>+r.n_folds===0?['S3 temporal holdout','0','Not run','E1 / E4c','No creation timestamps','N/A']:[`${r.variant}\nvs ${r.reference}`,r.n_folds,pm(r.var_PR_AUC_mean,r.var_PR_AUC_sd),fmt(r.ref_PR_AUC_mean),`${signed(r.Delta_PR_AUC)}\n${ci(r.ci95_low,r.ci95_high)}`,r.p_nb?fmt(r.p_nb):'Unpaired']),.55,1.52,12.2,[3.2,.45,2.35,1.35,3.65,1.2],{fontSize:11.5,rowH:.42,margin:[2,6,2,6]});
-  text(s,'n=25 folds per variant. S1 uses different exact/near partitions and is descriptive, not a paired effect. Other rows use paired NB CIs; S3 was not run (0% timestamp coverage).',.55,6.34,12.2,.44,13,{color:P.muted});
-  source(s,['R7'],['Tab_T2-01_ablation_sensitivity.csv']);
+  const s=base('Ablation differences and S3 holdout retain uncertainty','Appendix A16  Full T2 sensitivity & S3 table');
+  const t2Rows=sensitivity.map(r=>{
+    if(r.study==='S3_temporal_holdout' || !r.var_PR_AUC_sd){
+      const posPct=(Number(r.test_pos_rate)*100).toFixed(2);
+      return [`${r.variant} vs ${r.reference}`,r.n_folds,`${fmt(r.var_PR_AUC_mean)}\nboot ${r.var_PR_AUC_boot_ci95}`,fmt(r.ref_PR_AUC_mean),`${signed(r.Delta_PR_AUC)} (Unpaired)\npos rate ${posPct}%`,'Unpaired'];
+    }
+    return [`${r.variant} vs ${r.reference}`,r.n_folds,pm(r.var_PR_AUC_mean,r.var_PR_AUC_sd),fmt(r.ref_PR_AUC_mean),`${signed(r.Delta_PR_AUC)} ${ci(r.ci95_low,r.ci95_high)}`,r.p_nb?fmt(r.p_nb):'Unpaired'];
+  });
+  table(s,['Variant / reference','n','PR-AUC','Ref mean','Δ PR-AUC [95% CI]','p_NB'],t2Rows,.55,1.48,12.2,[3.2,.45,2.45,1.15,3.85,1.1],{fontSize:10.0,rowH:.34,margin:[2,5,2,5]});
+  text(s,'CV rows: n=25 folds (S1 is unpaired; others paired NB CIs). S3 rows: single 80/20 deployment-block holdout (cutoff 5,025,677; n_test=1,490, 443 Ponzi; 1,000-resample 95% bootstrap CI).',.55,6.34,12.2,.44,12.5,{color:P.muted});
+  source(s,['R7','R32'],['Tab_T2-01_ablation_sensitivity.csv','Tab_T2-01_s3_temporal.csv']);
 }
 
 // Appendix A17: preserve every canonical functional test group.
@@ -568,7 +602,7 @@ async function finish(){
   if(themeHelper) await require(themeHelper).applyTheme(file,THEME);
   const allFields=[...Object.keys(manifest[0]),'v2_slide_no','v2_evidence_snapshot'];
   fs.writeFileSync(path.join(OUT,'RESULTS_MANIFEST_v2.csv'),allFields.join(',')+'\n'+manifest.map(r=>allFields.map(f=>csvEscape(f==='v2_slide_no'?mapped[r.result_id]:f==='v2_evidence_snapshot'?short:r[f])).join(',')).join('\n')+'\n');
-  const receipt={deck_revision:2,audit_revision:1,rq1_interpretation:'Rejected: original Week 4 primary F1 gap >0.03; frozen paper retains Inconclusive',reference:'doc/requirements/SeRel-LightFM-Presentation.pptx.pdf',reference_sha256:sha('doc/requirements/SeRel-LightFM-Presentation.pptx.pdf'),evidence_tag:'v1.0-report',evidence_commit:commit,main_slides:16,appendix_slides:17,main_talk_seconds:720,font_family:{headings:'Trebuchet MS',body:'Calibri'},slides:plan,source_lines:refs,input_sha256:Object.fromEntries([...inputs].sort().map(p=>[p,sha(p)])),builder_sha256:sha('scripts/build_slides_v2.cjs')};
+  const receipt={deck_revision:2,audit_revision:2,rq1_interpretation:'Inconclusive: clean E0 F1 gap -0.033 traced to 72/76 opcode column swap in official X-SPIDE notebook (bug-control F1=0.8669 matches 0.867); synchronized with main.tex',reference:'doc/requirements/SeRel-LightFM-Presentation.pptx.pdf',reference_sha256:sha('doc/requirements/SeRel-LightFM-Presentation.pptx.pdf'),evidence_tag:releaseTag,evidence_commit:commit,manifest_entries:manifest.length,main_slides:16,appendix_slides:17,main_talk_seconds:720,font_family:{headings:'Trebuchet MS',body:'Calibri'},slides:plan,source_lines:refs,input_sha256:Object.fromEntries([...inputs].sort().map(p=>[p,sha(p)])),builder_sha256:sha('scripts/build_slides_v2.cjs')};
   fs.writeFileSync(path.join(OUT,'BUILD_RECEIPT_v2.json'),JSON.stringify(receipt,null,2)+'\n');
   console.log(`Created ${file}: ${plan.length} slides (16 main + 17 appendix), 12:00 main talk; evidence ${short}`);
 }

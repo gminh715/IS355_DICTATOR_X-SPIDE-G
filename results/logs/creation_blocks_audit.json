@@ -1,0 +1,85 @@
+{
+  "block_number_max": 10311201,
+  "block_number_min": 49880,
+  "cache_path": "data/raw/creation_blocks_cache.json",
+  "cache_sha256": "6f91a95b2133db2d3c419c906957a9d3a131690ed5c35d39b185da3e25270b48",
+  "contracts_by_year": {
+    "2015": {
+      "non_ponzi": 12,
+      "ponzi": 14,
+      "total": 26
+    },
+    "2016": {
+      "non_ponzi": 607,
+      "ponzi": 261,
+      "total": 868
+    },
+    "2017": {
+      "non_ponzi": 4226,
+      "ponzi": 93,
+      "total": 4319
+    },
+    "2018": {
+      "non_ponzi": 1536,
+      "ponzi": 390,
+      "total": 1926
+    },
+    "2019": {
+      "non_ponzi": 167,
+      "ponzi": 46,
+      "total": 213
+    },
+    "2020": {
+      "non_ponzi": 18,
+      "ponzi": 76,
+      "total": 94
+    }
+  },
+  "coverage_pct": 100.0,
+  "covered_count": 7446,
+  "generated_at_utc": "2026-12-11T15:10:48Z",
+  "is_partial_pilot": false,
+  "missing_addresses": [],
+  "missing_addresses_truncated": false,
+  "missing_count": 0,
+  "ponzi_by_quarter": {
+    "2015-Q3": 12,
+    "2015-Q4": 2,
+    "2016-Q1": 71,
+    "2016-Q2": 156,
+    "2016-Q3": 25,
+    "2016-Q4": 9,
+    "2017-Q1": 12,
+    "2017-Q2": 20,
+    "2017-Q3": 44,
+    "2017-Q4": 17,
+    "2018-Q1": 145,
+    "2018-Q2": 55,
+    "2018-Q3": 47,
+    "2018-Q4": 143,
+    "2019-Q1": 15,
+    "2019-Q2": 9,
+    "2019-Q3": 10,
+    "2019-Q4": 12,
+    "2020-Q1": 27,
+    "2020-Q2": 49
+  },
+  "rpc_cross_check": {
+    "checked": 100,
+    "match_rate_pct": 100.0,
+    "matched": 100,
+    "mismatch_examples": [],
+    "mismatched": 0,
+    "requested": 100,
+    "rpc_unavailable": 0,
+    "seed": 42
+  },
+  "source_breakdown": {
+    "etherscan_v2": 7446
+  },
+  "timestamp_max": 1592770935,
+  "timestamp_max_utc": "2020-06-21T20:22:15Z",
+  "timestamp_min": 1438980507,
+  "timestamp_min_utc": "2015-08-07T20:48:27Z",
+  "total_contracts": 7446
+}

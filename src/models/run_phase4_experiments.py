@@ -21,7 +21,7 @@ from src.data.splits import DEFAULT_SEEDS
 from src.models.data_prep import load_split_indices
 from src.models.metrics import evaluate_predictions, find_best_f1_threshold
 from src.models.phase4_features import load_e6_ponziguard_sanity_datasets, load_phase4_dataset
-from src.models.tuning import build_lgbm_classifier, run_25fold_experiment, suggest_lgbm_params
+from src.models.tuning import build_lgbm_classifier, run_25fold_experiment, run_nested_cv_fold, suggest_lgbm_params
 from src.stats.tests import load_fold_sizes, run_pairwise_suite, stratified_bootstrap_ci
 
 MAIN_EXPERIMENTS: tuple[str, ...] = ("E3", "E3b", "E3c", "E4", "E4b", "E4c", "E4d")
@@ -437,6 +437,236 @@ def compute_phase4_summaries(repo_root: Path, results_dir: Path) -> None:
     pd.DataFrame(sens_rows).to_csv(results_dir / "sensitivity_summary.csv", index=False)
 
 
+def run_s3_temporal_holdout(
+    repo_root: Path,
+    results_dir: Path,
+    *,
+    n_trials: int = 30,
+    n_inner_splits: int = 3,
+    lgbm_jobs: int = 4,
+    seed: int = 42,
+    n_resamples: int = 1000,
+    skip_existing: bool = False,
+) -> pd.DataFrame:
+    """Execute S3 temporal holdout (latest 20% deployment blocks) for E1, E4c, and E4b."""
+    out_csv = results_dir / "S3_temporal_holdout.csv"
+    pred_csv = results_dir / "S3_predictions.csv"
+    if skip_existing and out_csv.exists() and pred_csv.exists():
+        print(f"[S3] Using existing temporal holdout results at {out_csv}", flush=True)
+        return pd.read_csv(out_csv)
+
+    split_path = repo_root / "splits" / "S_code_temporal_holdout.json"
+    if not split_path.exists():
+        raise FileNotFoundError(f"Missing temporal holdout split file: {split_path}")
+
+    s3_configs: tuple[tuple[str, str], ...] = (
+        ("E1", "E1_S3_temporal"),
+        ("E4c", "E4c_S3_temporal"),
+        ("E4b", "E4b_S3_temporal"),
+    )
+    metric_keys = ("pr_auc", "roc_auc", "f1", "precision", "recall", "accuracy", "recall_at_p90")
+
+    summary_rows: list[dict[str, Any]] = []
+    pred_df: pd.DataFrame | None = None
+
+    for base_cfg, exp_name in s3_configs:
+        df_meta, X, pre_steps = load_phase4_dataset(repo_root, base_cfg)
+        tr_idx, te_idx, payload = load_split_indices(df_meta, split_path)
+
+        tr_blocks = df_meta.iloc[tr_idx]["block_number"]
+        te_blocks = df_meta.iloc[te_idx]["block_number"]
+        if tr_blocks.isna().any() or te_blocks.isna().any():
+            raise ValueError(f"[{exp_name}] Missing block_number in S3 train/test indices")
+        train_block_max = int(tr_blocks.max())
+        test_block_min = int(te_blocks.min())
+        if not (train_block_max < test_block_min):
+            raise AssertionError(
+                f"[{exp_name}] Temporal violation: max(train)={train_block_max} >= min(test)={test_block_min}"
+            )
+
+        y = df_meta["label"].to_numpy(dtype=int)
+        groups = df_meta["group_near"].astype(str).to_numpy()
+        te_df_meta = df_meta.iloc[te_idx].reset_index(drop=True)
+        train_near_groups = set(groups[tr_idx].tolist())
+        in_train_near = te_df_meta["group_near"].astype(str).isin(train_near_groups).to_numpy()
+
+        print(
+            f"[{exp_name}] Running S3 temporal holdout (n_train={len(tr_idx)}, n_test={len(te_idx)}, "
+            f"cutoff_block={payload['cutoff_block']}, X.shape={X.shape})...",
+            flush=True,
+        )
+        row, final_pipe = run_nested_cv_fold(
+            X,
+            y,
+            groups,
+            tr_idx,
+            te_idx,
+            seed=seed,
+            fold=0,
+            experiment_id=exp_name,
+            n_trials=n_trials,
+            n_inner_splits=n_inner_splits,
+            n_jobs=lgbm_jobs,
+            use_rfe=False,
+            pipeline_pre_steps=pre_steps,
+        )
+
+        X_te = X.iloc[te_idx]
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            test_proba = final_pipe.predict_proba(X_te)[:, 1]
+
+        tau_star = float(row["threshold"])
+        y_te = y[te_idx]
+        recomputed = evaluate_predictions(y_te, test_proba, tau_star)
+        if abs(recomputed["pr_auc"] - float(row["PR-AUC"])) > 1e-12:
+            raise AssertionError(f"[{exp_name}] Recomputed PR-AUC mismatch")
+
+        boot_full = stratified_bootstrap_ci(
+            y_te,
+            test_proba,
+            threshold=tau_star,
+            n_resamples=n_resamples,
+            seed=seed,
+            metric_keys=metric_keys,
+        )
+        test_pos = int(y_te.sum())
+        caveat_note = "low-positive-count caveat (test_pos < 20); " if test_pos < 20 else ""
+
+        def _make_summary_row(
+            *,
+            exp_id: str,
+            eval_subset: str,
+            y_sub: np.ndarray,
+            proba_sub: np.ndarray,
+            pt: dict[str, Any],
+            boot: dict[str, dict[str, float]],
+            extra_note: str,
+        ) -> dict[str, Any]:
+            n_sub = int(len(y_sub))
+            pos_sub = int(y_sub.sum())
+            return {
+                "experiment": exp_id,
+                "base_config": base_cfg,
+                "evaluation_subset": eval_subset,
+                "split_name": str(payload["split_name"]),
+                "cutoff_block": int(payload["cutoff_block"]),
+                "train_block_max": train_block_max,
+                "test_block_min": test_block_min,
+                "n_features": int(row["n_features"]),
+                "n_train": int(len(tr_idx)),
+                "train_pos": int(y[tr_idx].sum()),
+                "n_test": n_sub,
+                "test_pos": pos_sub,
+                "test_pos_rate": float(pos_sub / n_sub) if n_sub else 0.0,
+                "PR-AUC": float(pt["pr_auc"]),
+                "PR_AUC_ci95_low": float(boot["pr_auc"]["ci_low"]),
+                "PR_AUC_ci95_high": float(boot["pr_auc"]["ci_high"]),
+                "F1": float(pt["f1"]),
+                "F1_ci95_low": float(boot["f1"]["ci_low"]),
+                "F1_ci95_high": float(boot["f1"]["ci_high"]),
+                "P": float(pt["precision"]),
+                "P_ci95_low": float(boot["precision"]["ci_low"]),
+                "P_ci95_high": float(boot["precision"]["ci_high"]),
+                "R": float(pt["recall"]),
+                "R_ci95_low": float(boot["recall"]["ci_low"]),
+                "R_ci95_high": float(boot["recall"]["ci_high"]),
+                "ROC-AUC": float(pt["roc_auc"]),
+                "ROC_AUC_ci95_low": float(boot["roc_auc"]["ci_low"]),
+                "ROC_AUC_ci95_high": float(boot["roc_auc"]["ci_high"]),
+                "Recall@P>=0.9": float(pt["recall_at_p90"]),
+                "Recall_P90_ci95_low": float(boot["recall_at_p90"]["ci_low"]),
+                "Recall_P90_ci95_high": float(boot["recall_at_p90"]["ci_high"]),
+                "p90_fallback": bool(pt["p90_fallback"]),
+                "Accuracy": float(pt["accuracy"]),
+                "Accuracy_ci95_low": float(boot["accuracy"]["ci_low"]),
+                "Accuracy_ci95_high": float(boot["accuracy"]["ci_high"]),
+                "threshold": tau_star,
+                "tp": int(pt["tp"]),
+                "fp": int(pt["fp"]),
+                "tn": int(pt["tn"]),
+                "fn": int(pt["fn"]),
+                "inner_cv_pr_auc": float(row["inner_cv_pr_auc"]),
+                "train_time": float(row["train_time"]),
+                "n_resamples": int(n_resamples),
+                "seed": int(seed),
+                "best_params_json": str(row["best_params_json"]),
+                "notes": extra_note,
+            }
+
+        summary_rows.append(
+            _make_summary_row(
+                exp_id=exp_name,
+                eval_subset="temporal_full",
+                y_sub=y_te,
+                proba_sub=test_proba,
+                pt=recomputed,
+                boot=boot_full,
+                extra_note=(
+                    f"{caveat_note}Registered S3 80/20 temporal holdout (30 Optuna TPE trials on 3-fold "
+                    f"inner StratifiedGroupKFold; OOF tau*; 1000x stratified bootstrap CI; "
+                    f"near_overlap={int(in_train_near.sum())}/{len(y_te)})."
+                ),
+            )
+        )
+
+        iso_mask = ~in_train_near
+        iso_pos = int(y_te[iso_mask].sum())
+        iso_neg = int((y_te[iso_mask] == 0).sum())
+        if iso_pos >= 15 and iso_neg > 0:
+            iso_pt = evaluate_predictions(y_te[iso_mask], test_proba[iso_mask], tau_star)
+            iso_boot = stratified_bootstrap_ci(
+                y_te[iso_mask],
+                test_proba[iso_mask],
+                threshold=tau_star,
+                n_resamples=n_resamples,
+                seed=seed,
+                metric_keys=metric_keys,
+            )
+            summary_rows.append(
+                _make_summary_row(
+                    exp_id=f"{exp_name}_near_isolated",
+                    eval_subset="temporal_near_isolated",
+                    y_sub=y_te[iso_mask],
+                    proba_sub=test_proba[iso_mask],
+                    pt=iso_pt,
+                    boot=iso_boot,
+                    extra_note=(
+                        f"Cross-time clone-isolated diagnostic: excludes {int(in_train_near.sum())} test contracts "
+                        f"sharing group_near with pre-cutoff train (evaluated with identical fitted model & tau*)."
+                    ),
+                )
+            )
+
+        if pred_df is None:
+            pred_df = pd.DataFrame(
+                {
+                    "sample_id": te_df_meta["sample_id"].astype(str),
+                    "address": te_df_meta["address"].astype(str),
+                    "block_number": te_df_meta["block_number"].astype("Int64"),
+                    "group_near": te_df_meta["group_near"].astype(str),
+                    "in_train_near_group": in_train_near.astype(bool),
+                    "label": y_te.astype(int),
+                }
+            )
+        pred_df[f"{base_cfg}_y_proba"] = test_proba.astype(float)
+        pred_df[f"{base_cfg}_y_pred"] = (test_proba >= tau_star).astype(int)
+        pred_df[f"{base_cfg}_threshold"] = tau_star
+
+        print(
+            f"[{exp_name}] Done -> PR-AUC={recomputed['pr_auc']:.4f} "
+            f"[{boot_full['pr_auc']['ci_low']:.4f}, {boot_full['pr_auc']['ci_high']:.4f}], "
+            f"F1={recomputed['f1']:.4f} [{boot_full['f1']['ci_low']:.4f}, {boot_full['f1']['ci_high']:.4f}]",
+            flush=True,
+        )
+
+    res_df = pd.DataFrame(summary_rows)
+    res_df.to_csv(out_csv, index=False)
+    if pred_df is not None:
+        pred_df.to_csv(pred_csv, index=False)
+    return res_df
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run Phase 4 experiments, sensitivity analyses, E6, and stats.")
     parser.add_argument("--repo-root", type=Path, default=Path("."))
@@ -445,7 +675,8 @@ def main() -> None:
     parser.add_argument("--max-workers", type=int, default=4)
     parser.add_argument("--lgbm-jobs", type=int, default=3)
     parser.add_argument("--no-skip", action="store_true", help="Re-run even if 25-fold CSV already exists.")
-    parser.add_argument("--only", nargs="*", default=None, help="Subset of tasks: main, sens, e6, stats")
+    parser.add_argument("--only", nargs="*", default=None, help="Subset of tasks: main, sens, e6, stats, s3")
+    parser.add_argument("--only-s3", action="store_true", help="Run only S3 temporal holdout without touching 25-fold or summary CSVs.")
     parser.add_argument("--configs", nargs="*", default=None, help="Optional filter of exact config names")
     args = parser.parse_args()
 
@@ -453,6 +684,18 @@ def main() -> None:
     results_dir = repo_root / "results"
     results_dir.mkdir(parents=True, exist_ok=True)
     skip_existing = not args.no_skip
+
+    if args.only_s3:
+        run_s3_temporal_holdout(
+            repo_root,
+            results_dir,
+            n_trials=args.n_trials,
+            n_inner_splits=args.n_inner_splits,
+            lgbm_jobs=min(args.lgbm_jobs * 2, 6),
+            skip_existing=False,
+        )
+        return
+
     selected = set(args.only) if args.only else {"main", "sens", "e6", "stats"}
     config_filter = set(args.configs) if args.configs else None
 

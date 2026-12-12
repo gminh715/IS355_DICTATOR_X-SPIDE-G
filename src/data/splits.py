@@ -84,7 +84,30 @@ def generate_temporal_holdout(
     if train_df.empty or test_df.empty or test_df["label"].sum() == 0:
         return None
 
-    payload = {
+    train_near_overlap_count = 0
+    train_near_overlap_pos = 0
+    near_isolated_count = 0
+    near_isolated_pos = 0
+    near_isolated_ids: list[str] = []
+    if "group_near" in valid.columns:
+        train_near_groups = set(train_df["group_near"].astype(str))
+        overlap_mask = test_df["group_near"].astype(str).isin(train_near_groups)
+        train_near_overlap_count = int(overlap_mask.sum())
+        train_near_overlap_pos = int(test_df.loc[overlap_mask, "label"].sum())
+        iso_df = test_df.loc[~overlap_mask]
+        near_isolated_count = int(len(iso_df))
+        near_isolated_pos = int(iso_df["label"].sum())
+        near_isolated_ids = iso_df["sample_id"].astype(str).tolist()
+
+    exact_overlap_count = 0
+    exact_overlap_pos = 0
+    if "group_exact" in valid.columns:
+        train_exact_groups = set(train_df["group_exact"].astype(str))
+        exact_mask = test_df["group_exact"].astype(str).isin(train_exact_groups)
+        exact_overlap_count = int(exact_mask.sum())
+        exact_overlap_pos = int(test_df.loc[exact_mask, "label"].sum())
+
+    payload: dict[str, Any] = {
         "split_name": split_name,
         "cutoff_block": cutoff_block,
         "coverage_rows": int(len(valid)),
@@ -93,6 +116,19 @@ def generate_temporal_holdout(
         "n_test": int(len(test_df)),
         "train_pos": int(train_df["label"].sum()),
         "test_pos": int(test_df["label"].sum()),
+        "train_pos_rate": float(train_df["label"].mean()),
+        "test_pos_rate": float(test_df["label"].mean()),
+        "train_block_min": int(train_df["block_number"].min()),
+        "train_block_max": int(train_df["block_number"].max()),
+        "test_block_min": int(test_df["block_number"].min()),
+        "test_block_max": int(test_df["block_number"].max()),
+        "test_near_overlap_count": train_near_overlap_count,
+        "test_near_overlap_pos": train_near_overlap_pos,
+        "test_near_isolated_count": near_isolated_count,
+        "test_near_isolated_pos": near_isolated_pos,
+        "test_near_isolated_sample_ids": near_isolated_ids,
+        "test_exact_overlap_count": exact_overlap_count,
+        "test_exact_overlap_pos": exact_overlap_pos,
         "train_sample_ids": train_df["sample_id"].astype(str).tolist(),
         "test_sample_ids": test_df["sample_id"].astype(str).tolist(),
         "train_addresses": train_df["address"].astype(str).tolist(),

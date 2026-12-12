@@ -1,6 +1,6 @@
 {
-  "checks_passed": 104,
-  "checks_total": 104,
+  "checks_passed": 110,
+  "checks_total": 110,
   "checks": [
     {
       "check": "16 main + 17 appendix; 12 minute main talk",
@@ -12,6 +12,18 @@
     },
     {
       "check": "No invalid generated numeric placeholders",
+      "passed": true
+    },
+    {
+      "check": "No stale v1 gaps or EIP-8037 causal assertions in slides",
+      "passed": true
+    },
+    {
+      "check": "Reproducibility slide identifies active release tag and commit",
+      "passed": true
+    },
+    {
+      "check": "Appendices A3 and A4 cite results/DEVIATIONS.md",
       "passed": true
     },
     {
@@ -111,7 +123,7 @@
       "passed": true
     },
     {
-      "check": "RQ1 original >.03 primary F1 rejection rule applied consistently",
+      "check": "RQ1 Inconclusive synchronized with column-swap bug control",
       "passed": true
     },
     {
@@ -179,7 +191,15 @@
       "passed": true
     },
     {
-      "check": "T2 N/A (SKIPPED_NO_TIMESTAMPS): n, absolute metric and difference",
+      "check": "T2 E1_S3_temporal: n, S3 bootstrap CI and delta",
+      "passed": true
+    },
+    {
+      "check": "T2 E4c_S3_temporal: n, S3 bootstrap CI and delta",
+      "passed": true
+    },
+    {
+      "check": "T2 E4b_S3_temporal: n, S3 bootstrap CI and delta",
       "passed": true
     },
     {
@@ -303,7 +323,7 @@
       "passed": true
     },
     {
-      "check": "All 31 IDs preserve every original manifest field and have valid slide references",
+      "check": "All 32 IDs preserve every original manifest field and match canonical slide references",
       "passed": true
     },
     {
@@ -399,6 +419,10 @@
       "passed": true
     },
     {
+      "check": "Unmodified input results/tables/Tab_T2-01_s3_temporal.csv",
+      "passed": true
+    },
+    {
       "check": "Unmodified input results/tables/Tab_T3-01_functional.csv",
       "passed": true
     },
@@ -420,10 +444,9 @@
     }
   ],
   "remaining_source_gaps": [
-    "Original Week 4 feedback priorities and closure evidence are not supplied.",
-    "No dated results/DEVIATIONS.md; true decision dates cannot be reconstructed from output dates.",
-    "Milestone actual completion dates/freeze references are not established.",
-    "Manual UI 1/5; batch records are heterogeneous; S3 unrun; E6 sanity-only.",
-    "Frozen paper still records RQ1 Inconclusive; audited v2 applies the original rejection rule."
+    "No separate Week 4 lecturer feedback file archived; tracked via 4_DICTATOR_IS355_Week4.docx.",
+    "S3 covers a single 80/20 deployment-block holdout rather than multi-origin rolling CV.",
+    "Manual UI remains 1/5 planned; T6-02 batch records span heterogeneous environments.",
+    "E6 remains sanity-only (10 unseen Ponzi contracts); D3 batch accumulation latency is unmeasured."
   ]
 }

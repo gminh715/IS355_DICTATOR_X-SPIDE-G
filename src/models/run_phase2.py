@@ -194,12 +194,20 @@ def render_rq1_report(
     lines.append("")
 
     row_1009 = e0_df[e0_df["run_id"] == "E0_1009_47feats_unbal"].iloc[0]
+    row_bug = e0_df[e0_df["run_id"] == "E0_1009_47feats_notebook_bug"].iloc[0]
     row_2710 = e0_df[e0_df["run_id"] == "E0_2710_43feats"].iloc[0]
     lines.append("**Reproduction gap analysis ($|\\Delta| > 0.02$ check):**")
     lines.append(
-        f"- **`E0_1009_47feats_unbal`** (exact `code/1009_best_features_SHAP.ipynb` 47-feature list + `is_unbalance=True` on 85/15 stratified split): "
+        f"- **`E0_1009_47feats_unbal`** (clean column-aligned `code/1009_best_features_SHAP.ipynb` 47-feature list + `is_unbalance=True` on 85/15 stratified split): "
         f"`ROC-AUC = {row_1009['ROC-AUC']:.4f}` matches published `{PAPER_PUBLISHED_E0_METRICS['roc_auc']:.3f}` ($\\Delta = {row_1009['delta_ROC-AUC']:+.4f}$), "
         f"while `Recall = {row_1009['R']:.4f}` ($\\Delta = {row_1009['delta_R']:+.4f}$) and `F1 = {row_1009['F1']:.4f}` ($\\Delta = {row_1009['delta_F1']:+.4f}$) deviate by more than `0.02`."
+    )
+    lines.append(
+        f"- **`E0_1009_47feats_notebook_bug`** (diagnostic bug-replication control): In `code/1009_best_features_SHAP.ipynb` (cells 5-7), "
+        f"`db.iloc[:, 24:100]` is normalized in CSV column order and then `X.columns` is overwritten with the frequency-sorted `transaction_frequency_opcode[1:-1]` list, "
+        f"misaligning `72/76` opcode columns (`0/23` account columns). Replicating that exact column-name misalignment reproduces the published IEEE Access metrics to four decimals: "
+        f"`Accuracy = {row_bug['Accuracy']:.4f}`, `Precision = {row_bug['P']:.4f}`, `Recall = {row_bug['R']:.4f}`, `F1 = {row_bug['F1']:.4f}` ($\\Delta = {row_bug['delta_F1']:+.4f}$), "
+        f"`ROC-AUC = {row_bug['ROC-AUC']:.4f}` ($\\Delta = {row_bug['delta_ROC-AUC']:+.4f}$)."
     )
     lines.append(
         f"- **`E0_2710_43feats`** (exact `code/2710_best_features_SHAP.ipynb` saved in the authors' repo): "
@@ -207,8 +215,8 @@ def render_rq1_report(
         f"with higher Precision (`{row_2710['P']:.4f}`) and lower Recall (`{row_2710['R']:.4f}`, $\\Delta = {row_2710['delta_R']:+.4f}$) at the default `0.5` cutoff."
     )
     lines.append(
-        "- **Root causes of observed deviations:** (1) LightGBM library evolution (`4.7.0` vs the authors' 2024/2025 notebook environment) changes exact tree split tie-breaking and `is_unbalance` calibration at fixed `threshold=0.5`; "
-        "(2) the official GitHub repository stores two slightly different post-RFE feature subsets (`47` features in `1009_best_features_SHAP.ipynb` with cleared outputs vs `43` features in `2710_best_features_SHAP.ipynb`), and the paper table likely reflects either a different random seed / RFE run or threshold/post-processing not preserved verbatim in the committed notebooks."
+        "- **Root cause & conservative verdict:** The primary `-0.0330` F1 gap under clean column alignment is isolated to the `72/76` opcode column-name swap in `1009_best_features_SHAP.ipynb` (cells 5-7). "
+        "Because clean `E0_1009_47feats_unbal` remains the official primary reproduction (`|ΔF1| = 0.0330 > 0.02`, while clean `default` and 5-fold runs pass `+/-0.02`), `RQ1` remains conservatively rated **`Inconclusive`**."
     )
     lines.append("")
 

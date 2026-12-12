@@ -3,9 +3,10 @@
   "machine": "AMD64",
   "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
   "python_version": "3.12.13",
-  "git_head": "f0fb247",
+  "git_head": "50cab5b",
   "git_tags": [
-    "v1.0-final"
+    "1.0",
+    "v1.0-report"
   ],
   "packages": {
     "numpy": "2.5.4",

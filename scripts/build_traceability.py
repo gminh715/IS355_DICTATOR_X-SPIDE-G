@@ -1,4 +1,4 @@
-"""Generate version 1.0 claim/source traceability from recorded results."""
+"""Generate version 2.0 claim/source traceability from recorded results."""
 
 from __future__ import annotations
 
@@ -30,6 +30,9 @@ def build_traceability_rows(repo_root: Path) -> list[dict[str, Any]]:
     mbl_comp = pd.read_csv(repo_root / "results" / "multi_baseline_comparison.csv").set_index(["model_family", "config"])
     mbl_st = pd.read_csv(repo_root / "results" / "multi_baseline_stat_tests.csv")
     mbl_shap = json.loads((repo_root / "results" / "multi_baseline_shap_agreement.json").read_text(encoding="utf-8"))
+    blocks_audit = json.loads((repo_root / "results" / "logs" / "creation_blocks_audit.json").read_text(encoding="utf-8"))
+    s3_df = pd.read_csv(repo_root / "results" / "S3_temporal_holdout.csv").set_index("experiment")
+    s3_split = json.loads((repo_root / "splits" / "S_code_temporal_holdout.json").read_text(encoding="utf-8"))
 
     rows: list[dict[str, Any]] = []
 
@@ -43,7 +46,7 @@ def build_traceability_rows(repo_root: Path) -> list[dict[str, Any]]:
                 "source_file": src,
                 "generating_script": script,
                 "seed_or_config": cfg,
-                "git_commit": "1.0",
+                "git_commit": "2.0" if phase in ("v2_p1", "v2_p2", "v2_p3") else "1.0",
             }
         )
 
@@ -59,10 +62,32 @@ def build_traceability_rows(repo_root: Path) -> list[dict[str, Any]]:
     add("Sec 4 (Data)", "DATA-04", "MinHash group_near clusters & multi-Ponzi %", f"{cn['total_groups']} groups (max={cn['max_size']}, mixed={cn['mixed_label_groups_count']}); {cn['ponzi_in_multi']}/{cn['total_ponzi']} ({cn['ponzi_in_multi_pct']:.2f}%) Ponzi in multi-groups", "results/data_audit_summary.json", "src/data/clones.py", "5-gram opcodes, t=0.90, 128 perms", "phase1")
     pg = audit["overlap"]["ponziguard"]
     add("Sec 4 (Data)", "DATA-05", "Cross-dataset overlap (PonziGuard / Unica)", f"Unica {audit['overlap']['unica']['address_overlap']}/182 addr; PG .bin non-overlapping remaining: {pg['ponzi_bins']['remaining_unique_hashes']} Ponzi + {pg['non_ponzi_bins']['remaining_unique_hashes']} non-Ponzi ({pg['decision']})", "results/data_audit_summary.json", "src/data/audit.py", "Risk R6 threshold (<30 Ponzi)", "phase1")
+    rpc_cc = blocks_audit.get("rpc_cross_check", {})
+    add(
+        "Sec 4 (Data)",
+        "DATA-06",
+        "Deployment block_number coverage & RPC cross-check",
+        f"{blocks_audit['covered_count']:,}/{blocks_audit['total_contracts']:,} ({blocks_audit['coverage_pct']:.2f}%), blocks {blocks_audit['block_number_min']:,}-{blocks_audit['block_number_max']:,}; RPC match={rpc_cc.get('matched', 0)}/{rpc_cc.get('checked', 0)} ({rpc_cc.get('match_rate_pct', 0.0):.1f}%)",
+        "results/logs/creation_blocks_audit.json",
+        "scripts/fetch_creation_blocks.py",
+        "Etherscan API V2 + Mainnet RPC check",
+        "v2_p2",
+    )
 
     # Sec 5/6.1: RQ1 (E0-E2 + E1_S0 control)
     e0_grid = e0[e0["run_id"] == "E0_random5fold_99feats_gridbest_mean"].iloc[0]
     add("Sec 6.1 (RQ1)", "RQ1-01", "E0 5-fold random (99 feats, GridSearchCV)", f"PR-AUC={e0_grid['PR-AUC']:.4f}, ROC-AUC={e0_grid['ROC-AUC']:.4f}, F1={e0_grid['F1']:.4f}", "results/E0_reproduction.csv", "src/models/e0_repro.py", "S_full_E0_random seed=42", "phase2")
+    e0_bug = e0[e0["run_id"] == "E0_1009_47feats_notebook_bug"].iloc[0]
+    add(
+        "Sec 6.1 (RQ1)",
+        "RQ1-E0-BUG",
+        "E0 notebook opcode-swap diagnostic control (72/76 columns misaligned)",
+        f"F1={e0_bug['F1']:.4f} (Delta={e0_bug['delta_F1']:+.4f} vs 0.867), ROC-AUC={e0_bug['ROC-AUC']:.4f} (Delta={e0_bug['delta_ROC-AUC']:+.4f}); clean E0_1009_47feats_unbal F1=0.8340 keeps RQ1=Inconclusive",
+        "results/E0_reproduction.csv",
+        "src/models/e0_repro.py",
+        "random_85_15_stratified seed=42 (cells 5-7 control)",
+        "v2_p1",
+    )
     s0_df = pd.read_csv(repo_root / "results" / "E1_S0_random_5x5_folds.csv")
     s0_pr_mean = float(s0_df["PR-AUC"].mean())
     s0_pr_std = float(s0_df["PR-AUC"].std(ddof=1))
@@ -100,7 +125,26 @@ def build_traceability_rows(repo_root: Path) -> list[dict[str, Any]]:
     add("Sec 6.2 (Sens)", "SENS-S1", "S1 group_exact vs group_near protocol difference", f"E1: {s1_e1['variant_PR_AUC_mean']:.4f} vs {s1_e1['ref_PR_AUC_mean']:.4f} ({s1_e1['Delta_PR_AUC']:+.4f}); E4c: {s1_e4c['variant_PR_AUC_mean']:.4f} vs {s1_e4c['ref_PR_AUC_mean']:.4f} ({s1_e4c['Delta_PR_AUC']:+.4f})", "results/sensitivity_summary.csv", "src/models/run_phase4_experiments.py", "S_code_group_exact (25 folds)", "v11_p3")
     s2_max = max(abs(sens[sens["study"] == "S2_cbor_metadata"]["Delta_PR_AUC"].astype(float)))
     s4_max = max(abs(sens[sens["study"] == "S4_mnemonic_norm"]["Delta_PR_AUC"].astype(float)))
-    add("Sec 6.2 (Sens)", "SENS-S2-S4", "S2 (CBOR) & S4 (opcode norm) max |Delta PR-AUC|", f"S2 max |Delta|={s2_max:.4f} (n.s.); S4 max |Delta|={s4_max:.4f} (n.s.); S3=N/A (no block_number)", "results/sensitivity_summary.csv", "src/models/run_phase4_experiments.py", "25 paired folds (df=24)", "v11_p3")
+    add("Sec 6.2 (Sens)", "SENS-S2-S4", "S2 (CBOR) & S4 (opcode norm) max |Delta PR-AUC|", f"S2 max |Delta|={s2_max:.4f} (n.s.); S4 max |Delta|={s4_max:.4f} (n.s.)", "results/sensitivity_summary.csv", "src/models/run_phase4_experiments.py", "25 paired folds (df=24)", "v11_p3")
+    s3_e1 = s3_df.loc["E1_S3_temporal"]
+    s3_e4c = s3_df.loc["E4c_S3_temporal"]
+    s3_e4b = s3_df.loc["E4b_S3_temporal"]
+    s3_e1_iso = s3_df.loc["E1_S3_temporal_near_isolated"]
+    s3_e4c_iso = s3_df.loc["E4c_S3_temporal_near_isolated"]
+    add(
+        "Sec 6.2 (Sens)",
+        "SENS-S3",
+        "S3 80/20 temporal holdout (full & near-isolated)",
+        f"cutoff={int(s3_split['cutoff_block'])}, n_train={int(s3_split['n_train'])} ({int(s3_split['train_pos'])} pos), n_test={int(s3_split['n_test'])} ({int(s3_split['test_pos'])} pos, {100*float(s3_split['test_pos_rate']):.2f}%); "
+        f"E1 PR-AUC={s3_e1['PR-AUC']:.4f} [{s3_e1['PR_AUC_ci95_low']:.4f}, {s3_e1['PR_AUC_ci95_high']:.4f}] (F1={s3_e1['F1']:.4f}); "
+        f"E4c PR-AUC={s3_e4c['PR-AUC']:.4f} [{s3_e4c['PR_AUC_ci95_low']:.4f}, {s3_e4c['PR_AUC_ci95_high']:.4f}] (F1={s3_e4c['F1']:.4f}); "
+        f"E4b PR-AUC={s3_e4b['PR-AUC']:.4f} [{s3_e4b['PR_AUC_ci95_low']:.4f}, {s3_e4b['PR_AUC_ci95_high']:.4f}] (F1={s3_e4b['F1']:.4f}); "
+        f"near-isolated (n={int(s3_e1_iso['n_test'])}, {int(s3_e1_iso['test_pos'])} pos): E1={s3_e1_iso['PR-AUC']:.4f}, E4c={s3_e4c_iso['PR-AUC']:.4f}",
+        "results/S3_temporal_holdout.csv; splits/S_code_temporal_holdout.json; results/logs/creation_blocks_audit.json",
+        "src/models/run_phase4_experiments.py",
+        "30 Optuna TPE trials + OOF tau* + 1000x stratified bootstrap (seed=42)",
+        "v2_p2",
+    )
     add("Sec 6.2 (E6)", "RQ2-E6", "E6 external PonziGuard non-overlapping sanity check", f"PR-AUC={e6.loc['pr_auc','point']:.4f} (95% CI [{e6.loc['pr_auc','ci95_low']:.4f}, {e6.loc['pr_auc','ci95_high']:.4f}]), F1={e6.loc['f1','point']:.4f}, n={int(e6.loc['pr_auc','n_test'])} (10 Ponzi / 97 non-Ponzi)", "results/E6_sanity_check.csv", "src/models/run_phase4_experiments.py", "1000-resample stratified bootstrap, Risk R6", "v11_p3")
 
     gsem_top = xai["gsem_shap_ranking"][:4]
@@ -217,7 +261,7 @@ def render_traceability_md(rows: list[dict[str, Any]]) -> str:
     lines = [
         "# X-SPIDE-G Traceability Matrix",
         "",
-        "Version 1.0 maps reported claims to measurements, generating scripts and configurations. Protocol differences use the same corpus with different folds/training contexts and are descriptive. The version column identifies the release source; execution provenance is retained in the referenced observations.",
+        "Version 2.0 maps reported claims to measurements, generating scripts and configurations. Protocol differences use the same corpus with different folds/training contexts and are descriptive. The version column identifies the release source; execution provenance is retained in the referenced observations.",
         "",
         "See [validation](../research/validation.md) and [limitations](../research/limitations.md) for empirical scope. Source traceability is separate from release compilation, rendering and package verification.",
         "",
