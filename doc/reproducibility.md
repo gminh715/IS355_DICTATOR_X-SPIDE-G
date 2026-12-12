@@ -28,11 +28,11 @@ npm --prefix web run build
 .\.venv\Scripts\python.exe -B -m pytest tests/test_phase8_deliverables.py -q -p no:cacheprovider
 ```
 
-The build runs TypeScript checking and Vite and replaces `web/dist/`. It does not verify wallet interaction, PDF layout or release ZIPs. Use the [paper workflow](paper/README.md) for compilation, rendering and packaging checks.
+The build runs TypeScript checking and Vite and replaces `web/dist/`. It does not verify wallet interaction, PDF layout or release ZIPs. Use the [paper workflow](../final_report/paper/README.md) for compilation, rendering and packaging checks.
 
 ## 2. Regenerate tables and figures
 
-`python scripts/reproduce_all.py`, `make results` or `bash reproduce.sh` regenerates derived tables, summaries and figures from `results/raw/`. This writes outputs but runs no model training or live transaction. Compare numeric values and IDs before replacing canonical files. To regenerate only claim/traceability prose:
+`python scripts/reproduce_all.py` or `make results` regenerates derived tables, summaries and figures from `results/raw/`. This writes outputs but runs no model training or live transaction. Compare numeric values and IDs before replacing canonical files. To regenerate only claim/traceability prose:
 
 ```powershell
 .\.venv\Scripts\python.exe -B scripts/aggregate.py claim-evidence

@@ -55,7 +55,7 @@ def test_phase8_traceability_matrix_complete() -> None:
 
 def test_phase8_final_report_outputs() -> None:
     md = REPO_ROOT / "doc" / "reports" / "final_report.md"
-    lncs_source = REPO_ROOT / "doc" / "paper" / "main.tex"
+    lncs_source = REPO_ROOT / "final_report" / "paper" / "main.tex"
     for p in (md, lncs_source):
         assert p.exists() and p.stat().st_size > 10_000, f"Final report artifact incomplete: {p}"
 
@@ -110,7 +110,7 @@ def test_no_secrets_committed_or_staged_in_text_files() -> None:
     ]
     # Hardcoded public Anvil test accounts in test/demo scripts are allowed only in known Anvil fixtures;
     # ensure no live env secrets appear in source/report/script files.
-    scan_roots = [REPO_ROOT / "scripts", REPO_ROOT / "src", REPO_ROOT / "web" / "src", REPO_ROOT / "doc"]
+    scan_roots = [REPO_ROOT / "scripts", REPO_ROOT / "src", REPO_ROOT / "web" / "src", REPO_ROOT / "doc", REPO_ROOT / "final_report"]
     for root in scan_roots:
         for p in root.rglob("*"):
             if p.is_file() and p.suffix in {".py", ".md", ".json", ".yaml", ".yml", ".toml", ".html", ".csv"}:

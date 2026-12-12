@@ -5,7 +5,7 @@
 | Study, authors, contributions and results | [Research report](reports/final_report.md) |
 | Install, validate or reproduce | [Reproduction guide](reproducibility.md) |
 | Run the application | [Demo guide](guides/defi_firewall_demo_guide.md) |
-| Build the paper and slides | [Paper workflow](paper/README.md) |
+| Build the paper and slides | [Paper workflow](../final_report/paper/README.md) |
 
 ## Design and protocol
 

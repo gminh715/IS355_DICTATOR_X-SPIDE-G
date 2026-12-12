@@ -1,6 +1,6 @@
 {
-  "checks_passed": 110,
-  "checks_total": 110,
+  "checks_passed": 108,
+  "checks_total": 108,
   "checks": [
     {
       "check": "16 main + 17 appendix; 12 minute main talk",
@@ -324,14 +324,6 @@
     },
     {
       "check": "All 32 IDs preserve every original manifest field and match canonical slide references",
-      "passed": true
-    },
-    {
-      "check": "Unmodified input doc/requirements/4_DICTATOR_IS355_Week4.docx",
-      "passed": true
-    },
-    {
-      "check": "Unmodified input doc/requirements/IS355_Week5_Project_Requirements_ENG.pdf",
       "passed": true
     },
     {

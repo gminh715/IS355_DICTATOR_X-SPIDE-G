@@ -108,6 +108,8 @@ Using deployment `block_number` (`7,446/7,446 = 100.0%` coverage via Etherscan A
 | `E4b_S3_temporal` *(appendix)* | `temporal_full` | `1,490` (`443`, `29.73%`) | `0.8655 [0.8405, 0.8903]` | `0.5633 [0.5186, 0.6074]` | `0.9418` | `0.4018` | `0.9328` | `0.5169` |
 | `E4b_S3_temporal_near_isolated` | `near_isolated` | `1,248` (`403`, `32.29%`) | `0.8569 [0.8315, 0.8821]` | `0.5224 [0.4664, 0.5704]` | `0.9359` | `0.3623` | `0.9189` | `0.4516` |
 
+*Prior-shift & threshold calibration note:* X-SPIDE's chronological sampling produces a steep class-prevalence shift from `7.34%` Ponzi in pre-cutoff training (`2015`–early `2018`; `2017` is `2.15%` Ponzi) to `29.73%` in the post-cutoff test window (`2018`–`2020`, reaching `80.85%` in `2020`). Consequently, inner-OOF thresholds fitted on the low-prevalence training regime (`tau* = 0.1377` for `E1`, `0.2543` for `E4c`, `0.0993` for `E4b`) behave conservatively on test—preserving high precision (`0.920`–`0.942`) while sharply reducing recall (`0.307`–`0.415`) and F1 (`0.461`–`0.572`). Because the `2.5x` higher test base rate (`0.2973` vs `0.1182`) mechanically lifts raw PR-AUC, temporal degradation should be read alongside `ROC-AUC` (`0.9631 -> 0.9222` on `E1`) and `Recall@P>=0.9` (`0.7141 -> 0.5418`).
+
 ### 4.2 Feature Extraction Latency & Risk `R4` Audit (`results/feature_extraction_cost.csv`)
 
 Measured on `12th Gen Intel(R) Core(TM) i5-12450H` (12 logical threads, `15.63 GB` RAM, Python `3.12.13`) across all `7,446` `S_code` contracts (`0` extraction failures / `0.0%` error rate across all stages):

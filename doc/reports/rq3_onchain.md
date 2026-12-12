@@ -44,7 +44,7 @@ Local Windows App Control restricts native `anvil.exe`, so deterministic EVM exe
 | `revoke_removed_auditor_vote` | `warm_update` | `46,864` (`D1/D3`), `41,821` (`D2`) | — | `63,402` (`D1` live T13) |
 
 > [!NOTE]
-> **Measured Sepolia Gas; Fork Attribution Unverified (7 December 2026):** The recorded deployment and state-creation operations use **~3.47×–6.97×** higher gas on Sepolia than on Cancun (`PyEVMBackend`) or Arbitrum Sepolia, whereas `set_threshold(2)` uses `23,165` vs `29,165`. The records do not establish the cause or an activation date. The EIP-8037 annotation in frozen `configs/T5-01.yaml` and raw/log/figure labels is recorded metadata; see [annotation locators](../research/validation.md#release-verification). Use the measured gas counts without attributing them to an activated fork.
+> **Measured Sepolia Gas; Fork Attribution Unverified (7 December 2026):** The recorded deployment and state-creation operations use **~3.47×–6.97×** higher gas on Sepolia than on Cancun (`PyEVMBackend`) or Arbitrum Sepolia, whereas `set_threshold(2)` uses `23,165` vs `29,165`. The records do not establish the cause or an activation date. Historical `EIP-8037` labels in archival raw/log metadata (removed from `configs/T5-01.yaml`, derived tables, and figures in `v2.0+`) are unverified provenance; see [validation status](../research/validation.md#release-verification). Use the measured gas counts without attributing them to an activated fork.
 
 ### 2.2 Per-Case Lifecycle Gas Breakdown (`D1` vs. `D2` vs. `D3`, $k = 2$ of $3$)
 

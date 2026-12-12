@@ -10,7 +10,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def check_documentation() -> list[str]:
     errors: list[str] = []
-    markdown = [ROOT / "README.md", *sorted((ROOT / "doc").rglob("*.md"))]
+    markdown = [
+        ROOT / "README.md",
+        *sorted((ROOT / "doc").rglob("*.md")),
+        *sorted((ROOT / "final_report").rglob("*.md")),
+    ]
     for path in markdown:
         text = re.sub(r"```.*?```", "", path.read_text(encoding="utf-8"), flags=re.S)
         for match in re.finditer(r"\]\(<?([^\s)>]+)>?(?:\s+\"[^\"]*\")?\)", text):
@@ -21,7 +25,11 @@ def check_documentation() -> list[str]:
             if not destination.exists():
                 line = text[:match.start()].count("\n") + 1
                 errors.append(f"{path.relative_to(ROOT)}:{line}: missing {match[1]}")
-    for path in sorted((ROOT / "doc").rglob("*.tex")):
+    tex_files = [
+        *sorted((ROOT / "doc").rglob("*.tex")),
+        *sorted((ROOT / "final_report").rglob("*.tex")),
+    ]
+    for path in tex_files:
         text = re.sub(r"(?<!\\)%[^\n]*", "", path.read_text(encoding="utf-8"))
         for match in re.finditer(r"\\(includegraphics|input|include|bibliography)(?:\[[^\]]*\])?\{([^}]+)\}", text):
             command, targets = match.groups()

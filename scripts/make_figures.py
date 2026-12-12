@@ -258,7 +258,7 @@ def fig_gas(_a: argparse.Namespace) -> None:
         ("sepolia", "D1", "Sepolia D1 (N=1)", COLORS[4], MARKERS[5], "none"),
     ]
 
-    fig, ax = setup("lncs", height_ratio=0.42)
+    fig, ax = setup("lncs", height_ratio=0.45)
     for net, var, lbl, col, mk, ls in series:
         sub = agg[(agg["network"] == net) & (agg["variant"] == var)].sort_values("input_size")
         if sub.empty:
@@ -273,7 +273,15 @@ def fig_gas(_a: argparse.Namespace) -> None:
     ax.set_xlabel("Batch size N (cases per finalized batch)")
     ax.set_ylabel("Finalized gas / case (gas, log)")
     ax.set_ylim(250, 3.5e6)
-    ax.legend(loc="lower left", fontsize=7.2, ncol=2)
+    ax.legend(
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.02),
+        fontsize=6.8,
+        ncol=3,
+        frameon=False,
+        columnspacing=0.9,
+        handletextpad=0.4,
+    )
     save(fig, "Fig_T5-01_gas_per_record")
 
 

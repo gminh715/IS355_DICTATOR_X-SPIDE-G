@@ -2,7 +2,7 @@
 
 Clone-aware evaluation of smart Ponzi detection and on-chain risk attestation. IS355 (Blockchain Technology) · Group 4 – DICTATOR · UIT, VNU-HCM.
 
-Version **2.0** (release tag `v2.0-final`; inheriting immutable `v1.0-report` at `d3e3523` and `1.0`) delivers the audited data/ML pipeline, X-SPIDE column-swap diagnostic control, full 7,446-contract `block_number` recovery with `S3` temporal holdout, Vyper `0.4.3` registries (`D1`–`D3`), React/Starlette DApp, LNCS manuscript (≤ 15 pages), and official `slides_v2` deck.
+Version **2.0.1** (release tag `v2.0.1-final`; inheriting immutable `v2.0-final` at `8134604`, `v1.0-report` at `d3e3523`, and `1.0`) delivers the audited data/ML pipeline, X-SPIDE column-swap diagnostic control, full 7,446-contract `block_number` recovery with `S3` temporal holdout, Vyper `0.4.3` registries (`D1`–`D3`), React/Starlette DApp, LNCS manuscript (≤ 15 pages), and official `slides_v2` deck.
 
 Start with the [documentation index](doc/README.md), [research report](doc/reports/final_report.md), [reproduction guide](doc/reproducibility.md), [deviation log](results/DEVIATIONS.md), or [demo guide](doc/guides/defi_firewall_demo_guide.md).
 
@@ -34,7 +34,8 @@ See [CLAIM_EVIDENCE.md](doc/research/CLAIM_EVIDENCE.md), [validation.md](doc/res
 | `data/` | Dataset provenance [manifest.json](data/manifest.json) (raw archives in `data/raw/` and parquet in `data/processed/` are gitignored) |
 | `results/` | Raw CSVs (`results/raw/`), fold CSVs, `E0_reproduction.csv`, `S3_temporal_holdout.csv`, generated `tables/` & `figures/`, [DEVIATIONS.md](results/DEVIATIONS.md), [RESULTS_MANIFEST.csv](results/RESULTS_MANIFEST.csv) |
 | `tests/` | `pytest` suites covering data/splits, ML/stats, `S3` temporal holdout, Vyper contracts/fuzz, deliverables, and release packaging |
-| [doc/](doc/README.md) | Design specs, pre-registration, reports, Q&A, guides, LNCS source ([main.tex](doc/paper/main.tex)), and official `slides_v2` |
+| [doc/](doc/README.md) | Design specs, pre-registration, technical reports, Q&A, and guides (`results-kit/doc/` mirror) |
+| [final_report/](final_report/paper/README.md) | LNCS report source ([main.tex](final_report/paper/main.tex)) and official `slides_v2` ([X-SPIDE-G_Slides_v2.pptx](final_report/slides_v2/X-SPIDE-G_Slides_v2.pptx)) |
 | `web/` | React + TypeScript + Vite + `ethers.js v6` DeFi Firewall UI |
 | `build/release/2.0/` | Generated release directory for report PDF/LaTeX ZIP, slides, `Results_Kit`, and `SUBMISSION_MANIFEST.json` |
 
@@ -134,6 +135,6 @@ Deployment `block_number` coverage (`7,446/7,446`, `100.0%`, blocks `49,880`–`
 
 ## 8. Deliverables & Governance Links
 
-- **LNCS Report (≤ 15 pages):** [doc/paper/main.tex](doc/paper/main.tex) · [doc/paper/references.bib](doc/paper/references.bib) (compiled PDF/LaTeX ZIP published under release tag `v2.0-final`)
-- **Official Slides & Workflow:** [doc/paper/README.md](doc/paper/README.md) (`slides_v2`: 16 main + 17 appendix)
+- **LNCS Report (≤ 15 pages):** [final_report/paper/main.tex](final_report/paper/main.tex) · [final_report/paper/references.bib](final_report/paper/references.bib) (compiled PDF/LaTeX ZIP published under release tag `v2.0.1-final`)
+- **Official Slides & Workflow:** [final_report/paper/README.md](final_report/paper/README.md) (`slides_v2`: 16 main + 17 appendix)
 - **Governance & Traceability:** [Deviation log](results/DEVIATIONS.md) · [Results manifest](results/RESULTS_MANIFEST.csv) · [Traceability matrix](doc/reports/traceability_matrix.md) · [Claim–evidence matrix](doc/research/CLAIM_EVIDENCE.md) · [Limitations](doc/research/limitations.md) · [Defense Q&A](doc/reports/defense_qa.md) · [Citation](CITATION.cff) · [MIT license](LICENSE)

@@ -2,10 +2,10 @@
   "deck_revision": 2,
   "audit_revision": 2,
   "rq1_interpretation": "Inconclusive: clean E0 F1 gap -0.033 traced to 72/76 opcode column swap in official X-SPIDE notebook (bug-control F1=0.8669 matches 0.867); synchronized with main.tex",
-  "reference": "doc/requirements/SeRel-LightFM-Presentation.pptx.pdf",
+  "reference": "SeRel-LightFM-Presentation.pptx.pdf (course style reference; omitted from repo)",
   "reference_sha256": "45ebfc890f7b85a3dce158d7dd4e1980c7ace2f6278e3cbc8a38845ac0d74b26",
-  "evidence_tag": "v2.0-final",
-  "evidence_commit": "50cab5b2596657be046041eed6098b9dfe74f053",
+  "evidence_tag": "v2.0.1-final",
+  "evidence_commit": "813460436733197aa53168a3fd7ee316eba3fad3",
   "manifest_entries": 32,
   "main_slides": 16,
   "appendix_slides": 17,
@@ -265,7 +265,7 @@
       "slide": 3,
       "result_ids": [],
       "files": [
-        "doc/requirements/4_DICTATOR_IS355_Week4.docx",
+        "4_DICTATOR_IS355_Week4.docx",
         "doc/research/preregistration.md"
       ]
     },
@@ -449,7 +449,7 @@
       "result_ids": [],
       "files": [
         "results/DEVIATIONS.md",
-        "doc/requirements/4_DICTATOR_IS355_Week4.docx",
+        "4_DICTATOR_IS355_Week4.docx",
         "doc/design/"
       ]
     },
@@ -469,7 +469,7 @@
       "result_ids": [],
       "files": [
         "results/DEVIATIONS.md",
-        "doc/requirements/4_DICTATOR_IS355_Week4.docx",
+        "4_DICTATOR_IS355_Week4.docx",
         "doc/research/validation.md"
       ]
     },
@@ -478,7 +478,7 @@
       "result_ids": [],
       "files": [
         "results/RESULTS_MANIFEST.csv",
-        "doc/paper/slides_v2/RESULTS_MANIFEST_v2.csv"
+        "final_report/slides_v2/RESULTS_MANIFEST_v2.csv"
       ]
     },
     {
@@ -486,7 +486,7 @@
       "result_ids": [],
       "files": [
         "results/RESULTS_MANIFEST.csv",
-        "doc/paper/slides_v2/RESULTS_MANIFEST_v2.csv"
+        "final_report/slides_v2/RESULTS_MANIFEST_v2.csv"
       ]
     },
     {
@@ -550,8 +550,8 @@
       "slide": 28,
       "result_ids": [],
       "files": [
-        "doc/paper/main.tex (Author Contributions)",
-        "doc/paper/slides_v2/BUILD_RECEIPT_v2.json"
+        "final_report/paper/main.tex (Author Contributions)",
+        "final_report/slides_v2/BUILD_RECEIPT_v2.json"
       ]
     },
     {
@@ -569,8 +569,8 @@
       "slide": 30,
       "result_ids": [],
       "files": [
-        "doc/paper/references.bib",
-        "doc/requirements/",
+        "final_report/paper/references.bib",
+        "IS355 Week 5 Requirements",
         "results/RESULTS_MANIFEST.csv"
       ]
     },
@@ -607,8 +607,6 @@
     }
   ],
   "input_sha256": {
-    "doc/requirements/4_DICTATOR_IS355_Week4.docx": "8acbb95e4a8765f996cc3679a2bdcfb70a378f703b926c5fad3e71743115ca05",
-    "doc/requirements/IS355_Week5_Project_Requirements_ENG.pdf": "28776e22f35b3502709736dd6da036b5c92d8d2fa05e85d160d9bd63c6862473",
     "doc/research/preregistration.md": "e55ca27b8c7faf96492874e9519af0736c4e9c665cc56f78da982017cc70e8f8",
     "results/RESULTS_MANIFEST.csv": "f94bb16f40e6dda2279e41787a2f42a268e24acf084600f947f4f682f2285ce0",
     "results/figures/Fig_T1-01_clone_leakage_by_family.png": "1d118dac5e0980f0d348ac9a4268d5b471e3f86b6d3dcb2eee9c12f5649902e3",
@@ -616,7 +614,7 @@
     "results/figures/Fig_T1-02_pr_auc_by_method.png": "fba686f6c2672ed4f5f96e8be96a5aa49ec3f6cc00ff013f7392ba6f75047d28",
     "results/figures/Fig_T2-01_ablation_delta.png": "be7f7e3753263616d91101740a725b00b874391b613d34807ad5ccb1c3320883",
     "results/figures/Fig_T2-02_shap_top10_gsem.png": "512a48a5736360fb1b50ec6c56ade9defa7a720d873be7a9e47043197121a586",
-    "results/figures/Fig_T5-01_gas_per_record.png": "46c95f5642bd2a3577d359719103d91d6a78f43a2bc1a6f9150a11a3d4a51861",
+    "results/figures/Fig_T5-01_gas_per_record.png": "a46aef2ac53cb38dc2291f292a715d090e52659e032c30cb560ea2a15a6a2bbb",
     "results/figures/Fig_T5-02_latency_ecdf.png": "61a33454777898caca20539ca77fcbcf6f5a3bb7726897735f0578cc4777bf72",
     "results/figures/Fig_T7-01_extraction_runtime.png": "3a56b4466e5f4f5beefd156fac44b1556a524ae33233ca2f9fb07e0ae5b86b6b",
     "results/raw/T2-02_error_cases.csv": "9efe9496d5b7130cfe2692e8a37d00ab54db8d062bfc64b56260760690cf2d48",
@@ -636,5 +634,5 @@
     "results/tables/Tab_T5-02_latency.csv": "9be24b490557dde0c82de131e3defa5cce985b033f41d0ae308bb84463bd41c0",
     "results/tables/Tab_T6-01_stage_timings.csv": "5281b040ff2a6eba447b36b7799fd2e08890b3c64eef34e6bfca38536acbdf10"
   },
-  "builder_sha256": "41105b5faa5b84eb0ff2ce3cc0acb31f5bf12b9939c374f5c215311778e96c9e"
+  "builder_sha256": "6b033156a289a03f2eabaad4e0cd8348184a67e916817d1664c9109d11db61b7"
 }

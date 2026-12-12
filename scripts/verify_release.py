@@ -61,7 +61,7 @@ def main():
     release_info = (PAPER / "release-info.tex").read_text(encoding="utf-8")
     check("{" + submission_commit[:7] + "}" in release_info, "Report metadata identifies the submitted source commit")
     release_v2 = FINAL / "slides_v2"
-    slides_v2_dir = release_v2 if (release_v2 / "X-SPIDE-G_Slides_v2.pptx").is_file() else ROOT / "doc/paper/slides_v2"
+    slides_v2_dir = release_v2 if (release_v2 / "X-SPIDE-G_Slides_v2.pptx").is_file() else ROOT / "final_report/slides_v2"
     slides_v2_pptx = slides_v2_dir / "X-SPIDE-G_Slides_v2.pptx"
     slides_v2_pdf = slides_v2_dir / "X-SPIDE-G_Slides_v2.pdf"
     check((FINAL / f"{STEM}_Slides.pptx").read_bytes() == slides_v2_pptx.read_bytes(), "Packaged PPTX matches official slides_v2")
@@ -114,7 +114,7 @@ def main():
         value = path.read_text(encoding="utf-8")
         check("16 CSV" not in value and "R1..R30" not in value and "`R1`–`R30`" not in value, f"C06: {path.relative_to(ROOT)} has no stale inventory")
     check(all(p.read_bytes() == (ROOT / "results/figures" / p.name).read_bytes() for p in (PAPER / "figures").glob("*.pdf")), "Packaged paper figures match canonical PDFs")
-    canonical_tex = (ROOT / "doc/paper/main.tex").read_text(encoding="utf-8")
+    canonical_tex = (ROOT / "final_report/paper/main.tex").read_text(encoding="utf-8")
     check(tex == canonical_tex.replace("../../results/figures/", "figures/"), "Staged manuscript matches canonical source")
     for sub in ["configs", "results/raw", "results/processed", "results/tables", "results/figures", "results/logs"]:
         check(all(p.read_bytes() == (FINAL / "results-kit" / p.relative_to(ROOT)).read_bytes() for p in (ROOT / sub).rglob("*") if p.is_file() and p.name != ".gitkeep"), f"Portable mirror matches {sub}")

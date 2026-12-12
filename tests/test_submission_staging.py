@@ -19,7 +19,7 @@ def configure(monkeypatch, root: Path) -> tuple[Path, Path]:
     paper = root / "build/release/2.0/report"
     kit = root / "build/release/2.0/results-kit"
     monkeypatch.setattr(release, "ROOT", root)
-    monkeypatch.setattr(release, "SOURCE", root / "doc/paper")
+    monkeypatch.setattr(release, "SOURCE", root / "final_report/paper")
     monkeypatch.setattr(release, "PAPER", paper)
     monkeypatch.setattr(release, "KIT", kit)
     return paper, kit
@@ -27,10 +27,10 @@ def configure(monkeypatch, root: Path) -> tuple[Path, Path]:
 
 def test_stage_paper_resolves_figures_from_flat_source_folder(tmp_path, monkeypatch):
     paper, _ = configure(monkeypatch, tmp_path)
-    write(tmp_path, "doc/paper/main.tex", r"\includegraphics{../../results/figures/chart.pdf}")
+    write(tmp_path, "final_report/paper/main.tex", r"\includegraphics{../../results/figures/chart.pdf}")
     for name in ("README.md", "references.bib", "llncs.cls", "splncs04-unsrt.bst"):
-        write(tmp_path, f"doc/paper/{name}", name)
-    write(tmp_path, "doc/paper/slides_v2/X-SPIDE-G_Slides_v2.pptx", "official slides")
+        write(tmp_path, f"final_report/paper/{name}", name)
+    write(tmp_path, "final_report/paper/slides_v2/X-SPIDE-G_Slides_v2.pptx", "official slides")
     figure = write(tmp_path, "results/figures/chart.pdf", "canonical figure")
     write(tmp_path, "build/release/2.0/report/stale.tex", "previous staging")
 
@@ -51,7 +51,7 @@ def test_kit_only_assembles_current_docs_and_preserves_compiled_report(tmp_path,
         write(tmp_path, f"doc/{name}", name)
     for name in ("aggregate.py", "make_figures.py", "paper_style.py", "reproduce_all.py"):
         write(tmp_path, f"scripts/{name}", name)
-    for name in ("requirements-results.txt", "Makefile", "reproduce.sh"):
+    for name in ("requirements-results.txt", "Makefile"):
         write(tmp_path, name, name)
     write(tmp_path, "configs/T1.yaml", "frozen configuration")
     write(tmp_path, "results/RESULTS_MANIFEST.csv", "result_id,file")
@@ -81,15 +81,15 @@ def test_release_package_needs_only_current_sources(tmp_path, monkeypatch):
     monkeypatch.setattr(builder, "PAPER", paper)
     monkeypatch.setattr(builder, "FINAL", final)
     monkeypatch.setattr(builder, "capture_source", lambda root, commit: {"sha256": "test-source", "dirty": False})
-    write(tmp_path, "doc/paper/main.tex", r"\newcommand{\repotag}{v2.0-final}")
-    write(tmp_path, "doc/paper/README.md", "Version 2.0")
+    write(tmp_path, "final_report/paper/main.tex", r"\newcommand{\repotag}{v2.0-final}")
+    write(tmp_path, "final_report/paper/README.md", "Version 2.0")
     release.stage_paper()
     report = write(tmp_path, "build/release/2.0/report/main.pdf", "synthetic compiled test fixture")
     write(tmp_path, "build/release/2.0/results-kit/results/RESULTS_MANIFEST.csv", "result_id,file")
-    slides = write(tmp_path, "doc/paper/slides_v2/X-SPIDE-G_Slides_v2.pptx", "")
+    slides = write(tmp_path, "final_report/slides_v2/X-SPIDE-G_Slides_v2.pptx", "")
     with zipfile.ZipFile(slides, "w") as package:
         package.writestr("ppt/slides/slide1.xml", "<slide/>")
-    slide_pdf = write(tmp_path, "doc/paper/slides_v2/X-SPIDE-G_Slides_v2.pdf", "synthetic export fixture")
+    slide_pdf = write(tmp_path, "final_report/slides_v2/X-SPIDE-G_Slides_v2.pdf", "synthetic export fixture")
     build = {"inputs": provenance.paper_inputs(paper), "pdf_sha256": provenance.sha256(report), "pages": 1, "references_resolved": True}
     (final / "BUILD_RECEIPT.json").write_text(json.dumps(build))
     export = {"pptx_sha256": provenance.sha256(slides), "pdf_sha256": provenance.sha256(slide_pdf), "images": {"slide-01.png": "test-image"}}

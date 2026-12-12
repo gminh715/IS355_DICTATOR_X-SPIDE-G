@@ -9,7 +9,7 @@ from zipfile import ZipFile
 from pptx import Presentation
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'doc/paper/slides_v2'
+OUT = ROOT / 'final_report/slides_v2'
 
 
 def rows(name):

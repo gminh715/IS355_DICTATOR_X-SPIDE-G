@@ -18,12 +18,12 @@ const ROOT = path.resolve(__dirname,'..');
 const outIdx = process.argv.indexOf('--out');
 const OUT = outIdx !== -1 && process.argv[outIdx + 1]
   ? path.resolve(ROOT, process.argv[outIdx + 1])
-  : path.join(ROOT, 'doc/paper/slides_v2');
-const ASSETS = path.join(ROOT, 'doc/paper/slides_v2/assets');
+  : path.join(ROOT, 'final_report/slides_v2');
+const ASSETS = path.join(ROOT, 'final_report/slides_v2/assets');
 fs.mkdirSync(OUT,{recursive:true});
 const read = p => fs.readFileSync(path.join(ROOT,p),'utf8');
 const inputs = new Set();
-['doc/requirements/IS355_Week5_Project_Requirements_ENG.pdf','doc/requirements/4_DICTATOR_IS355_Week4.docx','doc/research/preregistration.md'].forEach(p=>inputs.add(p));
+['doc/research/preregistration.md'].forEach(p=>inputs.add(p));
 function csv(p) {
   inputs.add(p);
   const s=read(p).replace(/^\uFEFF/,''); const rows=[]; let row=[],v='',q=false;
@@ -49,9 +49,9 @@ function contain(p,x,y,w,h) {
   const scale=Math.min(w/iw,h/ih);
   return {x:x+(w-iw*scale)/2,y:y+(h-ih*scale)/2,w:iw*scale,h:ih*scale};
 }
-const mainTex=read('doc/paper/main.tex');
+const mainTex=read('final_report/paper/main.tex');
 const tagMatch=mainTex.match(/\\newcommand\{\\repotag\}\{([^}]+)\}/);
-if(!tagMatch) throw Error('Missing \\repotag in doc/paper/main.tex');
+if(!tagMatch) throw Error('Missing \\repotag in final_report/paper/main.tex');
 const releaseTag=tagMatch[1];
 const commit=execFileSync('git',['rev-parse','--verify','HEAD^{commit}'],{cwd:ROOT,encoding:'utf8'}).trim();
 let tagCheck='';
@@ -176,7 +176,7 @@ function figure(slide,name,x,y,w,h){
   s.addImage({path:path.join(ASSETS,'uit.png'),...contain(path.join(ASSETS,'uit.png'),10.7,.36,.83,.74)});
   s.addImage({path:path.join(ASSETS,'fis.png'),...contain(path.join(ASSETS,'fis.png'),11.85,.3,.85,.85)});
   text(s,`IS355 Final Results   Official slides_v2   Release: ${releaseTag}, ${short}`,.6,7.08,11.9,.2,11,{color:P.muted});
-  s.addNotes('Minh, 20 seconds. Introduce the application, clone-aware evaluation and multi-auditor evidence registry. This v2.0-final deck synchronizes RQ1=Inconclusive with main.tex after isolating X-SPIDE’s 72/76 opcode column-swap bug and incorporates completed S3 temporal holdout results.');
+  s.addNotes(`Minh, 20 seconds. Introduce the application, clone-aware evaluation and multi-auditor evidence registry. This ${releaseTag} deck synchronizes RQ1=Inconclusive with main.tex after isolating X-SPIDE’s 72/76 opcode column-swap bug and incorporates completed S3 temporal holdout results.`);
 }
 
 // 02 Headline results and all five verdicts.
@@ -206,7 +206,7 @@ function figure(slide,name,x,y,w,h){
     ['RQ3b','Can the signed workflow meet gas and lag targets?','D3 N=100 ≤10k gas/case; ≤2 blocks; 5/5 E2E']
   ],.55,3.18,12.2,[.8,4.5,6.9],{fontSize:14,rowH:.43});
   text(s,'Primary measure: PR-AUC. Random reference = 0.1182. Current outcomes appear on slide 13.',.55,6.42,12,.25,15,{color:P.muted});
-  source(s,[],['doc/requirements/4_DICTATOR_IS355_Week4.docx','doc/research/preregistration.md']);
+  source(s,[],['4_DICTATOR_IS355_Week4.docx','doc/research/preregistration.md']);
 }
 
 // 04 Editable workflow, showing the trust boundary and I1/I2.
@@ -392,7 +392,7 @@ const progress=[
 
 // 16 Required claim-evidence table and release status.
 {
-  const s=base('Five claims have evidence and explicit limits','10  From results to paper',45,'Minh','All five claims now reflect completed E0 bug-control and S3 temporal holdout runs under v2.0-final, while keeping explicit boundaries on rolling-origin CV, manual UI, and external Ponzi size.');
+  const s=base('Five claims have evidence and explicit limits','10  From results to paper',45,'Minh',`All five claims now reflect completed E0 bug-control and S3 temporal holdout runs under ${releaseTag}, while keeping explicit boundaries on rolling-origin CV, manual UI, and external Ponzi size.`);
   table(s,['Claim','Evidence','Strength','Still missing'],[
     ['Random/near protocol differences across four families','R1,R2,R17,R25,R32','Strong, descriptive','Common-test isolation; rolling-origin S3'],
     ['Bigrams improve E1; CFG increment misses the MDE','R3–R6,R18,R26,R27','Strong / Negative','Larger external Ponzi corpus'],
@@ -424,20 +424,20 @@ const progress=[
     ['Clone-aware terminology & LSH bounds','Replaced "leakage-free" with "clone-aware"; bounded MinHash t=0.90','src/, tests/, limitations.md'],
     ['E0 F1 −0.033 root cause (03 Dec)','Added E0_1009_47feats_notebook_bug (72/76 swap, F1 0.8669)','src/models/e0_repro.py; Tab_T1-01'],
     ['S3 temporal holdout (03 Dec)','100% block_number via Etherscan V2; S3 E1 0.8451 / E4c 0.8646','fetch_creation_blocks.py; S3 CSV'],
-    ['24 mixed-label groups & D1–D3 trade-offs','Exported 24/24 mixed groups; consolidated D1/D2/D3 table','src/data/audit.py; main.tex'],
+    ['24 mixed-label groups & D1–D3 trade-offs','Exported 24/24 mixed groups; consolidated D1/D2/D3 Table 9','src/data/audit.py; main.tex (Tab. 9)'],
     ['D1.attest latency & gas attribution','Split D1.attest (10.56s) from D3; fork attribution unverified','configs/T5-01.yaml; Tab_T6_e2e'],
     ['Admin custody & deterministic hashing','Owner exclusion, quorum isolation, Canonical JSON v1.0','contracts/; src/evidence/'],
     ['External generalization gate (E6)','Overlap filtering; registered Risk R6 downgrade (<30 Ponzi)','run_phase4_experiments.py; E6']
   ],.55,1.55,12.2,[3.55,4.95,3.7],{fontSize:12.5,rowH:.48});
   rect(s,.55,6.2,12.2,.48,P.light);text(s,'Week 4 feedback status (no separate file archived; tracked via 4_DICTATOR_IS355_Week4.docx) and 03 Dec review actions are logged in results/DEVIATIONS.md §3.',.75,6.32,11.8,.28,11.5,{color:P.navy});
-  source(s,[],['results/DEVIATIONS.md','doc/requirements/4_DICTATOR_IS355_Week4.docx','doc/design/']);
+  source(s,[],['results/DEVIATIONS.md','4_DICTATOR_IS355_Week4.docx','doc/design/']);
 }
 
 // Appendix A3: dated deviation log from results/DEVIATIONS.md.
 {
   const s=base('Deviations are dated and tracked in results/DEVIATIONS.md','Appendix A3  Deviation record');
   table(s,['Item / date','Registered plan','Observed scope','Reason / effect'],[
-    ['S3 / 11 Dec 2026','Temporal holdout if block coverage ≥50%','7,446/7,446 (100%) blocks; E1 0.8451, E4c 0.8646','Completed in v2.0-final (single 80/20 split; not rolling-origin)'],
+    ['S3 / 11 Dec 2026','Temporal holdout if block coverage ≥50%','7,446/7,446 (100%) blocks; E1 0.8451, E4c 0.8646','Completed in v2.0 (single 80/20 split; prior shift 7.3%→29.7%)'],
     ['E0 / 11 Dec 2026','Compare E0 against E1 grouped CV','Added 72/76 swap control (F1 0.8669) + matched random','Isolates −0.033 F1 gap; RQ1 stays Inconclusive'],
     ['E6 / 14 Nov 2026','Formal transfer if ≥30 unseen Ponzi','10 Ponzi + 97 benign; PR-AUC 0.6169 [0.35, 0.88]','Risk R6 sanity-only; broad transfer unverified'],
     ['T6-01 / 21 Nov 2026','5 independent signed UI workflows','1 manual MetaMask + Streamlit + 5 local/RPC diagnostics','UI remains 1/5 partial; local timing isolated in R31'],
@@ -458,7 +458,7 @@ const progress=[
     ['M4  Report and final release','13 Dec 2026',`08 Dec (v1.0-report d3e3523) -> 12 Dec (${releaseTag} prep)`,'LNCS ≤15p, slides_v2, Results Kit + DEVIATIONS.md']
   ],.55,1.58,12.2,[2.45,1.7,4.95,3.1],{fontSize:13.5,rowH:.83});
   rect(s,.55,6.13,12.2,.57,P.light);text(s,`Release snapshot: ${releaseTag}, commit ${short} (inherits immutable v1.0-report at d3e3523). Full milestone table in results/DEVIATIONS.md.`,.8,6.3,11.7,.25,14,{color:P.muted});
-  source(s,[],['results/DEVIATIONS.md','doc/requirements/4_DICTATOR_IS355_Week4.docx','doc/research/validation.md']);
+  source(s,[],['results/DEVIATIONS.md','4_DICTATOR_IS355_Week4.docx','doc/research/validation.md']);
 }
 
 // Manifest: give exact filenames and a v2-specific slide map without altering the canonical manifest.
@@ -468,7 +468,7 @@ for(const [offset,count,title] of [[0,16,'R1–R16 trace tables to raw observati
   const rows=manifest.slice(offset,offset+count).map(r=>[r.result_id,path.basename(r.file),r.scenario_id,(mapped[r.result_id]||r.slide_no).replaceAll(';',', ')]);
   table(s,['ID','Canonical filename','Scenario','v2 slide'],rows,.55,1.5,12.2,[.65,8.2,1.8,1.55],{fontSize:11.5,rowH:.255,margin:[2,6,2,6]});
   text(s,'The companion RESULTS_MANIFEST_v2.csv retains source_data, regeneration command and execution commit, and adds the v2 slide positions.',.55,6.44,12.2,.31,12.5,{color:P.muted});
-  source(s,[],['results/RESULTS_MANIFEST.csv','doc/paper/slides_v2/RESULTS_MANIFEST_v2.csv']);
+  source(s,[],['results/RESULTS_MANIFEST.csv','final_report/slides_v2/RESULTS_MANIFEST_v2.csv']);
 }
 
 // Appendix A7: controlled protocol comparisons, no causal leakage claim.
@@ -525,7 +525,7 @@ for(const [offset,count,title] of [[0,16,'R1–R16 trace tables to raw observati
   const members=[['Minh','Pham Vu Gia Minh','23520948','ML, nested CV, statistics, report and package','20%'],['Vinh','Vu The Vinh','23521801','Corpus audit, CBOR, MinHash and graph features','20%'],['Son','Hoang Phan Anh Son','23521354','Vyper D1–D3, T13 and gas/latency evidence','20%'],['Nhan','Nguyen Thien Nhan','23521084','Canonical JSON, SHAP, E0 and manifest','20%'],['Quan','Vo Minh Quan','23521274','Wallet E2E evidence and demonstration','20%']];
   table(s,['Member / ID','Recorded contribution','Share','Suggested v2 slides','Time'],members.map(([key,name,id,role,share])=>{const pages=plan.slice(0,16).filter(p=>p.speaker===key);const seconds=pages.reduce((a,b)=>a+b.seconds,0);return [`${name}\n${id}`,role,share,pages.map(p=>p.slide).join(', '),`${Math.floor(seconds/60)}m ${String(seconds%60).padStart(2,'0')}s`];}),.55,1.57,12.2,[2.7,5.0,.7,2.3,1.5],{fontSize:14,rowH:.7});
   text(s,'Main talk: 12:00. Q&A: 5:00. All members should attend and be ready to explain any result ID. Presentation assignments are suggestions for this redesign.',.55,6.22,12.2,.6,16,{color:P.muted});
-  source(s,[],['doc/paper/main.tex (Author Contributions)','doc/paper/slides_v2/BUILD_RECEIPT_v2.json']);
+  source(s,[],['final_report/paper/main.tex (Author Contributions)','final_report/slides_v2/BUILD_RECEIPT_v2.json']);
 }
 
 // Appendix A13: the eighth canonical figure and the external-screen confidence interval.
@@ -551,12 +551,12 @@ for(const [offset,count,title] of [[0,16,'R1–R16 trace tables to raw observati
     ['Nadeau and Bengio (2003)','Inference for the generalization error. Machine Learning. DOI 10.1023/A:1024068626366'],
     ['Holm (1979)','A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics 6(2), 65–70'],
     ['Lundberg and Lee (2017)','A unified approach to interpreting model predictions. NeurIPS 30'],
-    ['Technical sources','Vyper 0.4.3; EIP-712; Solidity contract metadata documentation; full BibTeX in doc/paper/references.bib'],
+    ['Technical sources','Vyper 0.4.3; EIP-712; Solidity contract metadata documentation; full BibTeX in final_report/paper/references.bib'],
     ['Course and style sources','IS355_Week5_Project_Requirements_ENG.pdf; 4_DICTATOR_IS355_Week4.docx; SeRel-LightFM-Presentation.pptx.pdf']
   ];
   table(s,['Source','Reference'],refsText,.55,1.56,12.2,[2.6,9.6],{fontSize:12.5,rowH:.49});
   text(s,'Full bibliography, dataset links and exact source versions remain in the repository.',.55,6.32,12.2,.36,14,{color:P.muted});
-  source(s,[],['doc/paper/references.bib','doc/requirements/','results/RESULTS_MANIFEST.csv']);
+  source(s,[],['final_report/paper/references.bib','IS355 Week 5 Requirements','results/RESULTS_MANIFEST.csv']);
 }
 
 // Appendix A15: absolute metrics, spread and positive-class recall.
@@ -580,7 +580,7 @@ for(const [offset,count,title] of [[0,16,'R1–R16 trace tables to raw observati
     return [`${r.variant} vs ${r.reference}`,r.n_folds,pm(r.var_PR_AUC_mean,r.var_PR_AUC_sd),fmt(r.ref_PR_AUC_mean),`${signed(r.Delta_PR_AUC)} ${ci(r.ci95_low,r.ci95_high)}`,r.p_nb?fmt(r.p_nb):'Unpaired'];
   });
   table(s,['Variant / reference','n','PR-AUC','Ref mean','Δ PR-AUC [95% CI]','p_NB'],t2Rows,.55,1.48,12.2,[3.2,.45,2.45,1.15,3.85,1.1],{fontSize:10.0,rowH:.34,margin:[2,5,2,5]});
-  text(s,'CV rows: n=25 folds (S1 is unpaired; others paired NB CIs). S3 rows: single 80/20 deployment-block holdout (cutoff 5,025,677; n_test=1,490, 443 Ponzi; 1,000-resample 95% bootstrap CI).',.55,6.34,12.2,.44,12.5,{color:P.muted});
+  text(s,'CV rows: n=25 folds (S1 is unpaired; others paired NB CIs). S3 rows: single 80/20 cut (cutoff 5,025,677; n_test=1,490, 443 Ponzi; train→test prior shift 7.34%→29.73% drives F1/recall drop; 1,000× boot CI).',.55,6.34,12.2,.44,12.0,{color:P.muted});
   source(s,['R7','R32'],['Tab_T2-01_ablation_sensitivity.csv','Tab_T2-01_s3_temporal.csv']);
 }
 
@@ -602,7 +602,7 @@ async function finish(){
   if(themeHelper) await require(themeHelper).applyTheme(file,THEME);
   const allFields=[...Object.keys(manifest[0]),'v2_slide_no','v2_evidence_snapshot'];
   fs.writeFileSync(path.join(OUT,'RESULTS_MANIFEST_v2.csv'),allFields.join(',')+'\n'+manifest.map(r=>allFields.map(f=>csvEscape(f==='v2_slide_no'?mapped[r.result_id]:f==='v2_evidence_snapshot'?short:r[f])).join(',')).join('\n')+'\n');
-  const receipt={deck_revision:2,audit_revision:2,rq1_interpretation:'Inconclusive: clean E0 F1 gap -0.033 traced to 72/76 opcode column swap in official X-SPIDE notebook (bug-control F1=0.8669 matches 0.867); synchronized with main.tex',reference:'doc/requirements/SeRel-LightFM-Presentation.pptx.pdf',reference_sha256:sha('doc/requirements/SeRel-LightFM-Presentation.pptx.pdf'),evidence_tag:releaseTag,evidence_commit:commit,manifest_entries:manifest.length,main_slides:16,appendix_slides:17,main_talk_seconds:720,font_family:{headings:'Trebuchet MS',body:'Calibri'},slides:plan,source_lines:refs,input_sha256:Object.fromEntries([...inputs].sort().map(p=>[p,sha(p)])),builder_sha256:sha('scripts/build_slides_v2.cjs')};
+  const receipt={deck_revision:2,audit_revision:2,rq1_interpretation:'Inconclusive: clean E0 F1 gap -0.033 traced to 72/76 opcode column swap in official X-SPIDE notebook (bug-control F1=0.8669 matches 0.867); synchronized with main.tex',reference:'SeRel-LightFM-Presentation.pptx.pdf (course style reference; omitted from repo)',reference_sha256:'45ebfc890f7b85a3dce158d7dd4e1980c7ace2f6278e3cbc8a38845ac0d74b26',evidence_tag:releaseTag,evidence_commit:commit,manifest_entries:manifest.length,main_slides:16,appendix_slides:17,main_talk_seconds:720,font_family:{headings:'Trebuchet MS',body:'Calibri'},slides:plan,source_lines:refs,input_sha256:Object.fromEntries([...inputs].sort().map(p=>[p,sha(p)])),builder_sha256:sha('scripts/build_slides_v2.cjs')};
   fs.writeFileSync(path.join(OUT,'BUILD_RECEIPT_v2.json'),JSON.stringify(receipt,null,2)+'\n');
   console.log(`Created ${file}: ${plan.length} slides (16 main + 17 appendix), 12:00 main talk; evidence ${short}`);
 }

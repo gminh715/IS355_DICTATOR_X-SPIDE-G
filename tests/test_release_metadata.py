@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def configure_git(monkeypatch, tmp_path, *, tagged=None, dirty=False):
     head = "a" * 40
-    paper = tmp_path / "doc/paper"
+    paper = tmp_path / "final_report/paper"
     paper.mkdir(parents=True)
     (paper / "main.tex").write_text(r"\newcommand{\repotag}{v2.0-final}", encoding="utf-8")
 
@@ -54,8 +54,8 @@ def test_existing_submission_tag_cannot_label_other_sources(monkeypatch, tmp_pat
 
 
 def test_slides_v2_receipt_matches_paper_repotag():
-    tex = (ROOT / "doc/paper/main.tex").read_text(encoding="utf-8")
-    receipt = json.loads((ROOT / "doc/paper/slides_v2/BUILD_RECEIPT_v2.json").read_text(encoding="utf-8"))
+    tex = (ROOT / "final_report/paper/main.tex").read_text(encoding="utf-8")
+    receipt = json.loads((ROOT / "final_report/slides_v2/BUILD_RECEIPT_v2.json").read_text(encoding="utf-8"))
     tag = receipt["evidence_tag"]
     assert rf"\newcommand{{\repotag}}{{{tag}}}" in tex
     assert receipt["main_slides"] == 16

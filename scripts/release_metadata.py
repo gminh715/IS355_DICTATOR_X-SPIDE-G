@@ -7,7 +7,7 @@ import subprocess
 
 
 def release_identity(root: Path, revision: str | None = None) -> tuple[str, str]:
-    manuscript = (root / "doc/paper/main.tex").read_text(encoding="utf-8")
+    manuscript = (root / "final_report/paper/main.tex").read_text(encoding="utf-8")
     match = re.search(r"\\newcommand\{\\repotag\}\{([^}]+)\}", manuscript)
     if match is None:
         raise ValueError("The manuscript must declare its submission tag with \\repotag")

@@ -29,15 +29,15 @@ STEM = "X-SPIDE-G-2.0"
 def package(commit: str, slides_receipt: Path, visual_review: Path) -> Path:
     build = json.loads((FINAL / "BUILD_RECEIPT.json").read_text(encoding="utf-8"))
     validate_paper(PAPER, build)
-    assert (PAPER / "main.tex").read_text(encoding="utf-8") == (ROOT / "doc/paper/main.tex").read_text(encoding="utf-8").replace("../../results/figures/", "figures/"), "Stage current manuscript before packaging"
-    for asset in (ROOT / "doc/paper").iterdir():
+    assert (PAPER / "main.tex").read_text(encoding="utf-8") == (ROOT / "final_report/paper/main.tex").read_text(encoding="utf-8").replace("../../results/figures/", "figures/"), "Stage current manuscript before packaging"
+    for asset in (ROOT / "final_report/paper").iterdir():
         if asset.suffix in {".bib", ".cls", ".bst"}:
             assert sha256(asset) == sha256(PAPER / asset.name), f"Stale paper asset: {asset.name}"
-    shutil.copy2(ROOT / "doc/paper/README.md", PAPER / "README.md")
+    shutil.copy2(ROOT / "final_report/paper/README.md", PAPER / "README.md")
     slides = FINAL / f"{STEM}_Slides.pptx"
     slide_pdf = FINAL / f"{STEM}_Slides.pdf"
     release_v2 = FINAL / "slides_v2"
-    v2_dir = release_v2 if (release_v2 / "X-SPIDE-G_Slides_v2.pptx").is_file() and (release_v2 / "X-SPIDE-G_Slides_v2.pdf").is_file() else ROOT / "doc/paper/slides_v2"
+    v2_dir = release_v2 if (release_v2 / "X-SPIDE-G_Slides_v2.pptx").is_file() and (release_v2 / "X-SPIDE-G_Slides_v2.pdf").is_file() else ROOT / "final_report/slides_v2"
     v2_pptx = v2_dir / "X-SPIDE-G_Slides_v2.pptx"
     v2_pdf = v2_dir / "X-SPIDE-G_Slides_v2.pdf"
     if v2_pptx.is_file() and v2_pdf.is_file():

@@ -39,8 +39,8 @@ Thumbs.db
 ~$*.docx
 
 # LaTeX compilation intermediates
-doc/paper/main.pdf
-doc/paper/release-info.tex
+final_report/paper/main.pdf
+final_report/paper/release-info.tex
 *.aux
 *.bbl
 *.blg

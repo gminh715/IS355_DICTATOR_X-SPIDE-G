@@ -20,6 +20,6 @@ Use the [artifact-only commands](../reproducibility.md#1-check-existing-artifact
 
 ## Release verification
 
-The [paper workflow](../paper/README.md) stages version 2.0 under `build/release/2.0/`. Compilation, `slides_v2` export, full visual review and package provenance are checked against actual file hashes. A changed PDF or deck invalidates the corresponding review receipt. Successful source tests do not substitute for those checks.
+The [paper workflow](../../final_report/paper/README.md) stages version 2.0 under `build/release/2.0/`. Compilation, `slides_v2` export, full visual review and package provenance are checked against actual file hashes. A changed PDF or deck invalidates the corresponding review receipt. Successful source tests do not substitute for those checks.
 
 Registered outcomes remain **RQ1/RQ2b inconclusive, RQ2a/RQ3a supported, RQ3b rejected**. See [limitations](limitations.md) for protocol deviations and remaining evidence gaps.
