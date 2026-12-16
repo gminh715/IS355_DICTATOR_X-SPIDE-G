@@ -7,13 +7,13 @@
 
 **Companion Artifacts:** [LNCS Manuscript](../../final_report/paper/main.tex) · [Deviation Log](../../results/DEVIATIONS.md) · [Traceability Matrix](traceability_matrix.md) · [Defense Q&A](defense_qa.md)
 
-| No. | Full Name | Student ID | Role | Primary Project Contributions |
-|---|---|---|---|---|
-| 1 | Phạm Vũ Gia Minh | 23520948 | Leader (`23520948@gm.uit.edu.vn`) | Project lead; end-to-end ML pipeline, 5×5 nested Optuna CV, statistical tests (`E0`–`E6`), report & release packaging |
-| 2 | Vũ Thế Vinh | 23521801 | Member (`23521801@gm.uit.edu.vn`) | Corpus audit & RPC recovery, CBOR stripping, MinHash LSH clustering, `F-GSTAT` & `F-GSEM` graph features |
-| 3 | Hoàng Phan Anh Sơn | 23521354 | Member (`23521354@gm.uit.edu.vn`) | Vyper `0.4.3` smart contracts (`D1`–`D3`), `T1`–`T13` functional & security suite, EVM gas & testnet latency (`E5`) |
-| 4 | Nguyễn Thiện Nhân | 23521084 | Member (`23521084@gm.uit.edu.vn`) | Canonical JSON v1.0 schema, TreeSHAP explainability, X-SPIDE `E0` reproduction, IPFS/Git archive & manifest |
-| 5 | Võ Minh Quân | 23521274 | Member (`23521274@gm.uit.edu.vn`) | Browser MetaMask EIP-1559 signer, verifier UI & demo, end-to-end scenarios (`T6`), threat & risk mitigation |
+| No. | Full Name | Student ID | Role | Contribution | Primary Project Contributions |
+|---|---|---|---|---:|---|
+| 1 | Phạm Vũ Gia Minh | 23520948 | Leader (`23520948@gm.uit.edu.vn`) | 20% | Project lead & pre-registration; core ML & statistical evaluation (`RQ1`–`RQ2`): 5×5 nested Optuna CV (`E0`–`E6`), multi-family baselines, `S3` temporal holdout, Nadeau–Bengio/Holm–Bonferroni tests & reproducibility verification |
+| 2 | Vũ Thế Vinh | 23521801 | Member (`23521801@gm.uit.edu.vn`) | 20% | Core data, bytecode/CFG features & smart contracts (`RQ1`–`RQ3`): corpus audit & RPC block recovery, CBOR stripping, MinHash LSH clustering, `F-BIGRAM`/`F-GSTAT`/`F-GSEM` extraction; Vyper `0.4.3` registries (`D1`–`D3`), `T1`–`T13` security tests & EVM gas/latency benchmark (`E5`) |
+| 3 | Hoàng Phan Anh Sơn | 23521354 | Member (`23521354@gm.uit.edu.vn`) | 20% | Web Demo DApp & E2E testing: React/TypeScript DeFi Firewall UI & Starlette API, zero-server-key browser MetaMask EIP-1559 signing, end-to-end tamper/quorum scenarios (`T6`, `T8`) & demo guide |
+| 4 | Nguyễn Thiện Nhân | 23521084 | Member (`23521084@gm.uit.edu.vn`) | 20% | Supporting research & technical writing: literature review & research gaps, threat model & security review, TreeSHAP/error analysis & Canonical JSON v1.0/IPFS evidence schema; LNCS paper, final technical report & traceability/limitations documentation |
+| 5 | Võ Minh Quân | 23521274 | Member (`23521274@gm.uit.edu.vn`) | 20% | Presentation slides, demo video & defense package: 10-minute presentation slide deck & result visuals, demo narration, screen recording & editing of presentation/Web Demo videos, defense Q&A bank, reproducibility guide & final submission check |
 
 > **Academic Integrity & Pre-Registration Disclosure:** All hypotheses, Minimum Detectable Effect thresholds ($\Delta\text{PR-AUC} \ge 0.02$), Holm–Bonferroni families, and on-chain gas/latency pass criteria were frozen in [doc/research/preregistration.md](../research/preregistration.md) before ML and on-chain experiments. Negative or constrained results—specifically `F-GSEM` failing MDE/significance (`E4c`, `E4d`), Risk `R6` downgrade of PonziGuard `E6` to sanity check, and `D1` exceeding the 250,000-gas single-case ceiling—alongside single-cut `S3` temporal holdout boundaries (`test_pos_rate = 29.73%`), testnet boundaries (`owner_type='eoa_demo_limit'`, `gasUsedForL1=0x0`, and measured Sepolia gas differences with fork attribution unverified) are reported verbatim without post-hoc threshold modifications.
 

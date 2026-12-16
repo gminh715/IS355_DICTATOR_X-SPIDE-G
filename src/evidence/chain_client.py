@@ -5,13 +5,14 @@ from __future__ import annotations
 import json
 import os
 import socket
+import urllib.request
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode, urlparse
 
 from dotenv import load_dotenv
 from eth_account import Account
-from eth_utils import keccak
+from eth_utils import event_abi_to_log_topic, keccak
 from web3 import Web3
 
 from src.evidence.canonical import normalize_address, normalize_bytes32_hex
@@ -217,6 +218,132 @@ def verify_evidence_onchain(contract: Any, case_id_hex: str, evidence_hash_hex: 
     )
 
 
+def _fetch_logs_via_etherscan(
+    w3: Web3,
+    contract: Any,
+    event_obj: Any,
+    *,
+    chain_id: int,
+    from_block: int,
+    to_block: int,
+    argument_filters: dict[str, Any] | None = None,
+) -> list[Any] | None:
+    """Query Etherscan V2 getLogs API on supported testnets when RPC block range/history is bounded."""
+    if chain_id not in (11155111, 421614):
+        return None
+    load_dotenv(REPO_ROOT / ".env")
+    api_key = os.environ.get("ETHERSCAN_API_KEY", "").strip()
+    if not api_key:
+        return None
+
+    topic0 = "0x" + event_abi_to_log_topic(event_obj.abi).hex()
+    params: dict[str, Any] = {
+        "chainid": str(chain_id),
+        "module": "logs",
+        "action": "getLogs",
+        "address": str(contract.address),
+        "fromBlock": str(max(0, int(from_block))),
+        "toBlock": str(max(0, int(to_block))),
+        "topic0": topic0,
+        "apikey": api_key,
+    }
+    if argument_filters and "case_id" in argument_filters:
+        cid_raw = bytes(argument_filters["case_id"])
+        params["topic0_1_opr"] = "and"
+        params["topic1"] = "0x" + cid_raw.hex()
+
+    url = f"https://api.etherscan.io/v2/api?{urlencode(params)}"
+    try:
+        with urllib.request.urlopen(url, timeout=12) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        return None
+
+    status = str(payload.get("status", ""))
+    result = payload.get("result")
+    message = str(payload.get("message", ""))
+    if status == "0" and ("no records" in message.lower() or result == []):
+        return []
+    if status != "1" or not isinstance(result, list):
+        return None
+
+    decoded: list[Any] = []
+    for item in result:
+        raw_data = item.get("data", "0x")
+        raw_log = {
+            "address": Web3.to_checksum_address(item["address"]),
+            "topics": [bytes.fromhex(t[2:]) for t in item.get("topics", [])],
+            "data": bytes.fromhex(raw_data[2:]) if raw_data and raw_data != "0x" else b"",
+            "blockNumber": int(item["blockNumber"], 16),
+            "transactionHash": bytes.fromhex(item["transactionHash"][2:]),
+            "logIndex": int(item["logIndex"], 16) if item.get("logIndex", "0x") != "0x" else 0,
+            "transactionIndex": (
+                int(item["transactionIndex"], 16)
+                if item.get("transactionIndex", "0x") != "0x"
+                else 0
+            ),
+            "blockHash": b"\x00" * 32,
+        }
+        decoded.append(event_obj.process_log(raw_log))
+    return decoded
+
+
+def _fetch_event_logs_resilient(
+    w3: Web3,
+    contract: Any,
+    event_name: str,
+    *,
+    from_block: int,
+    to_block: int,
+    argument_filters: dict[str, Any] | None = None,
+) -> list[Any]:
+    """Fetch contract event logs with Etherscan V2 & bounded-window fallback for pruned/range-capped RPCs."""
+    start_b = max(0, int(from_block))
+    end_b = max(start_b, int(to_block))
+    event_obj = getattr(contract.events, event_name)()
+    kwargs: dict[str, Any] = {"from_block": start_b, "to_block": end_b}
+    if argument_filters:
+        kwargs["argument_filters"] = argument_filters
+
+    if end_b - start_b <= 40000:
+        try:
+            return list(event_obj.get_logs(**kwargs))
+        except Exception as exc:
+            err_msg = str(exc).lower()
+            if not any(tok in err_msg for tok in ("block range", "pruned", "4444", "-32701")):
+                raise
+
+    try:
+        chain_id = int(w3.eth.chain_id)
+    except Exception:
+        chain_id = 0
+
+    es_logs = _fetch_logs_via_etherscan(
+        w3,
+        contract,
+        event_obj,
+        chain_id=chain_id,
+        from_block=start_b,
+        to_block=end_b,
+        argument_filters=argument_filters,
+    )
+    if es_logs is not None:
+        return es_logs
+
+    # Fallback: query only the recent 40,000-block window so pruned RPCs do not fail.
+    recent_start = max(start_b, end_b - 40000)
+    fallback_kwargs: dict[str, Any] = {"from_block": recent_start, "to_block": end_b}
+    if argument_filters:
+        fallback_kwargs["argument_filters"] = argument_filters
+    try:
+        return list(event_obj.get_logs(**fallback_kwargs))
+    except Exception as exc:
+        err_msg = str(exc).lower()
+        if any(tok in err_msg for tok in ("block range", "pruned", "4444", "-32701")):
+            return []
+        raise
+
+
 def fetch_case_history(
     w3: Web3,
     contract: Any,
@@ -229,17 +356,26 @@ def fetch_case_history(
     latest_block = int(w3.eth.block_number)
     start_block = max(0, int(from_block))
 
-    reg_logs = contract.events.CaseRegistered().get_logs(
+    reg_logs = _fetch_event_logs_resilient(
+        w3,
+        contract,
+        "CaseRegistered",
         from_block=start_block,
         to_block=latest_block,
         argument_filters={"case_id": cid},
     )
-    att_logs = contract.events.Attested().get_logs(
+    att_logs = _fetch_event_logs_resilient(
+        w3,
+        contract,
+        "Attested",
         from_block=start_block,
         to_block=latest_block,
         argument_filters={"case_id": cid},
     )
-    status_logs = contract.events.StatusChanged().get_logs(
+    status_logs = _fetch_event_logs_resilient(
+        w3,
+        contract,
+        "StatusChanged",
         from_block=start_block,
         to_block=latest_block,
         argument_filters={"case_id": cid},
@@ -307,7 +443,10 @@ def list_registered_cases(
 ) -> list[dict[str, Any]]:
     """List all CaseRegistered events emitted by the registry contract."""
     latest_block = int(w3.eth.block_number)
-    logs = contract.events.CaseRegistered().get_logs(
+    logs = _fetch_event_logs_resilient(
+        w3,
+        contract,
+        "CaseRegistered",
         from_block=max(0, int(from_block)),
         to_block=latest_block,
     )

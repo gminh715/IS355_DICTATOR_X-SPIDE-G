@@ -1,16 +1,16 @@
-# X-SPIDE-G 2.0 paper and slides
+# X-SPIDE-G paper and slides
 
-Edit [main.tex](main.tex), [references.bib](references.bib) and [scripts/build_slides_v2.cjs](../../scripts/build_slides_v2.cjs). The official Springer `llncs.cls` sets the layout. `splncs04-unsrt.bst` numbers references by first citation while retaining Springer entry formatting; `cite` sorts numeric citation groups. The limit is 15 pages including references, with no appendix.
+The [compiled paper](main.pdf) accompanies [main.tex](main.tex) and [references.bib](references.bib). The official Springer `llncs.cls` sets the layout. `splncs04-unsrt.bst` numbers references by first citation while retaining Springer entry formatting; `cite` sorts numeric citation groups. The limit is 15 pages including references, with no appendix.
 
-The official presentation deck is **`slides_v2`** ([X-SPIDE-G_Slides_v2.pptx](../slides_v2/X-SPIDE-G_Slides_v2.pptx) / [X-SPIDE-G_Slides_v2.pdf](../slides_v2/X-SPIDE-G_Slides_v2.pdf); 16 main slides + 17 appendix slides). The legacy 23-slide `slides_source.pptx` and `scripts/build_slides.py` from `v1.0-report` were retired in `v2.0-final`.
+The [10-minute presentation](../slides_10min/X-SPIDE-G_10-Minute_Presentation_EN.pptx) and [web demo video](../demo_video/X-SPIDE-G_Web_Demo_EN.mp4) accompany this paper. The release tag `v2.0.1-final` contains the earlier `slides_v2` deck (16 main slides and 17 appendix slides) and its builder, `scripts/build_slides_v2.cjs`.
 
 The manuscript reads canonical figures from `results/figures/`; tables are backed by `results/tables/`. Build outputs belong under `build/release/2.0/`.
 
-The software version is **2.0.1**; the final course submission tag is **`v2.0.1-final`** (inheriting immutable `v2.0-final` at `8134604`, `v1.0-report` at `d3e3523`, and `1.0`). Build from the submission checkout: both builders resolve its actual Git commit, populate the report's `release-info.tex` and the slides' reproducibility line, and reject a checkout that differs from an existing submission tag. The generated LaTeX sources include `release-info.tex` for Overleaf. The report prints the tag and seven-character commit in its abstract footnote, reproducibility subsection and availability statement.
+The software version is **2.0.1** and the final course submission tag is **`v2.0.1-final`**. The builders resolve the submission checkout's Git commit, record it in the build metadata and on the slides' reproducibility page, and reject a checkout that differs from an existing submission tag. The paper links to the GitHub repository from the abstract footnote and the code and data availability statement.
 
-## Build
+## Tagged release build
 
-Run from the repository root after the [artifact checks](../../doc/reproducibility.md#1-check-existing-artifacts):
+For the `slides_v2` release workflow, run these commands from the `v2.0.1-final` checkout after the [artifact checks](../../doc/reproducibility.md#1-check-existing-artifacts).
 
 ```powershell
 .\.venv\Scripts\python.exe -B scripts/prepare_release.py
