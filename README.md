@@ -147,15 +147,12 @@ flowchart LR
 ## 6. Authors & Citation
 
 **Group 4 – DICTATOR** · Faculty of Information Systems, University of Information Technology (UIT), VNU-HCM:
-- **Pham Vu Gia Minh** (`23520948@gm.uit.edu.vn`) — Team Leader; pre-registration, `RQ1`–`RQ2` ML & statistical evaluation
-- **Vu The Vinh** (`23521801@gm.uit.edu.vn`) — Data audit, bytecode/CFG features, Vyper `0.4.3` registries & security/gas evaluation
-- **Hoang Phan Anh Son** (`23521354@gm.uit.edu.vn`) — React/Starlette DeFi Firewall DApp, MetaMask signing & E2E scenarios
-- **Nguyen Thien Nhan** (`23521084@gm.uit.edu.vn`) — Literature review, threat model, XAI/error audit & technical writing
-- **Vo Minh Quan** (`23521274@gm.uit.edu.vn`) — Presentation deck, demo video, defense Q&A & submission verification
+- **Pham Vu Gia Minh** (`23520948@gm.uit.edu.vn`) — Team Leader; research design, literature review & pre-registration, corpus audit, creation-block recovery, CBOR stripping & MinHash LSH clone-aware/temporal splitting, `RQ1`–`RQ2` ML & statistical evaluation (`E0`–`E6`, multi-family baselines, `S3` temporal holdout, Nadeau–Bengio/Holm–Bonferroni testing), OOF TreeSHAP & error analysis, LNCS manuscript, technical report & reproducibility verification
+- **Vu The Vinh** (`23521801@gm.uit.edu.vn`) — Co-Researcher; EVM bytecode disassembly & structural feature engineering (`F-BIGRAM`, `F-GSTAT`, `F-GSEM` CFG descriptors), Canonical JSON v1.0 evidence commitment schema, Vyper `0.4.3` $k$-of-$n$ quorum registries (`D1`–`D3`), client-signed EIP-1559 integration, threat model, `T1`–`T13` security/fuzz verification & `E5` gas/latency benchmarking (`RQ3`)
 
 ```bibtex
 @software{pham2026xspideg,
-  author       = {Pham, Vu Gia Minh and Vu, The Vinh and Hoang, Phan Anh Son and Nguyen, Thien Nhan and Vo, Minh Quan},
+  author       = {Pham, Vu Gia Minh and Vu, The Vinh},
   title        = {{X-SPIDE-G}: Clone-Aware Evaluation of Smart Ponzi Detection and On-Chain Risk Attestation},
   year         = {2026},
   version      = {2.0.1},
