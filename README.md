@@ -16,9 +16,9 @@ Machine learning detectors for Ethereum smart Ponzi schemes routinely report str
 **X-SPIDE-G** addresses these challenges across two complementary contributions separated by an explicit trust boundary:
 
 - **I1 — Clone-Aware Evaluation & Structural Bytecode Representations:** Audits the `7,446`-contract X-SPIDE corpus, strips Solidity CBOR metadata trailers, recovers `100.0%` of deployment block numbers, compares random, exact-clone, MinHash near-clone ($J \ge 0.90$), and temporal holdout protocols, and benchmarks linear-time opcode bigrams (`F-BIGRAM`), transition-graph statistics (`F-GSTAT`), and static basic-block control-flow graph descriptors (`F-GSEM`).
-- **I2 — Client-Signed Multi-Auditor On-Chain Attestation:** Serializes risk scores, decision thresholds, and top-$K$ TreeSHAP drivers into Canonical JSON v1.0 ($h_{\text{ev}} = \text{keccak256}(\mathcal{J})$) and anchors them via browser-signed EIP-1559 transactions (MetaMask + `ethers.js v6`, zero server private keys) to Vyper `0.4.3` $k$-of-$n$ quorum registries (`D1` full storage, `D2` event-minimized, `D3` verdict-homogeneous Merkle batching).
+- **I2 — Client-Signed Multi-Auditor On-Chain Attestation:** Serializes risk scores, decision thresholds, and $\text{top-}K$ TreeSHAP drivers into Canonical JSON v1.0 ($`h_{\text{ev}} = \text{keccak256}(\mathcal{J})`$) and anchors them via browser-signed EIP-1559 transactions (MetaMask + `ethers.js v6`, zero server private keys) to Vyper `0.4.3` $k\text{-of-}n$ quorum registries (`D1` full storage, `D2` event-minimized, `D3` verdict-homogeneous Merkle batching).
 
-> **Trust Boundary:** Off-chain ML models and TreeSHAP attributions provide probabilistic decision support only. On-chain registries verify commitment integrity, replay protection, and authorized $k$-of-$n$ auditor agreement—not off-chain prediction accuracy or ground-truth label validity.
+> **Trust Boundary:** Off-chain ML models and TreeSHAP attributions provide probabilistic decision support only. On-chain registries verify commitment integrity, replay protection, and authorized $k\text{-of-}n$ auditor agreement—not off-chain prediction accuracy or ground-truth label validity.
 
 ---
 
@@ -28,7 +28,7 @@ All hypotheses, Minimum Detectable Effect thresholds ($\Delta\text{PR-AUC} \ge 0
 
 - **RQ1:** How do random and clone-grouped protocols compare on reproduced X-SPIDE benchmarks?
 - **RQ2:** Do opcode bigrams, transition-graph statistics, and control-flow graph (CFG) loop semantics significantly improve clone-aware detection, and what are their runtime and attribution properties?
-- **RQ3:** Can $k$-of-$n$ Vyper quorum registries enforce tamper-evident invariants while amortizing attestation gas below `10,000` gas per contract?
+- **RQ3:** Can $k\text{-of-}n$ Vyper quorum registries enforce tamper-evident invariants while amortizing attestation gas below `10,000` gas per contract?
 
 | Hypothesis | Verdict | Pre-Registered Gate & Empirical Summary |
 |---|---|---|
@@ -36,7 +36,7 @@ All hypotheses, Minimum Detectable Effect thresholds ($\Delta\text{PR-AUC} \ge 0
 | **RQ2a** | **Supported** | Fold-fitted top-200 opcode bigrams (`E4b`: `PR-AUC = 0.8995 ± 0.0212`) gain `+0.0227` over `E1` (`95%` NB CI `[+0.0096, +0.0358]`, $p_{\text{Holm,NB}} = 0.0093$, `25/25` folds won; confirmed across all four model families). Adding 15-d static CFG `F-GSEM` (`E4c`: `+0.0075`, $p_{\text{Holm,NB}} = 0.6036$) or `F-GSTAT` (`E4`: `+0.0037`, $p_{\text{Holm,NB}} = 0.74$) yields no statistically significant gain. |
 | **RQ2b** | **Inconclusive** | `call_block_ratio` and `n_loops_with_call` lead `F-GSEM` TreeSHAP across `5/5` seeds ($\rho = 0.9885$), but best global rank is `5–8` (`mean = 6.2`), failing the Top-5 acceptance gate without triggering Top-10 or parse-failure rejection (`0` parse errors). `S3` 80/20 temporal holdout (`cutoff_block = 5,025,677`, $n_{\text{test}} = 1,490$, `29.73%` base rate) yields `E1 = 0.8451` and `E4c = 0.8646` (`near-isolated`: `0.8334` / `0.8536`); `E6` PonziGuard remains sanity-only (`10` unique Ponzis, `PR-AUC = 0.6169`). |
 | **RQ3a** | **Supported** | Vyper `0.4.3` registries `D1`–`D3` pass `61/61` automated tests (`46` contract, `9` evidence/E2E, `6` deliverable), `58/58` explicit `assert` guards, `27/27` quorum states ($k = 2/3$), `250` Hypothesis fuzz traces (`0` counterexamples), and live Sepolia `T1`/`T6`/`T8`/`T13` execution proofs. |
-| **RQ3b** | **Rejected** | `D1` finalized cases consume `484,818` Cancun gas (`> 250k` ceiling). `D3` (`N = 100`) achieves `4,148.10` gas/case on Cancun and Arbitrum Sepolia (`-99.14%`, PASS `<= 10k`) but consumes `15,474.70` gas/case on live Sepolia (`> 10k` FAIL; fork attribution unverified). `D1.attest` inclusion median is `10.560 s` (`1.00` block) on Sepolia and `1.212 s` on Arbitrum Sepolia ($n = 30$/network); manual MetaMask UI testing is `1/5` and `D3` batch-wait/full-pipeline latency is unmeasured. |
+| **RQ3b** | **Rejected** | `D1` finalized cases consume `484,818` Cancun gas (`> 250k` ceiling). `D3` (`N = 100`) achieves `4,148.10` gas/case on Cancun and Arbitrum Sepolia (`-99.14%`, PASS `<= 10k`) but consumes `15,474.70` gas/case on live Sepolia (`> 10k` FAIL; fork attribution unverified). `D1.attest` inclusion median is `10.560 s` (`1.00` block) on Sepolia and `1.212 s` on Arbitrum Sepolia ($n = 30$ per network); manual MetaMask UI testing is `1/5` and `D3` batch-wait/full-pipeline latency is unmeasured. |
 
 ---
 
@@ -80,7 +80,7 @@ flowchart LR
 - **Nested CV & Inference:** Primary models train LightGBM inside `5×5` `StratifiedGroupKFold` (seeds `42–46`), with `30` Optuna TPE trials maximizing PR-AUC on 3-fold inner CV and decision threshold $\tau^*$ chosen on inner OOF F1. Post-hoc comparators mirror this protocol on XGBoost (`hist`), Random Forest, and Tabular MLP. Paired feature differences on identical splits use the Nadeau–Bengio corrected $t$-test ($\rho = 0.25$) with Holm–Bonferroni adjustment ($m = 8$).
 
 ### On-Chain Governance & Evidence Binding (`I2`)
-- **Canonical Evidence & Replay Protection:** Risk score $p$, threshold $\tau^*$, and top-$K$ TreeSHAP drivers serialize into Canonical JSON v1.0 $\mathcal{J}$ (`15` sorted keys, lowercase addresses, 6-decimal strings) hashed as $h_{\text{ev}} = \text{keccak256}(\mathcal{J})$. Case IDs bind network and model identity via $\text{case\_id} = \text{keccak256}(\text{abi\_encode}(\text{chain\_id}, \text{subject}, h_{\text{model}}, \text{run\_id}))$, signed client-side via MetaMask and `ethers.js v6` (zero server private keys).
+- **Canonical Evidence & Replay Protection:** Risk score $p$, threshold $\tau^*$, and $\text{top-}K$ TreeSHAP drivers serialize into Canonical JSON v1.0 $\mathcal{J}$ (`15` sorted keys, lowercase addresses, 6-decimal strings) hashed as $h_{\text{ev}} = \text{keccak256}(\mathcal{J})$. Case IDs bind network and model identity via $`\text{case\_id} = \text{keccak256}(\text{abi\_encode}(\text{chain\_id}, \text{subject}, h_{\text{model}}, \text{run\_id}))`$, signed client-side via MetaMask and `ethers.js v6` (zero server private keys).
 - **Vyper `0.4.3` Registries (`D1`–`D3`):** Compiled with `optimize='gas'`. Owner governance is strictly separated from auditor voting; `T13` snapshots threshold $k$ and roster nonce at case creation, rejects post-creation Sybil voters, handles ties symmetrically, and allows active auditors to revise votes (`T5`). `D1` stores full 12-field cases and votes; `D2` stores compact hashes/counters with event metadata; `D3` commits verdict-homogeneous Merkle batch roots with $O(\log_2 N)$ sorted-pair `keccak256` inclusion proofs.
 
 ---
@@ -105,7 +105,7 @@ flowchart LR
 
 ### 4.2 Structural Representations, Explainability & Error Analysis (`RQ2`)
 
-| Experiment | Features ($d$) | PR-AUC (`group_near`) | $\Delta$PR-AUC vs. `E1` [95% NB CI] | F1 | R@P0.9 | $p_{\text{Holm,NB}}$ (Wins) |
+| Experiment | Features ($d$) | PR-AUC (`group_near`) | $\Delta\text{PR-AUC}$ vs. `E1` [95% NB CI] | F1 | R@P0.9 | $p_{\text{Holm,NB}}$ (Wins) |
 |---|---|---:|---|---:|---:|---|
 | `E1` | 99 base (`99`) | `0.8767 ± 0.0254` | ref. | `0.812 ± 0.028` | `0.714` | ref. |
 | `E2` | RFECV (`71.4`) | `0.8768 ± 0.0237` | `+0.0000` `[-0.007, +0.007]` | `0.809 ± 0.026` | `0.715` | `1.00` (`12/25`) |
@@ -148,7 +148,7 @@ flowchart LR
 
 **Group 4 – DICTATOR** · Faculty of Information Systems, University of Information Technology (UIT), VNU-HCM:
 - **Pham Vu Gia Minh** (`23520948@gm.uit.edu.vn`) — Team Leader; research design, literature review & pre-registration, corpus audit, creation-block recovery, CBOR stripping & MinHash LSH clone-aware/temporal splitting, `RQ1`–`RQ2` ML & statistical evaluation (`E0`–`E6`, multi-family baselines, `S3` temporal holdout, Nadeau–Bengio/Holm–Bonferroni testing), OOF TreeSHAP & error analysis, LNCS manuscript, technical report & reproducibility verification
-- **Vu The Vinh** (`23521801@gm.uit.edu.vn`) — Co-Researcher; EVM bytecode disassembly & structural feature engineering (`F-BIGRAM`, `F-GSTAT`, `F-GSEM` CFG descriptors), Canonical JSON v1.0 evidence commitment schema, Vyper `0.4.3` $k$-of-$n$ quorum registries (`D1`–`D3`), client-signed EIP-1559 integration, threat model, `T1`–`T13` security/fuzz verification & `E5` gas/latency benchmarking (`RQ3`)
+- **Vu The Vinh** (`23521801@gm.uit.edu.vn`) — Co-Researcher; EVM bytecode disassembly & structural feature engineering (`F-BIGRAM`, `F-GSTAT`, `F-GSEM` CFG descriptors), Canonical JSON v1.0 evidence commitment schema, Vyper `0.4.3` $k\text{-of-}n$ quorum registries (`D1`–`D3`), client-signed EIP-1559 integration, threat model, `T1`–`T13` security/fuzz verification & `E5` gas/latency benchmarking (`RQ3`)
 
 ```bibtex
 @software{pham2026xspideg,
